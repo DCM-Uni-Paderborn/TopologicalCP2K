@@ -10,4 +10,4 @@ all:
 	cp $(BUILD_DIR)/si/supporting_information.pdf supporting_information.pdf
 
 check: all
-	grep -E 'Overfull|There were undefined|multiply defined|LaTeX Error' $(BUILD_DIR)/main/main.log $(BUILD_DIR)/si/supporting_information.log; test $$? -eq 1
+	grep -E 'Overfull|[Uu]ndefined|multiply defined|LaTeX Error|Rerun to get' $(BUILD_DIR)/main/main.log $(BUILD_DIR)/si/supporting_information.log; test $$? -eq 1

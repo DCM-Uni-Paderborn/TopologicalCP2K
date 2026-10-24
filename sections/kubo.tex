@@ -1,7 +1,9 @@
 \section{Finite-temperature Kubo transport}
 \label{sec:kubo}
 \subsection{Liouvillian formulation and dissipation}
-Let $f(H)=[1+\exp((H-\mu)/k_BT)]^{-1}$ and define the energy-valued
+For chemical potential $\mu$, electronic temperature $T>0$ and
+Boltzmann constant $k_B$, let
+$f(H)=[1+\exp((H-\mu I)/(k_BT))]^{-1}$ and define the energy-valued
 Liouvillian $\mathcal L_H(A)=\ii[H,A]$. In the relaxation-time
 approximation, a positive energy broadening $\Gamma$ replaces a
 more general dissipative superoperator. With
@@ -13,14 +15,16 @@ $\nabla_a=-\ii[X_a,\,\cdot\,]$, a convenient conductivity convention is
  \right].
  \label{eq:kubo-liouville}
 \end{equation}
-The real symmetric part gives the dissipative DC response; the real
+The real symmetric part gives the dissipative direct-current (DC)
+response. The real
 antisymmetric part gives the Hall response. Throughout this section,
 the first tensor index denotes current and the second electric field.
-The factor $e>0$ is the magnitude of the electron charge.
+The factor $e>0$ is the magnitude of the electron charge, and
+$\hbar=h/(2\pi)$ is the reduced Planck constant.
 This expression states the operator structure behind the
 finite-volume calculation, including the role of dissipation
 \cite{KuehneTransport2020}. A constant $\Gamma$ is an approximation to
-scattering; it is not obtained from the SCF convergence tolerance or
+scattering. It is not obtained from the SCF convergence tolerance or
 from a plotted density-of-states width.
 
 Let $a^b_{nm}=\langle n|\nabla_bH|m\rangle=\hbar v^b_{nm}$, and define
@@ -46,7 +50,8 @@ A spectral expansion of Eq.~\eqref{eq:kubo-liouville} gives
  \Re\!\left[a^a_{nm\bk s}a^b_{mn\bk s}\right].
  \label{eq:kubo-spectral}
 \end{equation}
-Here $\sum_{\bk} w_{\bk}=1$, $V_d$ is the periodic length, area, or
+Here $n,m$ label eigenstates, $s$ labels independently treated spin
+channels, $\sum_{\bk} w_{\bk}=1$, and $V_d$ is the periodic length, area, or
 volume, and $g_s$ accounts for spin occupancy without double counting.
 For explicit SOC spinors, each state has unit maximum occupation.
 The tensor is projected onto the periodic Cartesian subspace before
@@ -95,7 +100,7 @@ complex Liouvillian in a nondiagonal Hamiltonian frame.
 
 For $T,\Gamma>0$ the finite-temperature divided difference remains
 bounded at a degeneracy. Exactly degenerate pairs contribute zero to
-Eq.~\eqref{eq:kubo-hall}; nearly degenerate pairs approach this limit
+Eq.~\eqref{eq:kubo-hall}. Nearly degenerate pairs approach this limit
 continuously. Unitary rotations within either degenerate eigenspace
 preserve the summed contraction. No inverse band splitting is needed
 in the implemented kernel.
@@ -160,12 +165,12 @@ $J_a$ is anti-Hermitian. In an $S$-orthonormal eigenbasis it becomes
 $(J_a)_{nm}=(\varepsilon_n-\varepsilon_m)(X_a^{\mathrm{MO}})_{nm}$.
 The complex conjugation in a conductivity contraction must be retained
 when SOC is present. This construction is exact for the projected
-finite AO model; the difference between projected and continuum
+finite AO model. The difference between projected and continuum
 commutators remains a basis-convergence question.
 
 For periodic calculations, a bounded Cartesian position in one
 simulation cell is not a valid replacement for the periodic current.
-The Bloch path uses derivatives of the image Hamiltonian and overlap
+The Bloch formulation uses derivatives of the image Hamiltonian and overlap
 together with analytic first-moment integrals. In atomic units its
 matrix elements are
 \begin{equation}
@@ -177,8 +182,11 @@ matrix elements are
  \end{split}
  \label{eq:bloch-velocity}
 \end{equation}
-where $\partial_a$ differentiates Cartesian $k_a$.
-The cell-gauge connection obeys
+where $\partial_a$ differentiates Cartesian $k_a$. With the
+cell-periodic basis of Eq.~\eqref{eq:cell-periodic-basis}, the
+cell-gauge connection is
+$D_a=-\ii(\partial_a\Phi_{\bk}^\dagger)\Phi_{\bk}$.
+It is evaluated from analytic Gaussian first moments and obeys
 \begin{equation}
  D_a-D_a^\dagger=-\ii\,\partial_a S .
  \label{eq:connection-identity}
@@ -234,7 +242,7 @@ This is a stronger test than comparing band energies.
 
 The Hamiltonian derivatives include all retained image contributions,
 including nonlocal pseudopotential and GTH-SOC terms.
-The connection term is still required; including a derivative of the
+The connection term is still required. Including a derivative of the
 SOC Hamiltonian does not make the bare Peierls derivative complete.
 SCF-potential convergence, scalar or spinor basis convergence, and
 analysis-mesh convergence must be checked independently.
@@ -252,12 +260,12 @@ For a spatial Cartesian operation $R$, velocities rotate as a polar
 vector. Time reversal adds the reversal of velocity as well as complex
 conjugation. In the anti-Hermitian current convention used internally,
 the extra factor of $\ii$ must also be conjugated.
-The response sums the full tensor over the full mesh; it is not an
+The response sums the full tensor over the full mesh. It is not an
 irreducible scalar-weight substitution for anisotropic currents.
 
 The implementation provides dissipative and optional antisymmetric
 charge DC conductivity with a prescribed scalar relaxation scale.
-Nonzero Hall signs are validated in analytic lattice models; the native
+Nonzero Hall signs are validated in analytic lattice models. The native
 GPW/GAPW SOC fixtures are time-reversal-invariant zero-Hall controls,
 not converged magnetic-material benchmarks. Spin Hall currents,
 self-consistent noncollinear magnetic order, a general

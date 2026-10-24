@@ -1,11 +1,13 @@
-\documentclass[11pt]{article}
+\documentclass[preprint,11pt]{elsarticle}
 \usepackage[a4paper,margin=2.4cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,microtype,amsmath,amssymb,bm,graphicx,booktabs,array,longtable,xcolor,hyperref}
+\usepackage{bookmark}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \emergencystretch=2em
 \hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,
+pdftitle={Topological Systems with CP2K},
 pdfauthor={Thomas D. Kuehne; Alexander Cerjan; Vladislav Efremkin; Hermann Schulz-Baldes; Emil Prodan}}
 \newcommand{\CPtwoK}{\textsc{CP2K}}
 \newcommand{\Quickstep}{\textsc{Quickstep}}
@@ -21,26 +23,28 @@ pdfauthor={Thomas D. Kuehne; Alexander Cerjan; Vladislav Efremkin; Hermann Schul
 \newcommand{\Sig}{\operatorname{Sig}}
 \newcommand{\BZ}{\mathrm{BZ}}
 \numberwithin{equation}{section}
-\title{Topological Systems with CP2K}
-\author{Thomas D. K\"uhne$^{a,b,c,*}$, Alexander Cerjan$^{d}$,\\
-Vladislav Efremkin$^{a,b}$, Hermann Schulz-Baldes$^{e}$, and Emil Prodan$^{f}$\\[0.6em]
-\small $^{a}$Center for Advanced Systems Understanding (CASUS),\\
-\small Untermarkt 20, D-02826 G\"orlitz, Germany\\
-\small $^{b}$Helmholtz-Zentrum Dresden-Rossendorf (HZDR),\\
-\small Bautzner Landstrasse 400, D-01328 Dresden, Germany\\
-\small $^{c}$Chair of Computational Systems Science, Institute of Artificial Intelligence,\\
-\small Technische Universit\"at Dresden, D-01069 Dresden, Germany\\
-\small $^{d}$Center for Integrated Nanotechnologies, Sandia National Laboratories,\\
-\small Albuquerque, New Mexico 87185, USA\\
-\small $^{e}$Department Mathematik, Friedrich-Alexander-Universit\"at Erlangen-N\"urnberg,\\
-\small Cauerstrasse 11, D-91058 Erlangen, Germany\\
-\small $^{f}$Department of Physics, Yeshiva University, New York, USA\\[0.4em]
-\small $^{*}$Corresponding author: \href{mailto:tkuehne@cp2k.org}{tkuehne@cp2k.org}}
-\date{}
-% Target journal: Computer Physics Communications.
-% Affiliations, contribution statements and final submission scope require author approval.
+\journal{Computer Physics Communications}
 \begin{document}
-\maketitle
+\begin{frontmatter}
+\title{Topological Systems with CP2K}
+\author[a,b,c]{Thomas D. K\"uhne\corref{corresponding}}
+\ead{tkuehne@cp2k.org}
+\author[d]{Alexander Cerjan}
+\author[a,b]{Vladislav Efremkin}
+\author[e]{Hermann Schulz-Baldes}
+\author[f]{Emil Prodan}
+\cortext[corresponding]{Corresponding author.}
+\address[a]{Center for Advanced Systems Understanding (CASUS), Untermarkt 20,
+D-02826 G\"orlitz, Germany}
+\address[b]{Helmholtz-Zentrum Dresden-Rossendorf (HZDR),
+Bautzner Landstrasse 400, D-01328 Dresden, Germany}
+\address[c]{Chair of Computational Systems Science, Institute of Artificial
+Intelligence, Technische Universit\"at Dresden, D-01069 Dresden, Germany}
+\address[d]{Center for Integrated Nanotechnologies, Sandia National Laboratories,
+Albuquerque, New Mexico 87185, USA}
+\address[e]{Department Mathematik, Friedrich-Alexander-Universit\"at
+Erlangen-N\"urnberg, Cauerstrasse 11, D-91058 Erlangen, Germany}
+\address[f]{Department of Physics, Yeshiva University, New York, USA}
 \begin{abstract}
 Electronic transport and topology probe information that cannot be
 inferred from band energies alone. Current operators, inter-state
@@ -54,60 +58,72 @@ products, symmetry transformations, and spectral-gap estimates.
 Real-space and reciprocal-space constructions share Hamiltonian,
 position, and spin--orbit matrix elements without requiring a fitted
 Wannier Hamiltonian. Dense reference calculations are complemented by
-distributed sparse assembly, native symmetric-indefinite inertia and
-skew-Pfaffian factorizations. We explain how the finite
+distributed sparse assembly and native symmetric-indefinite and
+skew-symmetric factorizations for inertia and Pfaffian signs. We explain how the finite
 matrix formulations relate to noncommutative geometry and distinguish
 local topological protection from an electronic band gap or a mobility
-gap. Wilson and inversion calculations, native projective little-group
-and antiunitary corepresentation tests, and serial/MPI operator
-comparisons provide complementary validation.
-The implementation scope is stated explicitly: the Kubo path evaluates
-dissipative DC response and an optional antisymmetric charge response
-with scalar relaxation. Crystalline analysis
-includes nonsymmorphic endpoint-to-line compatibility, but a complete
-space-group EBR classifier and universal symmetry reduction of
-topological properties remain development targets.
+gap. Wilson and inversion calculations, projective little-group
+and antiunitary corepresentation tests, and serial and parallel operator
+comparisons provide complementary validation. The numerical examples
+include stanene, finite bismuth flakes with up to 96 atoms, and
+independent lattice-model references. They test generalized spectra,
+operator covariance and topological indices across bases and solvers.
+The resulting framework provides mutually complementary transport,
+band-representation and local-topology diagnostics for finite and
+periodic electronic structures.
 \end{abstract}
-\noindent\textbf{Keywords:} CP2K, Kubo transport, noncommutative geometry,
-spectral localizer, topological quantum chemistry, spin--orbit coupling
-\par\medskip
-\noindent\textit{Working manuscript for Computer Physics Communications.
-Implementation status: 8 October 2026.
-Source-specific reproduction checks: 1 October 2026.}
-\clearpage
+\begin{keyword}
+CP2K \sep Kubo transport \sep noncommutative geometry \sep
+spectral localizer \sep topological quantum chemistry \sep spin--orbit coupling
+\end{keyword}
+\end{frontmatter}
 \section{Introduction}
 Electronic-structure theory supplies a Hamiltonian and a Hilbert-space
-representation; extracting transport or topological information requires
+representation. Extracting transport or topological information requires
 additional structure. Two calculations can agree in their eigenvalues
 while disagreeing in matrix elements of position, current, or a symmetry
 operator. This distinction is especially important in a localized
 nonorthogonal basis, where ordinary matrix multiplication is not the
 representation of operator composition.
 
-The \Quickstep{} module of \CPtwoK{} combines localized Gaussian orbitals
-with plane-wave and multigrid representations of densities and
-electrostatics \cite{Kuehne2020CP2K,Lippert1997,Lippert1999,VandeVondele2005a}.
+The \Quickstep{} module of \CPtwoK{} represents Kohn--Sham (KS)
+density-functional theory (DFT) using localized Gaussian atomic orbitals
+(AOs), together with plane-wave and multigrid representations of densities
+and electrostatics
+\cite{Kuehne2020CP2K,Lippert1997,Lippert1999,VandeVondele2005a}.
+The Gaussian and plane-wave (GPW) and Gaussian and augmented-plane-wave
+(GAPW) formulations provide the electronic-structure references examined
+here. A self-consistent-field (SCF) calculation determines the reference
+potential. Where specified, spin--orbit coupling (SOC) from
+Goedecker--Teter--Hutter (GTH) pseudopotentials is added subsequently.
 This representation provides access to spatially resolved operators
 without first fitting a tight-binding Hamiltonian. It also creates
-specific obligations: the AO metric, periodic image indices, Bloch
+specific obligations. The AO metric, periodic image indices, Bloch
 convention, nonlocal pseudopotentials, and spinor ordering must remain
 consistent across every analysis.
 
 The first-principles transport programme of K\"uhne, Heske and Prodan
-\cite{KuehneTransport2020} supplies an important starting point:
-thermally disordered structures are treated as configurations of a
+\cite{KuehneTransport2020} supplies an important starting point.
+Thermally disordered structures are treated as configurations of a
 covariant family of Hamiltonians, and dissipation is included in the
 finite-temperature response. Bellissard's operator-algebraic framework
 connects this viewpoint to topology without assuming exact translation
 symmetry of each configuration \cite{Bellissard1994,ProdanSchulzBaldes2016}.
-The present manuscript combines this motivation with reciprocal-space
-invariants and spatially resolved finite-matrix diagnostics.
+Here we combine reciprocal-space invariants and spatially resolved
+finite-matrix diagnostics in this nonorthogonal representation. The
+contribution is the consistent treatment of the overlap metric, analytic
+Gaussian operator integrals and physical symmetry actions across
+transport, band topology and local topology. Independent operator
+reconstructions and numerical factorizations test these ingredients
+separately, rather than inferring their correctness from an integer
+index alone.
 
 The scope is deliberately broader than a band-topology interface.
-Wilson loops resolve the geometry of an isolated band subspace;
-crystalline representations resolve symmetry constraints; a localizer
-tests an energy-position query; a quadratic pseudospectrum produces
-approximately localized states; and Kubo response determines a
+Wilson loops resolve the geometry of an isolated band subspace.
+Crystalline representations and topological quantum chemistry (TQC)
+resolve symmetry constraints. A localizer tests an energy-position query,
+a quadratic pseudospectrum produces approximately localized states,
+and Kubo response determines a
 transport coefficient at specified temperature and dissipation.
 None of these outputs can simply be substituted for another.
 
@@ -117,8 +133,11 @@ export. We repeat the operator conventions needed to make the present
 article self-contained, but keep the detailed topology, transport, and
 localizer analysis here. In particular, Wannier90 is an optional route
 to a reduced representation, not a prerequisite for native AO analysis.
-Sections below distinguish implemented algorithms from the more general
-theory and from extensions still requiring validation.
+The following sections develop the operator conventions, physical
+observables and numerical algorithms, followed by quantitative validation
+and applications that motivate their use.
+The Supporting Information (SI) gives the numerical settings and
+independent reference comparisons.
 The materials-discovery applications discussed later are distinguished
 from our small test and demonstration calculations: the former motivate
 the scientific use of these methods, while the latter establish specific
@@ -134,10 +153,10 @@ numerical identities and illustrate their operation.
 \input{sections/implementation_validation}
 \section{Conclusions}
 A common nonorthogonal operator representation connects several
-otherwise distinct ways of analysing electronic states in \CPtwoK.
-Metric-aware current operators support finite-temperature transport;
-directed Gaussian overlaps support Wilson and parameter-space
-invariants; and Hamiltonian-position tuples support local indices and
+otherwise distinct ways of analyzing electronic states in \CPtwoK.
+Metric-aware current operators support finite-temperature transport.
+Directed Gaussian overlaps support Wilson and parameter-space
+invariants, and Hamiltonian-position tuples support local indices and
 joint approximate states. Sparse assembly and factorization address
 their numerical cost without replacing the physical assumptions of
 each construction.
@@ -165,7 +184,7 @@ discovery studies illustrate the broader materials-science applications
 motivating the infrastructure, rather than additional validation data
 generated in this work.
 
-The crystalline framework now resolves projective unitary irreps,
+The crystalline framework resolves projective unitary irreps,
 antiunitary pairing and doubling, and their restrictions along explicit
 reciprocal-space segments. Its algebraic coverage across conventional
 cell settings and supplied magnetic groups is distinct from a magnetic
@@ -175,35 +194,41 @@ provide a basis for applying these complementary analyses to further
 materials and for separating electronic-structure effects from numerical
 and finite-size effects.
 
-\section*{Code and Data Availability}
-The manuscript sources, Supporting Information, and retained validation
-records are publicly available in the companion repository
-\url{https://github.com/DCM-Uni-Paderborn/TopologicalCP2K}.
-\CPtwoK{} is distributed under the GNU General Public License, version
-2 or later, at \url{https://github.com/cp2k/cp2k}. The working implementation
-and retained calculation records are described in the Supporting
-Information. Not all developments described here are present in an
-upstream release. Source-reconstruction patches, build configurations,
-dependency fingerprints, and repeat calculations for the Wilson,
-localizer, and Pfaffian paths accompany the Supporting Information.
-These records distinguish new builds from reanalysis of existing matrices.
-A consolidated snapshot of the current tracked \CPtwoK{} source is
-provided as a patch against a public upstream base. Reapplying it
-reproduces the exact source-tree identity without modifying the
-verification checkout. Historical calculations retain their own source
-versions and dependency fingerprints. External-library notices and
-file-level licensing provenance accompany the source archives. No common
-license is assigned to material from different sources.
-This public data release is separate from a \CPtwoK{} upstream release.
+\section*{Funding}
+This work was funded by the Deutsche Forschungsgemeinschaft (German
+Research Foundation) under project number 417590517, Collaborative
+Research Centre 1415 ``Chemistry of Synthetic Two-Dimensional Materials''.
 
-\section*{Authorship and Declarations}
-The author list and corresponding author follow the agreed manuscript
-scope. Affiliations, CRediT roles, funding, competing-interest declarations,
-and any required disclosure concerning writing tools are to be confirmed
-by all authors before submission.
-% Do not replace this working statement with an unapproved declaration.
-\paragraph{Use of artificial intelligence tools.}
-During the preparation of this work, the authors used Terok~\cite{Vyskocil2026Terok} with the GPT-5.6 Sol model (OpenAI) to support language editing, mathematical exposition, the development of data-analysis and plotting scripts, consistency checks, and LaTeX preparation. The authors reviewed and edited the resulting content and take full responsibility for the article.
+\section*{Declaration of competing interests}
+The authors declare no competing financial interests or personal
+relationships that could have influenced the work reported in this
+article.
+
+\section*{Code and data availability}
+Manuscript sources, Supporting Information, figure data, calculation
+inputs, numerical results and independent analysis programs are publicly
+available in \url{https://github.com/DCM-Uni-Paderborn/TopologicalCP2K}.
+The implementation is maintained in the \texttt{TopologicalCP2K} branch
+of \url{https://github.com/DCM-Uni-Paderborn/cp2k}. Exact source
+snapshots, native DBCSR solver bundles, build settings and dependency
+identities are retained with the calculation records. They distinguish
+fresh electronic-structure calculations from matrix reanalysis and
+do not imply inclusion in an upstream release.
+
+\CPtwoK{} is distributed under the GNU General Public License, version
+2 or later, at \url{https://github.com/cp2k/cp2k}. File-level notices
+and external-library licenses accompany their respective sources.
+Third-party material retains its own licensing terms.
+
+\section*{Declaration of generative artificial intelligence use}
+Terok~\cite{Vyskocil2026Terok} and OpenAI language models supported
+language editing, mathematical exposition, the development of
+data-analysis and plotting scripts, consistency checks, and LaTeX
+preparation. Earlier preparation used GPT-5.6 Sol, and the present
+editorial revision used GPT-6.1 Sol. Terok denotes the software
+environment, independently of the computing host. Scientific
+interpretation, verification and responsibility for the article remain
+with the human authors.
 
 \input{references}
 \end{document}

@@ -1,8 +1,8 @@
 \section{Crystalline representations and topological quantum chemistry}
 \label{sec:tqc}
-\subsection{Implemented inversion analysis}
-An independently versioned native extension evaluates inversion
-representations at time-reversal-invariant momenta (TRIM). This analysis
+\subsection{Inversion representations and parity indices}
+The native inversion analysis evaluates
+representations at TRIM. This analysis
 requires spatial inversion of the crystal, unlike the time-reversal
 pairing used to reduce a scalar SCF mesh. The TRIM states are obtained at
 the converged SCF potential independently of the integration mesh,
@@ -19,7 +19,7 @@ representation in the selected subspace is
 \end{equation}
 The overlap metric distinguishes the coefficient transformation
 $T_{\mathcal I}$ from the covariant AO matrix of the inversion operator.
-Character decomposition gives even and odd multiplicities without
+Decomposition into irreducible representations (irreps) gives even and odd multiplicities without
 assigning gauge-dependent labels to individual vectors within a mixed
 degenerate eigenspace. For spinful time-reversal symmetry, the number of
 odd occupied Kramers pairs yields the two-dimensional plane index or
@@ -33,7 +33,7 @@ uses inversion rather than a complete space-group EBR catalogue, and an
 atomic-compatible signature does not establish trivial topology.
 Metric, subspace, energy-commutator and time-reversal checks precede
 classification. Additional parity calculations recover $\nu=0$ for
-neon and $\nu=1$ for stanene. The separately versioned tests are described
+neon and $\nu=1$ for stanene. The corresponding tests are described
 in the Supporting Information and leave the retained Wilson spectra
 unchanged.
 
@@ -63,7 +63,7 @@ The matrices acting in a fixed Bloch subspace must satisfy
  \omega(g,h)=e^{-2\pi\ii\bk\cdot L(g,h)}z(g,h),
  \label{eq:projective-group}
 \end{equation}
-where $a_g=1$ denotes antiunitarity and
+where $a_g=0$ denotes a unitary operation, $a_g=1$ denotes antiunitarity and
 \({}^{1}\!D_h=\overline{D_h}\).
 Physical $\Theta^2=-1$ contributes to the spin factor.
 Associativity requires the twisted cocycle identity
@@ -151,8 +151,9 @@ without additional doubling. At a generic centrosymmetric SOC point,
 in contrast, the identity-only unitary subgroup may be doubled by
 the combined inversion--time-reversal operation.
 No canonical antiunitary eigenvector basis is assigned.
-The electronic-structure path currently constructs the nonmagnetic
-grey extension of the spatial group. The underlying algebra also
+The electronic-structure calculation constructs the nonmagnetic
+grey extension, which adjoins time reversal and its products with
+every spatial operation to the spatial group. The underlying algebra also
 accepts supplied magnetic factor systems, but this is not a magnetic
 space-group search or self-consistent noncollinear SOC calculation.
 
@@ -175,13 +176,13 @@ The phases must be supplied from the actual spatial, Bloch and spin
 conventions: solving a factor-system coboundary alone cannot fix
 names, since an additional one-dimensional character can preserve
 the factors while permuting equal-dimensional irreps. In particular,
-the spin lifts returned by the factor construction are reused;
-independently recomputing a lift at a quaternion branch tie can choose
+the spin lifts returned by the factor construction are reused.
+Independently recomputing a lift at a quaternion branch tie can choose
 the other SU(2) representative through rounding. This includes some
 cubic rotations as well as $\pi$ rotations. The Gaussian SOC sewing
 path uses these same stored lifts, not a second Cartesian-to-spin
 conversion. For an antiunitary operation the stored spin factor
-already contains $J=i\sigma_y$; this factor is removed before the
+already contains $J=i\sigma_y$. This factor is removed before the
 frame transformation applies $JK$, so that physical time reversal
 is included exactly once. The conjugate spin convention of the
 CP2K SOC Hamiltonian is retained.
@@ -199,7 +200,7 @@ The native matcher constructs
 and checks Hermiticity, idempotence and commutation with every $L_g$,
 in addition to character orthogonality and
 $\sum_\alpha d_\alpha^2/\nu_\alpha=|H|$.
-For ordinary unitary irreps $\nu_\alpha=1$; paired and doubled Wigner
+For ordinary unitary irreps $\nu_\alpha=1$. Paired and doubled Wigner
 restrictions have norms 2 and 4, respectively. These tests certify
 the unitary restrictions, not their extension to antiunitary
 corepresentations, which is checked separately as described above.
@@ -258,7 +259,7 @@ A spinful glide model illustrates the distinction: opposite glide
 partners at Gamma become same-branch pairs at the boundary, preventing
 an isolated two-band connection but allowing a four-band one.
 For valid corepresentations, unitary and corepresentation line-count
-compatibility are equivalent; the latter resolves the partner
+compatibility are equivalent. The latter resolves the partner
 structure rather than introducing a new invariant.
 
 These operations are implemented on explicit NNKP or generated Wilson
@@ -269,7 +270,7 @@ decomposition. Automatic complete Brillouin-zone connectivity and
 standard crystallographic irrep labels remain separate work.
 
 The dense Gaussian action is evaluated once per operation across the
-complete property MPI environment; rows of the sewing-product check
+complete property MPI environment. Rows of the sewing-product check
 are partitioned in the same way. Directed segment restrictions are
 computed in bounded MPI batches, retaining at most one owned and one
 received edge per rank. Collective ownership and failure checks
@@ -284,7 +285,7 @@ The native induction kernel starts from a supplied fractional site $q$
 and constructs its orbit $q_j=t_jq$ modulo integer translations.
 Representatives $t_j$ are adjusted by lattice translations to reach the
 chosen positions exactly. Localized orbitals carry irreps of the site
-stabilizer; an antiunitary stabilizer instead requires the complete
+stabilizer. An antiunitary stabilizer instead requires the complete
 corepresentations described above. Their unitary restriction characters
 are denoted by $\chi_\alpha$.
 
@@ -360,7 +361,7 @@ multiplicities must also agree, and the complete correspondence must
 be bijective. Checking the whole affine family avoids treating a
 nongeneric reference origin as a generic site. Independent generators
 and Wyckoff coordinates provide a convention-aware validation of this
-layer; standard letters remain supplied metadata rather than labels
+layer. Standard letters remain supplied metadata rather than labels
 inferred by the Gaussian analysis. This geometric correspondence does
 not identify onsite irreps with equal dimension.
 
@@ -383,7 +384,7 @@ gives
 Unlike a fit of reciprocal signatures, this supplies a real-space
 equivalence witness. A maximal-site representation can still be
 composite if it is equivalent through such paths to a direct sum at
-another site; maximal site symmetry alone is insufficient.
+another site. Maximal site symmetry alone is insufficient.
 
 The native implementation solves for an original operation $g$ and
 integer lift $L$ such that $y=W_gq'+\tau_g+L$ lies in the source's
@@ -404,7 +405,7 @@ For the latter, unitary restrictions are orthogonal but need not
 have unit character norm. The implementation therefore divides each
 character inner product by the reference norm and checks the full
 reconstructed character, integer multiplicities and band dimension.
-Singleton inductions define equivalence classes; multi-summand
+Singleton inductions define equivalence classes. Multi-summand
 inductions provide explicit composite witnesses. Recursive expansion
 terminates because every summand has strictly smaller positive
 whole-band dimension. For the resulting nonnegative matrix $E$,
@@ -438,7 +439,7 @@ reciprocal geometry does not justify discarding those operations.
 Each connected closure has saturated normals $N$ and equation
 $N\bk=c\pmod{\mathbb Z^r}$. A Smith certificate $UNV=D$ gives a
 primitive basis $V_{:,r+1:3}$ of its integer tangent lattice. These
-integer vectors generate torus cycles; an arbitrary floating-point
+integer vectors generate torus cycles. An arbitrary floating-point
 nullspace need not generate the full lattice. For each specialization,
 an original operation $g$ and integer shift $G$ place its seed in the
 parent's lifted closure,
@@ -469,10 +470,10 @@ At every retained sample, the selected bands must be separated from
 computed excluded bands and pass the metric, subspace, Hamiltonian
 and sewing-law tests. Optional \texttt{REQUIRE\_GLOBAL\_GAP} additionally
 requires a positive sampled indirect gap for a lowest-band prefix.
-The name does not imply a rigorous gap certificate between samples;
-sampling convergence and independent BZ-wide isolation remain necessary.
+The name does not imply a rigorous gap certificate between samples.
+Sampling convergence and independent isolation throughout the Brillouin zone remain necessary.
 The output retains the geometry, eigenvalues, representations and
-directed restrictions. These paths are not a Wannier90 neighbour mesh
+directed restrictions. These paths are not a Wannier90 neighbor mesh
 or Wilson surface, so no overlap file is synthesized for them.
 
 Removing higher-symmetry subsets
@@ -491,7 +492,7 @@ integer signature matrix for a supplied reciprocal set $\mathcal K$,
 \end{equation}
 The column $(q,\alpha)$ retains one Wyckoff-family representative and
 one onsite irrep or corepresentation at every point. Rows use unitary
-irreps unless the little group has an antiunitary coset; in that case
+irreps unless the little group has an antiunitary coset. In that case
 they count complete corepresentations after checking the required
 unitary partner multiplicities. Consequently,
 \begin{equation}
@@ -541,7 +542,7 @@ node with residual $b'\geq0$, a nonzero column $j$ has the finite bound
  \min_{i:A_{ij}>0}\left\lfloor\frac{b'_i}{A_{ij}}\right\rfloor.
 \end{equation}
 Row-wise gcds of the remaining columns and their zero supports prune
-the complete enumeration; zero columns can be set to zero. Every
+the complete enumeration. Zero columns can be set to zero. Every
 accepted witness is checked exactly. A caller-specified node budget
 bounds the potentially exponential search. An exhausted budget is
 explicitly undecided and must not be interpreted as absence of an
@@ -613,7 +614,7 @@ of the supplied graph. A Smith factorization $U_CCV_C=D_C$ of rank
 $s$ supplies the saturated integer kernel
 $K=(V_C)_{:,s+1:N}$. Saturation matters: rescaling rational nullspace
 vectors separately need not produce the entire integer kernel.
-Every atomic column must admit an exact solution $A=KY$; failure
+Every atomic column must admit an exact solution $A=KY$. Failure
 invalidates the reference/compatibility construction.
 
 Writing $q=N-s$, the Smith form $U_YYV_Y=D_Y$ of rank $r$ gives
@@ -627,7 +628,7 @@ $b=Kz$, its class is $U_Yz$ modulo the nonzero divisors, with the
 remaining integer coordinates retained. The class vanishes precisely
 when a signed atomic decomposition exists. Nonnegative decomposition
 is a stronger, separate question. An incompatible signature has no
-quotient class; it is not assigned a nonzero topological index.
+quotient class. It is not assigned a nonzero topological index.
 
 The native implementation checks $CK=0$ and $KY=A$ and exports
 the matrices, Smith row map, factors and target residues for
@@ -656,7 +657,7 @@ Each selected band space must be separated from computed excluded
 bands at the sampled point. Metric covariance, subspace closure,
 Hamiltonian commutation and the projective sewing law are checked
 before comparison. This supports scalar GPW/GAPW and the existing
-post-SCF GTH-SOC treatment; physical time reversal requires a restricted
+post-SCF GTH-SOC treatment. Physical time reversal requires a restricted
 SCF. It does not establish a gap between sampled points.
 
 The band and reference operation lists are matched bijectively by
@@ -682,7 +683,7 @@ corepresentation restrictions, the integer matrix and target, and
 the site/local-representation identity of each column. Available
 signed and nonnegative witnesses accompany the membership decisions.
 The nonnegative search budget is controlled by
-\texttt{ATOMIC\_SIGNATURE\_MAX\_NODES}; exhaustion is reported as
+\texttt{ATOMIC\_SIGNATURE\_MAX\_NODES}. Exhaustion is reported as
 unresolved. Invalid data or failed witness verification abort instead
 of producing a physical classification. Segment compatibility can be
 requested separately for NNKP/Wilson connections and is automatic for
@@ -693,7 +694,7 @@ does not automatically identify complete reciprocal strata, standard
 EBR labels or the topology of an isolated Bloch bundle.
 
 \subsection{Band representations and limits of indicators}
-Elementary band representations (EBRs) provide the indecomposable
+EBRs provide the indecomposable
 building blocks of atomic band representations. Restricting them to
 little groups yields a vector of irrep multiplicities. Compatibility
 relations constrain the vectors that can connect along high-symmetry
@@ -705,7 +706,7 @@ matrix of EBR signatures,
 \end{equation}
 Integer solvability, nonnegative solvability, and compatibility
 constraints are different questions. A symmetry indicator is a
-quotient of compatible representation data by atomic data; it can
+quotient of compatible representation data by atomic data. It can
 miss topology invisible to those symmetry eigenvalues
 \cite{Bradlyn2017,Po2017}.
 An atomic-compatible signature is not proof of a trivial Bloch bundle.
@@ -715,13 +716,12 @@ a complete diagnosis of fragile topology.
 The inversion-subgroup classifier retains its separate analytic
 signatures and named indicators. The general native
 little-group/corepresentation, explicit-segment, Wyckoff-family and
-site-induction machinery now also tests actual band signatures against
-the generated atomic columns, but does not supply a complete
-all-space-group classification. Conventional-to-primitive matching,
-standard labels, complete connectivity and a validated catalogue with
-elementarity checks are still required. Algebra tests over all ordinary
-space groups must not be presented as a completed classification
-of all their materials.
+site-induction analysis tests actual band signatures against generated
+atomic columns. Its results are convention-aware statements about the
+specified representation data, not a complete all-space-group material
+classification. In particular, agreement on characters or an atomic
+integer signature does not by itself determine canonical onsite labels,
+global connectivity or the topology of a Bloch bundle.
 
 \section{Parameter-space topology and phasons}
 \label{sec:phasons}
@@ -738,7 +738,7 @@ denotes the second Chern character pairing, not generally the second
 Chern class. The postprocessor requires neither Python, Z2Pack, nor
 Wannier90 at runtime. It operates on fixed-cell, fixed-rank families with
 explicit physical endpoint identifications. The Supporting Information
-gives its separate development version, discretization, and model and
+gives its discretization and model and
 Gaussian-snapshot tests. These tests complement the material examples
 below without changing their Hamiltonians, sampling, or results.
 

@@ -1,8 +1,9 @@
 \section{Noncommutative geometry and physical interpretation}
 \label{sec:ncg}
 \subsection{Covariance rather than exact order}
-For a family of configurations $\omega\in\Omega$, a spatial action
-$\tau_a$ is represented by
+Let $\Omega$ be the configuration space and $\omega\in\Omega$ a
+configuration. A translation $\tau_a$ of that configuration is represented
+on the electronic Hilbert space by a unitary operator $U_a$ satisfying
 \begin{equation}
  U_a H_\omega U_a^{-1}=H_{\tau_a\omega}.
  \label{eq:covariance}
@@ -23,7 +24,8 @@ schematic realization
  \Tr(\chi_V A_\omega\chi_V),
  \label{eq:trace-volume}
 \end{equation}
-with the appropriate orbital trace and a physical-volume normalization.
+where $\chi_V$ projects onto a spatial region of physical volume $V$,
+and $\Tr$ includes the orbital trace.
 Ergodicity supplies the conditions under which a typical large
 configuration and an ensemble average agree. It does not guarantee
 that a particular small simulation cell has self-averaged.
@@ -32,14 +34,15 @@ The first-principles construction must preserve covariance while
 passing from continuum KS operators to AO matrices
 \cite{KuehneTransport2020}. The metric is part of that transformation.
 In a finite AO space, traces of projected covariant matrices use
-$\Tr(S^{-1}A)$; traces of products use the intervening metric factors.
+$\Tr(S^{-1}A)$. Traces of products use the intervening metric factors.
 For local traces the spatial cutoff itself is an operator, not merely
 an arbitrary subset of coefficient indices.
 
 \subsection{Derivations, Fermi projections, and Chern pairings}
 Choose spatial derivations
 $\nabla_a A=-\ii[X_a,A]$ in an orthonormal representation.
-For the Fermi projection $P=\mathbf1_{(-\infty,E_F)}(H)$, a
+For Fermi energy $E_F$ and its spectral projection
+$P=\mathbf1_{(-\infty,E_F)}(H)$, a
 two-dimensional Chern pairing can be written, with a fixed orientation,
 as
 \begin{equation}
@@ -98,16 +101,66 @@ Open-boundary model and GPW/GAPW controls are provided in the
 Supporting Information. This spatial diagnostic complements rather
 than duplicates Wilson-loop or $\mathbb Z_2$ analysis.
 
-Periodic boundaries require a separate treatment. Finite-torus
-approximations periodize the spatial derivations rather than applying
-an unbounded Cartesian position to a periodic cell
-\cite{Prodan2013,BauMarrazzo2024}. Such approximate derivations do not
-generally obey an exact Leibniz rule at finite size. Differentiating
-the finite Fermi matrix and replacing that derivative by a spectral
-Fermi divided difference times a Hamiltonian derivative are therefore
-distinct finite-size procedures. Hall and Chern crosschecks must
-retain this distinction, the order of tensor indices, and the relative
-orientation of the Berry and Clifford constructions.
+\subsection{Periodic marker from metric-dual states}
+Periodic boundaries require bounded position-dependent operators rather
+than an unbounded Cartesian position. We use the symmetric dual-state
+marker of Ba\`u and Marrazzo \cite{BauMarrazzo2024}, expressed in the
+nonorthogonal AO metric. Let $\mathbf a_1,\mathbf a_2$ span the oriented
+simulation torus, with area $A_{\mathrm{tor}}=|\mathbf a_1\times
+\mathbf a_2|$. Their in-plane reciprocal vectors satisfy
+$\mathbf b_j\cdot\mathbf a_l=2\pi\delta_{jl}$ for $j,l\in\{1,2\}$.
+The covariant AO matrices of the periodic phase operators are
+\begin{equation}
+ E_j^\pm=\langle\phi|\exp(\mp\ii\mathbf b_j\cdot\mathbf r)|\phi\rangle,
+ \qquad E_j^-=(E_j^+)^\dagger.
+\end{equation}
+Here the bra and ket denote the complete AO frame, so each $E_j^\pm$
+is an AO-space matrix. With $C=C_{\mathrm{occ}}$ from
+Eq.~\eqref{eq:mixed-fermi-projector}, define
+\begin{equation}
+ M_j^\pm=C^\dagger E_j^\pm C,\qquad
+ \widetilde C_j^\pm=S^{-1}E_j^\pm C(M_j^\pm)^{-1}.
+ \label{eq:periodic-chern-dual}
+\end{equation}
+The right-hand inverse is evaluated by a linear solve. The duality
+condition $C^\dagger S\widetilde C_j^\pm=I$ requires nonsingular
+$M_j^\pm$, whose smallest singular values are checked explicitly.
+Introduce the mixed-index differences
+\begin{equation}
+ Q_j=\widetilde C_j^+(\widetilde C_j^+)^\dagger S
+     -\widetilde C_j^-(\widetilde C_j^-)^\dagger S.
+\end{equation}
+These dual-state outer products are not orthogonal projectors.
+Reorthonormalizing their columns or replacing $M_j^\pm$ by its polar
+unitary factor would change the marker. For a physical periodic window
+with $0\leq w\leq1$, covariant matrix $W$ and
+$A_w=\int_{\mathrm{tor}}w(\mathbf r)\,\mathrm d^2r$, the implementation
+evaluates
+\begin{equation}
+ C_w^{\mathrm{per}}=-\frac{A_{\mathrm{tor}}}{8\pi A_w}
+ \operatorname{Im}\Tr\!\left(\mathsf W[Q_1,Q_2]\Pi\right).
+ \label{eq:periodic-window-chern}
+\end{equation}
+The ratio of physical areas supplies the local averaging normalization.
+For $w=1$, it reduces to the symmetric whole-torus estimate. All
+mixed-index factors transform by similarity under AO basis changes,
+while occupied-state unitary rotations cancel from the trace.
+
+The Quickstep calculation uses analytic AO phase integrals and a
+periodized Gaussian window on a complete two-dimensional property
+torus. Its frozen potential may originate from a symmetry-reduced SCF
+calculation, but the marker itself is not an irreducible-point weighted
+sum. Scalar and post-SCF GTH-SOC Hamiltonians use the same metric
+construction. The result is a finite-size estimate, not a rounded
+integer or an additional $\mathbb Z_2$ classifier.
+
+Finite-torus derivations also underlie noncommutative transport
+approximations \cite{Prodan2013}. At finite size these derivations need
+not obey an exact Leibniz rule. Differentiating the Fermi matrix and
+replacing that derivative by a Fermi divided difference times a
+Hamiltonian derivative are distinct approximations. Hall and Chern
+comparisons therefore retain the derivative prescription, tensor-index
+order and relative orientation of the Berry and Clifford constructions.
 
 A spectral gap excludes eigenvalues in an interval. A mobility gap
 instead concerns localization and transport even when states are
@@ -119,12 +172,13 @@ not directly applicable \cite{Dixon2023}. Its numerical invertibility
 does not by itself prove a mobility-gap theorem for a DFT material.
 
 \subsection{Thermal disorder and convergence}
-An AIMD trajectory can supply configurations for a disorder average.
+An ab initio molecular-dynamics trajectory can supply configurations
+for a disorder average.
 The nuclear sampling temperature, the electronic Fermi temperature,
 and the dissipative relaxation scale are conceptually distinct.
 A calculation should record all three rather than infer them from a
 single input temperature. Configuration correlations determine how
-many effectively independent samples have been obtained; a small
+many effectively independent samples have been obtained. A small
 standard error computed from strongly correlated snapshots is not a
 substitute for a correlation analysis.
 

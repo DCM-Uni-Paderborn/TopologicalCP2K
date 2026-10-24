@@ -1,0 +1,65 @@
+{
+  "calculation": "independent lattice-model replay, not a CP2K run",
+  "reference": "10.1103/PhysRevB.109.014206, symmetric Eq. (15)",
+  "source_reference": {
+    "repository": "https://github.com/DCM-Uni-Paderborn/cp2k",
+    "revision": "74650205a4c5d8897c1c77b07ca05c986be1f0c6",
+    "files": [
+      "src/kubo_unittest.F",
+      "src/topology_real_space.F"
+    ]
+  },
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "length": 9,
+  "orbitals_per_site": 2,
+  "occupied_states": 81,
+  "window": "exp(-(dx^2+dy^2)/8), minimum-image integer displacements",
+  "cases": [
+    {
+      "mass": -1,
+      "chern_reference": 1,
+      "marker": 0.9964867354104847,
+      "window_marker": 0.9964867354104833,
+      "minimum_dual_sv": 0.9396926207859061,
+      "residuals": {
+        "window": 1.4432899320127035e-15,
+        "occupied_gauge": 1.1102230246251565e-16,
+        "nonorthogonal_basis": 1.1102230246251565e-16,
+        "plane_reversal": 0.0,
+        "time_reversal": 0.0,
+        "origin_phase": 0.0
+      }
+    },
+    {
+      "mass": 1,
+      "chern_reference": -1,
+      "marker": -0.994935545206102,
+      "window_marker": -0.9949355452061023,
+      "minimum_dual_sv": 0.9401419938402065,
+      "residuals": {
+        "window": 3.3306690738754696e-16,
+        "occupied_gauge": 0.0,
+        "nonorthogonal_basis": 1.1102230246251565e-16,
+        "plane_reversal": 0.0,
+        "time_reversal": 0.0,
+        "origin_phase": 0.0
+      }
+    },
+    {
+      "mass": 3,
+      "chern_reference": 0,
+      "marker": -1.3134853492508524e-05,
+      "window_marker": -1.3134853492505686e-05,
+      "minimum_dual_sv": 0.9599361190704265,
+      "residuals": {
+        "window": 2.837560373301906e-18,
+        "occupied_gauge": 7.181145326821958e-18,
+        "nonorthogonal_basis": 1.0333801956502464e-19,
+        "plane_reversal": 0.0,
+        "time_reversal": 0.0,
+        "origin_phase": 4.169096166385666e-18
+      }
+    }
+  ]
+}

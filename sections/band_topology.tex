@@ -10,7 +10,7 @@ Chern number $C_1$. The native analysis evaluates Wilson loops and
 topological invariants directly from Gaussian-basis Bloch-state overlaps,
 without requiring Z2Pack or a maximally localized Wannier representation.
 Z2Pack remains an optional external analysis route and a complementary
-validation tool. Its adapter supplies the same first-principles overlaps
+validation tool. Its interface supplies the same first-principles overlaps
 to an external implementation with its own line and surface sampling.
 Neither route requires a fitted tight-binding Hamiltonian.
 
@@ -150,7 +150,7 @@ half-plane analysis, and \texttt{CHERN} selects the full-surface $C_1$
 analysis. The converged SCF potential is held fixed while the
 post-SCF eigenstates are obtained. The integration mesh defining the density
 and the ordered paths probing its band topology are distinct objects.
-Spin--orbit coupling (SOC) enters through a second-variational spinor
+SOC enters through a second-variational spinor
 Hamiltonian built from the scalar states and pseudopotential SOC matrix
 elements. For spinor coefficients the link is
 \begin{equation}
@@ -167,8 +167,10 @@ with all orbital rotations, spin transformations, and boundary phases.
 By default the native explicit-path calculation diagonalizes the
 fixed-potential problem at every requested point. An optional independent
 property-symmetry path instead reconstructs equivalent eigenframes, as
-described below. Both retain the complete directed neighbor connectivity;
-neither replaces it with irreducible-SCF weights.
+described below. Both retain the complete directed neighbor connectivity.
+Neither replaces it with irreducible-SCF weights. Parallel calculations
+use the Message Passing Interface (MPI) and, where specified, OpenMP
+threading.
 
 \subsection{Independent property eigenframe reconstruction}
 \label{sec:property-symmetry}
@@ -206,61 +208,39 @@ conjugate SU(2) representation consistent with its
 $(\sigma_x,-\sigma_y,\sigma_z)$ SOC convention. The complete reconstructed
 SOC frame is checked for normalization and its target Hamiltonian
 residual before band selection. A truncated scalar window that cuts a
-degenerate group is rejected; convergence of a complete window remains
+degenerate group is rejected. Convergence of a complete window remains
 a separate physical requirement.
 
-\texttt{WANNIER90\%SYMMETRY T} enables this optional path for
-\texttt{NNKP}, \texttt{WILSON}, \texttt{TRIM}, and
-\texttt{SYMMETRY} point sources, with \texttt{K290} or
-\texttt{SPGLIB} selected by \texttt{SYMMETRY\_BACKEND}.
-It is independent of SCF mesh reduction and presently requires a
-restricted scalar SCF. All cross-k AO integrals and reciprocal-boundary
-links are still evaluated explicitly. This is eigenproblem reduction,
-not yet a reduction of link construction. Independent scalar
-representative eigenproblems are distributed over equal-sized k-point
-MPI groups, with possibly unequal numbers of representatives per group.
-\texttt{SYMMETRY\_PARALLEL\_GROUP\_SIZE} selects automatic grouping
-($-1$, the default), one group using all ranks ($0$), or a positive
-group size. Each group reconstructs and checks the scalar target frames
-belonging to its representatives. Bounded H/S operator snapshots are
-Fourier-transformed locally, without replicating every dense real-space
-image. The metric, AO-scaled and projected-Hamiltonian tests above are
-unchanged. One validated frame per group and round is transferred into
-the global property MO storage, with idle groups joining the same
-transfer sequence. Temporary frame storage does not grow with orbit size.
-If the snapshots are unavailable, an explicitly reported collective
-validation path retains the same physical checks within the memory bound.
-The SOC stage distributes
-complete orbits over the same groups: bounded snapshots of the three
-real-space SOC components are Fourier-transformed into group-local
-matrix tiles, projected into the reconstructed scalar basis, and
-diagonalized only at the representatives. Each group checks its partners
-against their target SOC Hamiltonians before the spectra and selected
-spinors are collected. The factor $i$ of the imaginary real-space SOC
-operator is included before conjugating mirrored Fourier blocks.
-Only one complete representative spinor frame is retained per group
-at a time. If a bounded operator snapshot is unavailable, an explicitly
-reported collective assembly path preserves the same orbit reduction
-and physical checks, without full-mesh rediagonalization.
+\texttt{WANNIER90\%SYMMETRY T} selects this independent property
+reconstruction with either the K290~\cite{Worlton1972} or
+SPGLIB~\cite{Togo2024Spglib} backend. It applies to
+explicit neighbor graphs, generated Wilson surfaces, time-reversal-invariant
+momenta (TRIM) and
+symmetry-generated point sets, independently of SCF mesh reduction.
+The scalar SCF is restricted, and the complete directed connection
+graph is retained.
 
-Directed NNKP/Wilson connections are evaluated in bounded batches
-over the same groups. Each group receives the two scalar eigenframes
-for one edge, constructs the ordered cross-k AO operator from cosine
-and sine snapshots, and projects it into the selected scalar or SOC
-band space. This operator is not Hermitian: ordered atom pairs and
-lattice images are retained without adding conjugate mirror blocks.
-Repeated source or destination frames are reused within a group.
-Only one selected-band connection per active group is collected before
-processing resumes in the original graph order. Thus reciprocal
-boundary phases and Wilson-product ordering remain unchanged, and
-the retained link batch does not grow with graph size. Idle groups
-join the same transfer sequence; ownership checks require exactly
-one contribution for each edge. A bounded-workspace or snapshot
-failure is reported and uses the existing collective construction.
-This is parallel evaluation of the complete link graph, not symmetry
-reduction of its edges. Automatic TQC compatibility graphs use a
-separate representation-transport path. Multi-node scaling is not
-established by the local tests.
+Independent representatives and their orbits are assigned to k-point
+MPI groups. Each group constructs the relevant Hamiltonian and metric
+from bounded image-operator snapshots, reconstructs its target frames,
+and applies the same metric and Hamiltonian residual tests as the
+unreduced calculation. SOC operators are Fourier-transformed and
+projected locally. Complex conjugation of mirrored SOC blocks retains
+the factor of $\ii$ from their imaginary real-space representation.
+One representative spinor frame per group suffices for the orbit
+calculation, while selected full-graph states are retained for subsequent
+connections.
+
+Directed Gaussian overlaps are evaluated in bounded edge batches over
+the same groups. Ordered atom pairs, sine and cosine contributions and
+reciprocal-image phases are preserved without imposing Hermiticity on a
+cross-k operator. Each edge has exactly one owner, and results enter the
+original graph order. Resource-limited cases use an explicitly reported
+collective construction with unchanged physical tests. This parallelizes
+the complete link graph rather than replacing it by a symmetry-reduced
+set of edges. Selected states and small representation tables can remain
+replicated, so eigenproblem reduction is not equivalent to complete
+memory reduction.
 
 Tests compare the physical subspaces and the link law
 $M^{\rm rec}_{ij}=G_i^\dagger M^{\rm full}_{ij}G_j$, where
@@ -269,7 +249,8 @@ independently integrated Gaussian overlaps. Thus a degenerate gauge
 rotation is permitted, but a missing subspace component is not.
 Neon/SOC reduces 40 requested points to 15 scalar and SOC
 diagonalizations. A symmetrically sampled stanene reference reduces four
-TRIM to two and retains $\nu=1$. The latter agrees with the unreduced
+TRIM to two and retains $\nu=1$.
+The latter agrees with the unreduced
 full spectrum on the $10^{-12}$ hartree scale in the tested setups.
 An intentionally symmetry-breaking SCF sampling is instead rejected.
 On a sampling-converged stanene surface, both backends reduce 37,056
@@ -279,7 +260,7 @@ $2.3\times10^{-13}$ in reduced units. This small, 26-AO benchmark does
 not become faster overall: validating the transported frames outweighs
 the saved diagonalization time.
 These comparisons and their numerical integration controls are detailed
-in the Supporting Information; the counts are not total-runtime speedups.
+in the Supporting Information. The counts are not total-runtime speedups.
 
 The separately archived reference in Figure~\ref{fig:topology} demonstrates the calculation using small test
 systems: a periodic neon reference and buckled stanene, a representative quantum spin Hall

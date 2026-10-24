@@ -9,7 +9,8 @@ $w_0=1$, and $w_j=\kappa$ for $j=1,2,3$. The AO problem is
  Q=\sum_{j=0}^3 w_j^2 A_j^\dagger S^{-1}A_j,\qquad c^\dagger Sc=1 .
  \label{eq:quadratic}
 \end{equation}
-The minimum $\sqrt{\lambda}$ is the quadratic gap.
+The smallest eigenvalue defines the quadratic gap
+$\sqrt{\lambda_{\min}}$, with units of energy.
 Its eigenvector is a joint approximate state, and several low
 eigenpairs can describe a localized subspace.
 The separated residuals are
@@ -29,7 +30,7 @@ must be compared instead of individual coefficients.
 Equation~\eqref{eq:quadratic} is positive semidefinite and covariant
 under Eq.~\eqref{eq:basis-change}. Ordinary matrix products without
 metric solutions would destroy that invariance.
-The position residual concerns the projected position:
+The position residual concerns the projected position.
 $X_jS^{-1}X_j$ is not an independently integrated continuum
 $\langle r_j^2\rangle$. Small bases can underestimate continuum
 localization errors even when the eigenproblem is solved accurately.
@@ -45,7 +46,10 @@ The residual
  \|Qc-\lambda Sc\|_{S^{-1}}
  \leq\epsilon_{\mathrm{eig}}\max(1,|\lambda|)
 \]
-checks an eigenpair in atomic units; it does not independently prove
+checks an eigenpair in atomic units, where
+$\|u\|_{S^{-1}}=(u^\dagger S^{-1}u)^{1/2}$ and
+$\epsilon_{\mathrm{eig}}$ is the requested residual tolerance.
+It does not independently prove
 that no lower state was missed.
 
 Reusable native LDL metric factors avoid forming $S^{-1}$ and remove
@@ -61,7 +65,8 @@ not a Chern or $\mathbb Z_2$ index.
 \subsection{Periodic joint localization on an AO torus}
 The periodic formulation replaces the unbounded position by paired
 trigonometric coordinates on a Born--von Karman torus. For cell
-matrix $h$ and a full Gamma-centered $N_1\times N_2\times N_3$
+matrix $h$, whose columns are the direct-lattice vectors, and a full
+Gamma-centered $N_1\times N_2\times N_3$
 property mesh, define, for each periodic lattice direction $j$,
 \begin{equation}
  \begin{split}
@@ -86,8 +91,8 @@ $\delta C_j$ and $\delta D_j$, the resulting problem satisfies
 \end{equation}
 The length-valued chord residual is invariant under shifting the
 query by a torus lattice vector. For skew cells this is a specified
-reciprocal-coordinate metric, not an isotropic Cartesian variance;
-changing the primitive-lattice basis can change that metric.
+reciprocal-coordinate metric, not an isotropic Cartesian variance.
+Changing the primitive-lattice basis can change that metric.
 Finite AO projection also means that $C_j+iD_j$ need not be exactly
 unitary. We do not replace it by a polar-unitarized operator.
 
@@ -96,7 +101,7 @@ space at the frozen SCF potential, independently of SCF symmetry
 weights or reconstructed occupied MOs. It therefore accepts a
 symmetry-reduced SCF calculation without claiming an irreducible
 property eigensolver. One, two or three periodic directions are
-supported; open directions are not localized by this formulation.
+supported. Open directions are not localized by this formulation.
 Output reports chord residuals and mean cosines/sines rather than
 ambiguous Cartesian mean positions. Dense and DBCSR-based iterative solvers
 and the restricted post-SCF GTH-SOC construction share this tuple
@@ -104,13 +109,13 @@ of Hermitian operators. Translation-operator band unfolding is a
 different joint-eigenvector problem, discussed separately below.
 
 Small GPW/GAPW He and GTH-SOC Ne checks give serial-dense versus
-two-rank-iterative gaps agreeing within $6\times10^{-15}$ hartree;
-the maximum iterative eigenpair residual is
+two-rank-iterative gaps agreeing within $6\times10^{-15}$ hartree.
+The maximum iterative eigenpair residual is
 $6.7\times10^{-11}$ hartree$^2$. The He primitive-mesh and separately
 converged Gamma-supercell gaps differ by less than $10^{-9}$ hartree.
 Query wrapping, rigid cell rotation and equivalent SCF mesh schemes
 provide additional consistency checks. Settings and limitations
-are given in the Supporting Information; these are numerical
+are given in the Supporting Information. These are numerical
 integration tests, not converged material localization predictions.
 
 \subsection{Complex translation queries: numerical validation}
@@ -128,7 +133,7 @@ $Q_{E,z}c=\lambda Sc$ uses
  \label{eq:quadratic-translation}
 \end{equation}
 where $\kappa_T$ has units of energy. DBCSR applies the forward
-and adjoint operators; reusable metric factors supply the solves.
+and adjoint operators. Reusable metric factors supply the solves.
 The adjoint is essential: for $T=C+iD$ in an orthonormal basis,
 the translation normal product contains $i[C,D]$. Independent
 Hermitian squares of $C$ and $D$ omit this term for nonnormal $T$.
@@ -144,8 +149,8 @@ Information. These are model-kernel checks, not DFT unfolding
 results or parallel scaling measurements.
 
 \subsection{Finite Gaussian Hamiltonian/translation analysis}
-For isolated GPW/GAPW systems, the Gaussian adapter evaluates
-$T_{\bm a}=\Phi^\dagger U(\bm a)\Phi$ analytically, using
+For isolated GPW/GAPW systems, analytic Gaussian integration evaluates
+$T_{\bm a}=\Phi^\dagger U(\bm a)\Phi$, using
 $U(\bm a)\psi(\bm r)=\psi(\bm r+\bm a)$ and shifted ket centers
 $\bm R_B-\bm a$. Pairs are screened at their translated separation,
 not restricted to the unshifted SCF overlap list. With
@@ -166,10 +171,14 @@ state, the full and projected residuals obey
  \ell_{\bm a}^2=c^\dagger(S-T_{\bm a}^\dagger S^{-1}T_{\bm a})c\geq0.
  \label{eq:translation-leakage}
 \end{equation}
-The output reports all three terms; no polar unitarization is used.
+The output reports all three terms. No polar unitarization is used.
 The energy residual still concerns the projected AO Hamiltonian,
 not an independently integrated continuum $H^2$.
 
+For the Gaussian examples, DZVP and TZVP denote double- and
+triple-zeta valence bases with polarization functions. Molecularly
+optimized Gaussian bases are denoted MOLOPT, and UZH identifies the
+University of Zurich basis files distributed with CP2K.
 Independent shifted ghost-basis calculations verify the spectra,
 complex expectations and leakage decomposition for He, H$_2$ and
 Ne/GAPW, with up to 17 AOs and TZVP MOLOPT functions. A normalized
@@ -177,20 +186,20 @@ single-Gaussian reference additionally has an analytic translation
 overlap. The largest quadratic-eigenvalue discrepancy is
 $6.1\times10^{-12}$ hartree$^2$ across serial dense and two-rank
 iterative tests. Translation leakage is substantial in these
-deliberately small spaces, reaching 0.87 for the single Gaussian;
-it cannot be discarded on the basis of solver convergence.
+deliberately small spaces, reaching 0.87 for the single Gaussian.
+It cannot be discarded on the basis of solver convergence.
 The SI supplies settings, decomposition checks, and additional
 four-rank all-electron and GTH-SOC comparisons.
 
 The \texttt{FORMULATION TRANSLATION} input accepts Cartesian
 translation vectors and wave-vector queries. The isolated-system
-path imposes no boundary weighting; finite-size and basis effects
+path imposes no boundary weighting. Finite-size and basis effects
 must therefore be assessed separately.
 
 \subsection{Periodic Gaussian translation checks}
 The same continuum normal Gram can be evaluated in a periodized
 Gaussian basis on a Born--von--Karman torus. The analysis mesh
-specifies all real-cell copies; image-resolved Hamiltonians and
+specifies all real-cell copies. Image-resolved Hamiltonians and
 overlaps are lifted at the converged SCF potential. Translations
 are evaluated by summing displaced Gaussian overlaps over torus
 images, with reciprocal-plane bounds that also cover skew cells.
@@ -203,7 +212,7 @@ generally leave the finite AO span and retain nonzero leakage.
 Independent periodic ghost-basis calculations test He/TZVP on
 cubic and skew cells, using GPW and GAPW. The lowest three
 quadratic eigenvalues agree with a separately assembled normal
-Gram within $8\times10^{-16}$ hartree$^2$; independently converged
+Gram within $8\times10^{-16}$ hartree$^2$. Independently converged
 primitive $3\times1\times1$ meshes and explicit three-cell Gamma
 supercells agree in their quadratic gaps within
 $10^{-10}$ hartree. This comparison requires preserving the
@@ -247,14 +256,14 @@ The frozen potential must also retain every density field used
 by the chosen functional. A separate He$_2$/TZVP control compares
 all twelve post-SCF Gamma band energies with an independent
 generalized diagonalization of the original SCF Hamiltonian and
-overlap. Preserving the kinetic-energy density for meta-GGAs and
+overlap. Preserving the kinetic-energy density for meta-generalized-gradient functionals and
 the separate GAPW\_XC density reduces discrepancies of up to
 $1.56\times10^{-2}$ hartree to below $1.9\times10^{-10}$ hartree,
 the precision of the printed band energies. The SI distinguishes
 this shared frozen-potential check from validation of each
-property adapter.
+property calculation.
 
-These calculations validate the periodic translation adapter,
+These calculations validate the periodic translation implementation,
 not a converged material-unfolding spectrum. The quadratic gap is
 a joint energy/translation diagnostic, not a band spectral weight
 or a topological invariant. Physical translation choices, basis

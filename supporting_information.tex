@@ -2,6 +2,11 @@
 \usepackage[a4paper,margin=2.4cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,amsmath,amssymb,bm,booktabs,longtable,array,xcolor,hyperref}
+\usepackage{bookmark}
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand{\l@section}{\@dottedtocline{1}{0em}{3em}}
+\makeatother
 \newcommand{\CPtwoK}{\textsc{CP2K}}
 \newcommand{\bk}{\mathbf{k}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -9,7 +14,9 @@
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\theequation}{S\arabic{equation}}
-\hypersetup{colorlinks=true,urlcolor=blue!50!black,
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+urlcolor=blue!45!black,
+pdftitle={Supporting Information - Topological Systems with CP2K},
 pdfauthor={Thomas D. Kuehne; Alexander Cerjan; Vladislav Efremkin; Hermann Schulz-Baldes; Emil Prodan}}
 \title{Supporting Information\\Topological Systems with CP2K}
 \author{Thomas D. K\"uhne, Alexander Cerjan, Vladislav Efremkin,\\
@@ -18,17 +25,57 @@ Hermann Schulz-Baldes, and Emil Prodan\\[0.4em]
 \date{}
 \begin{document}
 \maketitle
-\section{Scope and Reproduction Boundaries}
-This working document combines the retained band-topology calculations
-transferred from the k-point manuscript with separately validated
-transport, localizer, and quadratic-pseudospectrum developments.
-The original results are not recomputed or relabelled by moving
-the manuscript text.
-The development status is recorded as of 8 October 2026.
-Section~\ref{sec:si-frozen-reproduction} adds source-specific reproduction
-checks completed on 1 October 2026. A final source freeze covering all
-manuscript methods and a complete public archive remain submission
-requirements.
+\tableofcontents
+\clearpage
+\section{Numerical conventions and reproducibility}
+This Supporting Information gives numerical settings, independent
+reference constructions and quantitative checks for the transport,
+band-topology, spectral-localizer and quadratic-pseudospectrum
+calculations. The companion repository
+\url{https://github.com/DCM-Uni-Paderborn/TopologicalCP2K} contains the
+inputs, reported results, source snapshots and analysis programs.
+Source and dependency identities are retained in machine-readable
+manifests. Section~\ref{sec:si-frozen-reproduction} describes the
+source-specific reconstruction checks. Consolidated implementation
+sources and separate native solver bundles accompany the historical
+calculation records, whose source identities remain unchanged.
+
+The electronic-structure calculations use density-functional theory
+(DFT) with Gaussian atomic orbitals (AOs). The Gaussian and plane-wave
+(GPW) and Gaussian and augmented-plane-wave (GAPW) formulations are
+distinguished throughout. A self-consistent-field (SCF) calculation
+determines the scalar Kohn--Sham (KS) reference potential. Spin--orbit
+coupling (SOC), where included, uses Goedecker--Teter--Hutter (GTH)
+pseudopotential matrix elements added after the scalar SCF.
+Perdew--Burke--Ernzerhof (PBE) denotes the exchange--correlation
+functional. Exact basis and pseudopotential file labels are retained
+so that different Gaussian representations are not conflated.
+
+Parallel configurations are specified by Message Passing Interface
+(MPI) ranks and OpenMP threads per rank. Serial multithreaded
+(SSMP) denotes the corresponding non-MPI executable.
+The parallel multithreaded variant (PSMP) combines MPI with OpenMP.
+BLAS denotes the Basic Linear Algebra Subprograms. Unless stated
+otherwise, a single BLAS thread avoids nested threading. The overlap
+$S$, Hamiltonian $H$ and positions $X_a$ are covariant AO matrices.
+Generalized spectra, residuals and subspace comparisons retain $S$.
+Hartree and bohr are the energy and length units unless other units
+are displayed.
+The local-density approximation (LDA) and the Tao--Perdew--Staroverov--Scuseria
+(TPSS) functional are used only where explicitly specified.
+The Gaussian basis labels DZVP and TZVP denote double- and triple-zeta
+valence spaces with polarization functions, respectively. MOLOPT denotes
+molecularly optimized Gaussian bases, with UZH identifying the distributed
+University of Zurich basis files. Peak RSS denotes resident set size,
+not numerical factor storage.
+
+In the crystalline analysis, time-reversal-invariant momenta (TRIM),
+irreducible representations (irreps), elementary band representations
+(EBRs) and topological quantum chemistry (TQC) have the meanings
+established in the main text. An algebraic database sweep tests
+representation identities, whereas an electronic-structure
+calculation also tests the physical operator construction. A matrix
+reanalysis uses exported operators without repeating the SCF.
 
 \subsection*{Applications versus test calculations}
 TopoHSE-DB and the submitted generative--predictive discovery study
@@ -49,14 +96,16 @@ is the electronic free energy. The same-mesh comparison uses
 $4\times4\times4$ sampling: 64 full-grid points, 32 with time reversal,
 and four with either K290 or SPGLIB atomic symmetry.
 The maximum cell-energy/free-energy difference is
-$1.4\times10^{-12}$ hartree; the Al atomic-symmetry stress difference
+$1.4\times10^{-12}$ hartree. The Al atomic-symmetry stress difference
 is 0.098 bar. These tests demonstrate representation consistency,
 not independently converged material properties or general force accuracy.
-Their source and raw records remain those of the companion manuscript;
-no new Si/Al calculations were performed for the present discussion.
+Their source and raw records remain those of the companion manuscript.
+No new Si/Al calculations were performed for the present discussion.
 
-\section{Native Wilson-Loop Test and Demonstration Calculations}
+\section{Wilson loops and time-reversal indices}
 
+Wilson loops yield hybrid Wannier charge centers (WCCs), whose
+phases and partner exchange characterize the selected band subspace.
 The topology examples form a separate calculation set from the Si/Al
 mainline tests. The native extension supplies directed Gaussian-basis
 overlaps, second-variational spinors, and the Wilson-loop analysis described
@@ -124,14 +173,12 @@ and Matplotlib. Raw \texttt{.wilson} files, inputs, logs, comparison
 reports, generated comma-separated figure data, and checksums accompany
 the figure.
 
-\section{Native Chern and Cross-Geometry Extension}
+\section{Chern pairings and cross-geometry overlaps}
 \label{sec:si-chern}
 
-\subsection{Source versions and independent analysis routes}
-The Chern and cross-geometry checks were completed on 18 September
-2026 with a separate development executable. They are distinct from the
-retained 17 September neon/stanene calculations and do not reassign
-those earlier results to a newer implementation.
+\subsection{Independent analysis and source provenance}
+The Chern and cross-geometry checks use a separately recorded
+executable from the neon and stanene Wilson examples.
 Source patches, executable records, library versions, and independent
 comparison scripts accompany the validation archive.
 The numerical comparison tools require NumPy and SciPy; Z2Pack 2.2.1
@@ -272,7 +319,7 @@ machine-readable overlap and pump results, test logs, and source-version
 record. These are implementation tests and introduce no new material
 prediction or change to the neon/stanene results.
 
-\section{Native Inversion Representations and Symmetry Signatures}
+\section{Inversion representations and symmetry signatures}
 \label{sec:si-inversion}
 
 The inversion extension was validated separately from the phason
@@ -331,7 +378,7 @@ decisions with integer arithmetic. Atomic compatibility concerns the
 symmetry signature, not a proof of trivial topology. Likewise, a
 signed-only decomposition does not by itself establish fragile topology.
 This inversion-only EBR test is distinct from the subsequent native
-little-group and explicit-segment analysis described below; it does
+little-group and explicit-segment analysis described below. It does
 not become a general EBR classifier when that additional analysis is used.
 
 \begin{table}[htbp]
@@ -381,7 +428,7 @@ a gap over the full Brillouin zone, and the SOC subspace still requires
 its usual convergence checks.
 
 
-\section{Native Little-Group and Compatibility Validation}
+\section{Little-group representations and compatibility}
 \label{sec:si-little-groups}
 The native algebra constructs unitary projective character tables,
 Wigner corepresentation restrictions, and endpoint-to-segment
@@ -402,7 +449,7 @@ Generic-site orbits with physical spin multiplicity provide fixed-rank
 compatible band data. Segments run from Gamma to the other sampled
 points and from Gamma to its reciprocal image $(0,0,1)$.
 This tests directed-image monodromy as well as ordinary endpoint
-restrictions; it does not sample every possible line or material.
+restrictions. It does not sample every possible line or material.
 
 \begin{table}[htbp]
 \centering\small
@@ -438,7 +485,7 @@ The Gaussian directory uses UZH MOLOPT bases for its GPW fixtures and
 a contracted all-electron basis for GAPW. Ne tests exercise scalar
 and post-SCF GTH-SOC multiplets at Gamma, a generic PT-symmetric
 point and nonsymmorphic screw sectors. Scalar He/GPW, He/GAPW and
-Ne/SOC close a four-segment reciprocal loop; a separately selected
+Ne/SOC close a four-segment reciprocal loop. A separately selected
 single screw branch must report its monodromy obstruction.
 The generated Wilson-link test also exercises repeated refinement.
 Serial runs use two OpenMP threads; MPI runs use two ranks with two
@@ -459,7 +506,7 @@ Both calculations use the same supplied factor system, so this is
 not an independent validation of symmetry detection. Moreover, a
 separate semilinear-product check did not validate every explicit
 antiunitary matrix produced by that reference calculation.
-Those matrices are not imported into CP2K; the comparison is limited
+Those matrices are not imported into CP2K. The comparison is limited
 to types, dimensions and unitary restrictions. CP2K's actual Gaussian
 sewing matrices pass their own full product check.
 
@@ -510,8 +557,8 @@ families and their specialization graph. Analytic tests cover
 inversion centers, intersecting mirrors, fixed-point-free screw
 axes, grey groups and an antiunitary half translation. Failure to
 resolve a generic stabilizer or an arithmetic/work limit returns
-no partial list. Maximal site groups are identified geometrically;
-this is not an elementarity test for their induced representations.
+no partial list. Maximal site groups are identified geometrically.
+This is not an elementarity test for their induced representations.
 The complete Wyckoff sweep passes in serial release, two-rank MPI
 and bounds-checked debug builds.
 
@@ -530,7 +577,7 @@ signatures and the generic-site signature are recovered analytically.
 These full sweeps pass in serial release, two-rank MPI and debug with
 bounds and floating-point checks. A local optimized-compiler issue in automatic
 \texttt{MATMUL} result resizing was independently reproduced without
-CP2K and avoided by explicitly dimensioning the test vectors; no
+CP2K and avoided by explicitly dimensioning the test vectors. No
 physical reference values were adjusted. The compiler reproducer and
 validation logs are retained separately from material results.
 No new general-classification input mode, elementarity assertion or
@@ -567,7 +614,7 @@ floating-point traps and undefined-behavior instrumentation.
 MPI repeats the native algebra on each rank and does not
 distribute the catalogue construction. The analytic matrix path also
 passes with the test's SPGLIB preprocessor option disabled, linked
-against the existing library; this is not a full no-SPGLIB rebuild.
+against the existing library. This is not a full no-SPGLIB rebuild.
 
 The Gaussian connection is enabled by \texttt{ATOMIC\_SIGNATURES}.
 It compares only physically validated, sampled band subspaces with
@@ -594,7 +641,7 @@ explicitly unresolved. This separates absence of a witness from
 proof of absence. The Gaussian-integration driver passed 73 assertions
 serially and with two MPI ranks, consisting of four native unit
 programs and 69 Gaussian-directory assertions. Existing physical
-reference values are unchanged; the new fixture uses the same UZH
+reference values are unchanged. The new fixture uses the same UZH
 MOLOPT/GTH family as the other GPW tests.
 An independent reader then checks the exported records using
 arbitrary-size integer arithmetic: each of the serial and MPI runs
@@ -611,7 +658,7 @@ fixed-torus closures, 57,357 specialization incidences and 18,730
 primitive integer tangent cycles. Full original cosets are restored
 when checking spinful stabilizers. At each setting, independent
 direct-transpose tests on reciprocal meshes with denominators 2, 3, 4
-and 6 assign every point to exactly one matching family; this gives
+and 6 assign every point to exactly one matching family. This gives
 333,900 point checks. Joint direct-cell shears, origin shifts, integer
 coset changes and operation permutations preserve the family and
 incidence correspondences. Analytic cases separately cover time
@@ -624,10 +671,10 @@ incidence images. Every atomic column obeys each directed restriction
 and primitive-cycle relation, giving 2,481,572 column/edge comparisons.
 This explicitly retains reciprocal shifts, nonsymmorphic phases and
 antiunitary restrictions. The complete sweep passes in serial and
-on both MPI ranks; the MPI run repeats the algebra, rather than
+on both MPI ranks. The MPI run repeats the algebra, rather than
 distributing it. The new reciprocal module and its test also pass
 with bounds checks, floating-point traps and undefined-behavior
-instrumentation; their dependencies use the existing library. A
+instrumentation. Their dependencies use the existing library. A
 database-free analytic test build passes against that library, not
 against a full no-SPGLIB rebuild. The updated focused driver passes
 74/74 serial and 74/74 MPI assertions: five native programs and the
@@ -638,7 +685,7 @@ incidence/cycle graph are not a complete equivariant open-cell complex
 or a global connectivity classifier.
 
 \subsection{Automatic Gaussian symmetry sampling}
-The subsequent \texttt{KPOINTS\_SOURCE SYMMETRY} integration generates
+The \texttt{KPOINTS\_SOURCE SYMMETRY} calculation generates
 and refines those paths directly at the frozen SCF Hamiltonian. Four
 Gaussian fixtures cover scalar He/GPW with UZH MOLOPT/GTH, all-electron
 He/GAPW with UZH TZVPP functions, Ne/GTH-SOC with its complete scalar
@@ -652,7 +699,7 @@ assertions do not alter the previous energy or symmetry references.
 
 An independent file-level replay reconstructs NNKP inputs from the
 recorded fractional points and reciprocal-image edges. The rectangular
-NNKP neighbour format needs extra, nonduplicate padding connections;
+NNKP neighbor format needs extra, nonduplicate padding connections;
 comparisons of segment data use the original directed edges only.
 Across the four cases, selected eigenvalues differ by at most
 $2.1\times10^{-13}$ eV and band characters by at most
@@ -678,9 +725,8 @@ Records and the replay procedure are retained in
 \texttt{validation/development/automatic-sampling-validation.md}.
 
 \subsection{Joint compatibility lattice and independent certificates}
-The following baseline precedes the star-identification extension
-described in the next subsection; its archived certificates are retained.
-The next extension assembles all endpoint-to-line restrictions into
+To distinguish line compatibility from star identification, a
+separate comparison first assembles all endpoint-to-line restrictions into
 one integer matrix $C$, expressed in the same irrep/corepresentation
 coordinates as the atomic matrix $A$. In particular, a reciprocal-image
 self-edge subtracts two restrictions in the same point block and
@@ -744,20 +790,20 @@ certificates accompany
 \texttt{validation/development/compatibility-lattice-validation.md}.
 
 \subsection{Star transport and published quotient comparison}
-The subsequent extension includes star-arm identifications in the
+Star-arm identifications are included in the
 same integer matrix, using the star-character transport formula
 derived in the main text. A threefold screw example checks genuinely complex
 characters, antiunitary conjugation, reciprocal shifts and independent
 integer changes of destination representatives. A star-only graph
 reduces nine local coordinates to three independent ones without
-requiring any line edges; a deliberately mismatched target is rejected.
+requiring any line edges. A deliberately mismatched target is rejected.
 Corrupted factors, nonfinite characters and unsafe phases must not
 return a permutation. Every retained star link in the complete
 Hall-setting sweep agrees with independently induced atomic columns;
 inverse maps and all alternative connecting operations give the same
 full-corepresentation identification.
 
-An independent development reader compares the resulting ranks and
+An independent reader compares the resulting ranks and
 ordered nontrivial Smith factors with Tables I--IV and IX--XII of
 \href{https://arxiv.org/abs/1703.00911v2}{Po, Vishwanath and Watanabe (2017)}.
 It validates all 230 entries in each rank table
@@ -776,7 +822,7 @@ rank three and trivial quotient. The Ne/SOC screw has five equations,
 five coordinates and rank two. The refined He Wilson graph contains
 76 equations and 75 coordinates: its kernel rank falls from 42 to 23
 and its free quotient rank from 23 to four. The partial two-point He
-graph still has four free factors; the single-branch screw obstruction
+graph still has four free factors. The single-branch screw obstruction
 remains incompatible. No energy, character or physical reference value
 is adjusted to obtain these results. The automatic Gaussian fixtures
 retain the ranks and finite factors of the baseline.
@@ -799,11 +845,11 @@ a magnetic noncollinear ground state, canonical irrep labels, a complete
 Brillouin-zone connectivity graph or a full elementary-band catalogue.
 Explicit-segment compatibility is necessary, not sufficient, for a
 gapped band subspace. The retained summaries and test logs are in
-\texttt{validation/development/}; no production material classification
+\texttt{validation/development/}. No production material classification
 is inferred solely from a successful database sweep.
 
 \subsection{Real-space induction and composite witnesses}
-The subsequent site-specialization extension evaluates finite
+The site-specialization calculation evaluates finite
 site-group induction at lifted endpoints of the generated Wyckoff
 families. All 22,592 relations in the ordinary/grey scalar/spinful
 530-setting sweep pass their independently generated band-character
@@ -814,7 +860,7 @@ The optimized SSMP, both MPI ranks and bounds/undefined-behavior
 instrumented executable produce identical 4,774-line result records.
 Intermediate-position tests cover inversion and mirror families,
 cell shear, shifted origin and integer coset changes. A separate
-analytic build omits the database interface; this uses the existing
+analytic build omits the database interface. This uses the existing
 CP2K library rather than constituting a complete no-SPGLIB build.
 
 The detected exceptional-space-group coverage matches Tables II--IV
@@ -852,10 +898,10 @@ classification, canonical EBR labels or completeness of arbitrary
 reciprocal sampling.
 
 \subsection{Affine-reference and site-resolved EBR checks}
-The next reference layer uses the separately archived space-group
+The affine-reference comparison uses the independently archived space-group
 generators and parametrized Wyckoff coordinates of Crystalline.jl.
-The test fixture closes the generators with exact rational arithmetic;
-the native reference path does not obtain operations from SPGLIB.
+The test fixture closes the generators with exact rational arithmetic.
+The native reference path does not obtain operations from SPGLIB.
 All 1,731 named affine families match the generated closures, including
 their whole tangent spaces, dimensions and conventional-cell
 multiplicities. A second pass simultaneously changes the basis,
@@ -889,7 +935,7 @@ explicit primitive basis $P$, with
 $W'=P^{-1}WP$, $\tau'=P^{-1}\tau$ and
 $k_{\mathrm{native}}=-P^Tk_{\mathrm{table}}$.
 The sign converts the table's translation-character convention to
-the native $\exp(-2\pi i k\cdot T)$ convention; the original character
+the native $\exp(-2\pi i k\cdot T)$ convention. The original character
 columns and spin lifts are retained. Without this conversion,
 central-projector audits reject 25 boundary-point tables. With the
 declared conversion, all 2,700 tables pass the independent audit.
@@ -907,14 +953,14 @@ independent recomputation after a different floating-point cell
 normalization is not used to infer those signs.
 
 Every character column is compared, including distinct irreps with
-the same dimension. All 8,907 columns match; the largest residual is
+the same dimension. All 8,907 columns match. The largest residual is
 $1.20921\times10^{-5}$. The native construction tolerance remains
-$10^{-9}$; the external comparison uses $2\times10^{-4}$ to accommodate
+$10^{-9}$. The external comparison uses $2\times10^{-4}$ to accommodate
 the printed reference precision. The 11,607 normalized case and label
 records are identical in optimized SSMP, separately on both MPI
 processes, and in a focused GNU Fortran build with bounds checking,
 floating-point traps and undefined-behavior instrumentation. The
-instrumented executable links the existing CP2K library; this is not
+instrumented executable links the existing CP2K library. This is not
 a fully independent no-SPGLIB build or a multi-node scaling test.
 
 The bounded native test covers ordinary and projective $C_3$, complex
@@ -957,7 +1003,7 @@ not an enumeration of every actual Wyckoff-site stabilizer in the
 $1$ and $10^{100}$, basis shear, shifted origin, reversed operation
 order, integer coset changes and Cartesian rotation.
 Table~\ref{tab:onsite-reference} summarizes the resulting comparison.
-The $10^{-9}$ native tolerance is unchanged; the external tolerance
+The $10^{-9}$ native tolerance is unchanged. The external tolerance
 is $2\times10^{-4}$ for the finite-precision reference rotations,
 spin matrices and characters.
 
@@ -976,8 +1022,8 @@ Largest cross-coordinate character difference & $9.77\times10^{-15}$\\
 \bottomrule
 \end{tabular}
 \caption{Onsite point-group correspondence validated on
-24--25 September 2026. Each MPI process repeats the complete audit;
-these counts do not measure distributed speedup or material coverage.}
+24--25 September 2026. Each MPI process repeats the complete audit.
+These counts do not measure distributed speedup or material coverage.}
 \label{tab:onsite-reference}
 \end{table}
 
@@ -995,7 +1041,7 @@ axis changes and complex spin-lift rephasings, and reject inconsistent
 characters, missing antiunitary spin factors, duplicate operations
 and nonfinite or unbounded input. A nonsymmorphic $P6_3$ example has
 two sites and a $C_3$ onsite subgroup. At $k_z=0,1/4,1/2$, operations
-exchanging sites have zero induced trace; the remaining characters
+exchanging sites have zero induced trace. The remaining characters
 agree with the analytic onsite sum and screw-translation phase.
 This holds for scalar/spinful ordinary and grey variants after
 origin, basis, axes and operation-order changes. Separate magnetic
@@ -1006,7 +1052,7 @@ The focused instrumented executable checks the symmetry, little-group,
 corepresentation, character-matching and site-induction modules with
 bounds checks, floating-point traps and undefined-behavior
 instrumentation. It omits its SPGLIB database test interface but links
-the existing release CP2K library; it is neither a fully instrumented
+the existing release CP2K library. It is neither a fully instrumented
 Gaussian calculation nor a complete no-SPGLIB build. The official
 serial and two-rank MPI directories each pass 179/179 assertions
 after this extension, without changes to physical reference values.
@@ -1017,7 +1063,7 @@ automatic standard labels in the Gaussian output, complete
 actual-site EBR identities or a material topology classification.
 
 \subsection{Actual Wyckoff sites and independent Bloch induction}
-The subsequent comparison retains the real fractional space-group
+The actual-site comparison retains the fractional space-group
 translations. The independently archived affine families supply one
 generic point per family, formed from their origin and tangent
 parameters $\sqrt{2}/7$, $\sqrt{3}/7$ and $\sqrt{5}/7$. An explicit
@@ -1048,8 +1094,8 @@ whole-band trace without using CP2K's cached induction coefficients.
 The primitive reciprocal points are
 $(0,0,0)$, $(1/2,0,0)$, $(0,1/2,0)$, $(0,0,1/2)$,
 $(1/4,1/4,1/4)$ and $(0.173,0.217,0.319)$.
-Only unitary little-group operations are compared at each point;
-their complete membership is checked independently. The native
+Only unitary little-group operations are compared at each point.
+Their complete membership is checked independently. The native
 results are converted using explicit spin-lift and integer-coset
 phases, not by fitting a phase to each band representation.
 
@@ -1071,27 +1117,27 @@ Largest induced cross-coordinate difference & $2.67\times10^{-14}$\\
 \end{tabular}
 \caption{Complete actual-site comparison on 25 September 2026.
 The external differences reflect the finite-precision reference
-characters and spin matrices. Native construction uses $10^{-9}$;
-the external bound is $2\times10^{-4}$ after division by each
+characters and spin matrices. Native construction uses $10^{-9}$.
+The external bound is $2\times10^{-4}$ after division by each
 induced column's positive band dimension.}
 \label{tab:wyckoff-induction}
 \end{table}
 
 The optimized SSMP, both MPI processes and the focused instrumented
 executable pass all cases. The 189,664 onsite character entries agree
-across builds within $8.22\times10^{-15}$; the larger induced
+across builds within $8.22\times10^{-15}$. The larger induced
 comparison is summarized in Table~\ref{tab:wyckoff-induction}.
 A deliberate phase reversal at site $c$ of space group 100 changes
 one scalar induced character from $-2i$ to $+2i$ at the quarter-diagonal
 point. The test rejects it with absolute error 4 and dimension-scaled
 error 1. A separate output audit caught and corrected list-directed
-Fortran parsing of labels such as \texttt{2*GM1}; these labels are now
+Fortran parsing of labels such as \texttt{2*GM1}. These labels are now
 read literally, without changing numerical reference characters.
 
 This optional reference sweep adds no external database dependency
 or input keyword to production calculations. The standard native
-unit tests also pass in serial and MPI with two OpenMP threads;
-the preceding 179/179 Gaussian/export driver results are not counted
+unit tests also pass in serial and MPI with two OpenMP threads.
+The preceding 179/179 Gaussian/export driver results are not counted
 as new DFT runs for this test-only extension. The focus remains
 generic representatives and six sampled reciprocal points, not
 every coordinate in a free family, complete reciprocal-stratum
@@ -1121,13 +1167,13 @@ induced character entries. GPW, GAPW, post-SCF SOC, sheared cells,
 screw phases and automatic reciprocal sampling are included. The
 largest reconstruction error is $3.58\times10^{-14}$. All onsite
 columns also match the external point-group references, with
-largest combined lift/character residual $9.56\times10^{-6}$; the
+largest combined lift/character residual $9.56\times10^{-6}$. The
 declared axes and column correspondences agree between builds.
 These are reference-frame identifications, not canonical Bilbao
 onsite or EBR labels. Deliberate changes to a character, lattice
 shift, full-group spin entry or product sign are rejected in all
-128 negative checks. Both regression drivers pass 179/179 checks;
-the high-cutoff Ne case uses a 64 MiB OpenMP thread stack to avoid
+128 negative checks. Both regression drivers pass 179/179 checks.
+The high-cutoff Ne case uses a 64 MiB OpenMP thread stack to avoid
 a separately identified local grid-kernel stack overflow.
 No physical reference value or tolerance is changed. The native
 snapshot audit additionally passes all 2,120 Hall-setting/symmetry
@@ -1151,7 +1197,7 @@ The earlier little-group fixture lacks some opposite-valley points.
 Explicit type-I tables supply 62 such points in 40 scalar/spinful
 tables, including KA/HA and PA/WA. Before use, the adapter verifies
 the complete operation map, physical spin lifts and integer coset
-shifts; all shared labelled characters agree within
+shifts. All shared labelled characters agree within
 $3.01\times10^{-16}$. Missing labels are not assigned by guessed
 complex conjugation. The reference uses the already validated
 $\mathbf k_{\rm native}=-P^T\mathbf k_{\rm table}$ convention and
@@ -1251,7 +1297,7 @@ reconstruction from 16 Gaussian detail files per build retains
 the earlier 31,537 character-entry comparison and rejects 128
 deliberately corrupted records across both builds.
 The focused instrumented run additionally checks 205,614 Fourier
-evaluations; it includes the induction and checked integer kernels
+evaluations. It includes the induction and checked integer kernels
 but not the native SPGLIB database sweep or a fully instrumented
 Gaussian calculation. Data, source hashes and replay instructions
 are retained in
@@ -1260,7 +1306,7 @@ are retained in
 The Gaussian exports also illustrate why the two diagnostics must
 remain separate. The counts below refer to generated atomic
 reference columns, not numbers of occupied bands or Wannier
-functions. Both optimized builds give the same counts; the largest
+functions. Both optimized builds give the same counts. The largest
 accepted coefficient residual in these exports is
 $1.86\times10^{-17}$.
 \begin{center}
@@ -1276,8 +1322,8 @@ Test input & Columns & Sampled classes & Full-torus classes \\
 \end{tabular}
 \end{center}
 Here full-torus classes still mean equality of unitary characters
-only. Their identifiers are local to each constructed catalogue;
-all original columns and the sampled membership results are retained.
+only. Their identifiers are local to each constructed catalogue.
+All original columns and the sampled membership results are retained.
 
 \subsection{Shared spin lifts in the Gaussian SOC analysis}
 The Gaussian sewing matrices must use the same SU(2) representatives
@@ -1299,7 +1345,7 @@ and $10^{-6}$ hartree energy-commutator tolerances.
 For identical inputs, the independent-lift and shared-lift paths have
 metric residual $1.21\times10^{-15}$ and subspace residual
 $2.90\times10^{-7}$. Their product-law residuals are respectively
-2 and $8.49\times10^{-14}$. The former correctly aborts; the latter
+2 and $8.49\times10^{-14}$. The former correctly aborts. The latter
 identifies one two-dimensional unitary irrep and one undoubled
 corepresentation, with signed and nonnegative atomic membership.
 The SCF energy is $-34.905537447716$ hartree in both runs, differing
@@ -1321,14 +1367,14 @@ including cell scales from $10^{-100}$ to $10^{100}$.
 With this additional Gaussian test the official SSMP and two-rank MPI
 drivers each pass 179/179 assertions. The focused spin/factor unit
 tests also pass with bounds checking, floating-point traps and
-undefined-behavior instrumentation; this is not a fully instrumented
+undefined-behavior instrumentation. This is not a fully instrumented
 Gaussian or MPI build.
 The reproduction record is
 \texttt{validation/development/gaussian-spin-lift-validation.md}.
 
-\section{Bloch Kubo and Property-Symmetry Validation}
+\section{Bloch Kubo response and property symmetry}
 \label{sec:si-kubo}
-The retained development report is
+The numerical comparison report is
 \texttt{validation/development/bloch-response-summary.md}.
 It records distinct finite-cutoff regression fixtures and the
 higher-cutoff primitive/supercell comparison.
@@ -1343,7 +1389,7 @@ $6.35401974\times10^{-9}$ S. Those distinct references are retained:
 the mismatch is not removed by changing a reference value.
 
 Ne/SOC on a $2^3$ property mesh uses four representatives.
-Bi$_2$/SOC on $3^3$ uses six; its printed nine-component tensor
+Bi$_2$/SOC on $3^3$ uses six. Its printed nine-component tensor
 differs from full-grid by at most $2.71\times10^{-15}$ relative
 to its largest entry. Primitive diamond/SOC on $2^3$ uses three
 representatives with either K290 or SPGLIB.
@@ -1358,7 +1404,7 @@ The final recorded directory drivers passed 132 serial and
 162 MPI assertions. The MPI layout was four ranks with two
 OpenMP threads, and the serial build also used two OpenMP threads.
 Coverage includes moments, k-point/Wannier export, topology, Kubo,
-localizer, and quadratic directories; the MPI build additionally
+localizer, and quadratic directories. The MPI build additionally
 tests MUMPS and Tacho. Mathematical unit tests cover the constituent
 operator identities separately.
 
@@ -1366,16 +1412,14 @@ The Apple ARM runtime required one BLAS thread, a consistent
 thread-safe OpenBLAS preload, and an OpenMP stack of 128 MiB.
 Without these settings, failures occurred before the property code.
 An implicit-Gamma high-cutoff conversion also exposed a slow
-Miller-index lookup; the completed comparison uses an explicit
+Miller-index lookup. The completed comparison uses an explicit
 Gamma input. These runtime qualifications must accompany the
 results, rather than be presented as production scalability.
 
-\section{Localizer and Quadratic Validation Records}
+\section{Localizer factorization and metric-gap comparisons}
 \label{sec:si-solver-tests}
-The transferred developer notes in
-\texttt{validation/development/} document finite and periodic
-formulations, dense and sparse factorization, and their limitations.
-They are implementation records, not independent material benchmarks.
+The numerical records in \texttt{validation/development/} compare
+finite and periodic formulations and dense and sparse factorizations.
 The matrix tests include nontrivial and trivial Chern models,
 spin-mixed Kramers-pair models, origin and energy shifts,
 nonorthogonal congruences, invalid metrics, and gap closings.
@@ -1397,7 +1441,7 @@ re-parses these records, checks the reported gap brackets and
 recomputes the molecular metric-subspace comparisons. It writes
 \texttt{solver-test-summary.json}, including SHA-256 checksums for
 all archived members. Model indices are asserted by the original
-unit driver; its performance lines do not print a separate index.
+unit driver. Its performance lines do not print a separate index.
 
 \subsection{Sparse inertia: accuracy and indicative cost}
 The open square Qi--Wu--Zhang fixture has two orbitals per site,
@@ -1459,7 +1503,7 @@ $10^{-6}$ is enclosed by
 $[9.9994941\times10^{-7},\,1.0000076\times10^{-6}]$ and accepted.
 A gap of $10^{-10}$ is bracketed by
 $[5.8207661\times10^{-11},\,1.1641532\times10^{-10}]$ but receives
-no index; the exactly singular case also receives no index.
+no index. The exactly singular case also receives no index.
 For $H=\left(\begin{smallmatrix}1&20\\20&399\end{smallmatrix}\right)$,
 $S=2I$, and $L=\operatorname{diag}(H,-H)$, the generalized gap is
 $1.2499922\times10^{-3}$, before and after a nonorthogonal basis
@@ -1614,7 +1658,7 @@ Nonorthogonal nontrivial pair & 1 & 0.79004778 & $3.88\times10^{-15}$\\
 \bottomrule
 \end{tabular}
 \caption{Dense/MUMPS/Tacho model comparison. Gap values agree at
-printed precision; the solve probes diagnose the sparse skew
+printed precision. The solve probes diagnose the sparse skew
 factors but are not rigorous global backward-error bounds.}
 \label{tab:si-pfaffian-model}
 \end{table}
@@ -1651,9 +1695,10 @@ of $6.60\times10^{-9}$ hartree. This checks the full-torus
 Fourier construction with separately converged SCF potentials.
 It is neither an irreducible-property-mesh test nor a nontrivial
 topological material result. The high cutoff reduces grid error
-for this comparison; it does not establish a complete basis,
+for this comparison. It does not establish a complete basis,
 size or $\eta$ convergence study.
 
+\section{Quadratic states and translation analysis}
 \subsection{Molecular quadratic states and degenerate subspaces}
 Bi$_2$ is aligned along x with bond length 2.8 \AA\ in an isolated
 8 \AA\ box. The PBE calculation uses TZVP-MOLOPT-GGA-GTH-q5,
@@ -1685,8 +1730,8 @@ $\lambda=\delta E^2+\kappa^2\sum_j\delta x_j^2$ is consistent
 to $2.9\times10^{-15}$ hartree$^2$.
 These residuals refer to projected AO positions, not independently
 integrated continuum position variances. The small finite-cutoff
-calculation validates the solver and SOC operator integration;
-it is not a basis-converged molecular localization prediction.
+calculation validates the solver and SOC operator integration.
+It is not a basis-converged molecular localization prediction.
 
 \subsection{Periodic quadratic coordinates and solver comparisons}
 \label{sec:si-periodic-quadratic}
@@ -1704,7 +1749,7 @@ $(2.25,2.25,2.25)$ \AA\ in a cubic 4.5 \AA\ cell. The scalar SCF
 uses LDA/PADE, a single 300 Ry grid, relative cutoff 40 Ry, and
 SCF tolerance $10^{-10}$. Basis functions are
 DZVP-MOLOPT-GGA-GTH-q2 for He and q8 for Ne from
-\texttt{BASIS\_MOLOPT\_UZH}; the GTH-PBE potentials, including
+\texttt{BASIS\_MOLOPT\_UZH}. The GTH-PBE potentials, including
 Ne SOC parameters, come from \texttt{GTH\_SOC\_POTENTIALS}.
 These deliberately fixed small integration fixtures are not
 basis-converged predictions or recommended material settings.
@@ -1741,7 +1786,7 @@ supercell variants gives 14 compared gaps, all within
 $5.0\times10^{-15}$ hartree. The largest dense/iterative difference
 in the energy residual is $1.94\times10^{-13}$ hartree. The
 iterative Ne/SOC eigenpair residual reaches
-$6.67\times10^{-11}$ hartree$^2$; it is reported separately from
+$6.67\times10^{-11}$ hartree$^2$. It is reported separately from
 eigenvalue agreement and is not a bound on an individual
 eigenvector within a degenerate pair. No claim of gauge-matched
 periodic AO coefficients is inferred from these gap comparisons.
@@ -1753,7 +1798,7 @@ For He, switching full-mesh SCF to atomic symmetry reduction or
 shifting the query by torus vectors to
 $(10.875,-7.0,7.125)$ \AA\ changes the gaps by at most
 $1.1\times10^{-15}$ hartree. The analysis still assembles the full
-torus; only the preceding SCF is symmetry reduced. Equivalent
+torus. Only the preceding SCF is symmetry reduced. Equivalent
 MONKHORST-PACK, unshifted MACDONALD and explicitly listed GENERAL
 SCF meshes also agree within $1.1\times10^{-15}$ hartree.
 
@@ -1762,7 +1807,7 @@ property mesh $1\times1\times1$, gives gaps
 0.385841580972906 and 0.391994927003925 hartree through the
 implicit-Gamma path. The largest difference from the primitive
 mesh is $9.30\times10^{-10}$ hartree. The primitive SCF energy is
-$-2.832198277992086$ hartree; the supercell energy
+$-2.832198277992086$ hartree. The supercell energy
 $-11.328793115636264$ hartree differs by $9.17\times10^{-10}$
 hartree after division by four. An explicit complex Gamma
 \texttt{KPOINTS} calculation agrees with the implicit-Gamma gaps
@@ -1802,8 +1847,8 @@ two-rank runs establish large-system or multi-node scaling.
 These additional checks concern the low-level quadratic solver,
 not Gaussian band unfolding. The complete source fixtures and
 raw logs are retained in
-\nolinkurl{validation/development/translation-quadratic-records.tar.gz};
-its checksummed manifest and the accompanying summary script
+\nolinkurl{validation/development/translation-quadratic-records.tar.gz}.
+Its checksummed manifest and the accompanying summary script
 preserve the distinction between spectra, operator errors and
 eigenpair residuals. All model numbers use a lattice spacing
 of one and an energy scale $t=1$, not atomic units.
@@ -1840,8 +1885,8 @@ $\kappa_T/t=1.3$. A separately assembled normal-product
 reference uses LU metric solves and a generalized Hermitian
 eigensolver. Its full spectrum agrees with the quadratic solver
 within $3.56\times10^{-15}t^2$. Writing $T=C+iD$ and instead
-adding the two Hermitian residual squares drops $i[C,D]$;
-the largest ordered-eigenvalue discrepancy is
+adding the two Hermitian residual squares drops $i[C,D]$.
+The largest ordered-eigenvalue discrepancy is
 $8.604947\times10^{-2}t^2$. This is a deliberate negative control,
 not numerical noise or an adjustable reference value.
 
@@ -1853,7 +1898,7 @@ Spectra change by at most $5.33\times10^{-15}t^2$ and
 complex expectations, expressed in model units, by
 $2.25\times10^{-14}$. Complex shifts of each operator and its
 query leave the residual spectrum invariant. Restarted iteration
-with ten trial vectors obtains the two lowest states; their
+with ten trial vectors obtains the two lowest states. Their
 projector agrees with the dense reference within $10^{-8}$
 in maximum element norm. The test compares the subspace,
 not arbitrary individual eigenvector phases.
@@ -1863,8 +1908,8 @@ a complex nonorthogonal metric and a nonnormal complex
 translation-like operator. Serial and one-, two- and four-rank
 MPI runs cover both row- and column-oriented process grids.
 Forward and adjoint products against dense references differ
-by at most $4.45\times10^{-16}$ in the scaled model units;
-the largest metric-solve residual is $4.58\times10^{-16}$.
+by at most $4.45\times10^{-16}$ in the scaled model units.
+The largest metric-solve residual is $4.58\times10^{-16}$.
 Dense-factor and MUMPS-factor iterations agree with the two
 reference eigenvalues within $8.78\times10^{-15}t^2$, while
 their eigenpair residuals reach $9.84\times10^{-11}t^2$.
@@ -2010,7 +2055,7 @@ all potentially overlapping images, also in a skew cell.
 The full continuum normal Gram and leakage decomposition from
 the previous subsection remain applicable. The Hamiltonian and
 overlap use the same frozen-potential full-cell image lifting as
-the periodic localizer; no irreducible-SCF weights enter.
+the periodic localizer. No irreducible-SCF weights enter.
 
 The independent reference again obtains $T$ from ordinary
 overlap matrices of a separate shifted ghost-basis calculation.
@@ -2023,7 +2068,7 @@ the Gamma-to-k-point setup must not be mistaken for the original
 Gamma overlap matrix.
 
 He occupies the fractional position $(1/2,1/2,1/2)$ of the
-primitive cell. The cubic cell has side 4.5~\AA; the skew cell
+primitive cell. The cubic cell has side 4.5~\AA. The skew cell
 has column vectors $(4.5,0,0)$, $(0.7,4.8,0)$ and
 $(0.3,0.4,5.1)$~\AA. TZVP-MOLOPT-GGA-GTH-q2 and GTH-PBE-q2
 are taken from the UZH files. These tests use PADE LDA, a
@@ -2076,7 +2121,7 @@ or changing the independent reference.
 For an exact translation by the first primitive lattice vector,
 $T=SP$ is constructed independently using the cyclic cell
 permutation $P$. The complete 18-state quadratic spectrum
-agrees within $4.1\times10^{-11}$ hartree$^2$; this comparison
+agrees within $4.1\times10^{-11}$ hartree$^2$. This comparison
 includes the small difference between the independent SCFs.
 The expectations are cube roots of unity to within
 $3.0\times10^{-15}$, explicitly checking the sign of the
@@ -2104,7 +2149,7 @@ TZVP-MOLOPT-GGA-GTH-q8, the SOC potential file, a $2\times1\times1$
 mesh and 68 spinor coefficients. The translations retain their
 open-direction components. Across the six new fixtures, all
 18 requested gaps agree between serial dense and two-rank
-iterative runs within $2.8\times10^{-14}$ hartree; the largest
+iterative runs within $2.8\times10^{-14}$ hartree. The largest
 iterative residual is $9.2\times10^{-11}$ hartree$^2$.
 After formatting and rebuilding, the broader quadratic,
 localizer, Kubo and Wannier90 subset passes 163/163 serial and
@@ -2173,8 +2218,8 @@ Iterative, 2 MPI ranks & $1.17\times10^{-10}$ & $9.93\times10^{-11}$ & $4.94\tim
 The iterative calculation uses two OpenMP threads per rank,
 \texttt{MAX\_SUBSPACE}$=40$, \texttt{MAX\_ITER}$=2000$ and
 \texttt{EPS\_EIGEN}$=10^{-10}$. Across all queries, the largest
-dense/iterative gap difference is $6.8\times10^{-12}$ hartree;
-the corresponding eigenvalue difference is
+dense/iterative gap difference is $6.8\times10^{-12}$ hartree.
+The corresponding eigenvalue difference is
 $5.0\times10^{-12}$ hartree$^2$. The largest nominal lattice-
 translation leakage norm is $9.4\times10^{-8}$, corresponding
 to squared-norm cancellation below $9\times10^{-15}$.
@@ -2222,7 +2267,7 @@ torus-phase change or relaxed acceptance threshold is used.
 The implementation now reports the relative defect on failure
 and the largest checked Hermiticity residual on success.
 Focused quadratic/localizer unit and regression checks pass
-30/30 serial and 54/54 two-rank MPI tests; the diagnostic
+30/30 serial and 54/54 two-rank MPI tests. The diagnostic
 also rejects a nonfinite entry owned by one rank in a four-rank
 column distribution.
 
@@ -2241,8 +2286,8 @@ valid. A separate Gamma overlap calculation adds translated ghost
 copies of all six atom-centered bases at $\bm r_A-\bm a$.
 The original/ghost off-diagonal overlap block gives $T$ without
 calling the quadratic translation adapter. Connectivity generation
-is disabled because some ghost centers coincide with real centers;
-the ghost calculation is used only for overlap integrals, not
+is disabled because some ghost centers coincide with real centers.
+The ghost calculation is used only for overlap integrals, not
 for its electronic state.
 
 The reference uses the original distorted-cell SCF $H$ and $S$:
@@ -2252,7 +2297,7 @@ The reference uses the original distorted-cell SCF $H$ and $S$:
 \end{equation}
 The independently diagonalized lowest 105 eigenvalues agree
 with the native two-rank iterative results within
-$3.73\times10^{-14}$ hartree$^2$; the largest independently
+$3.73\times10^{-14}$ hartree$^2$. The largest independently
 recomputed Ritz residual is $9.77\times10^{-11}$ hartree$^2$.
 The maximum $C^\dagger SC-I$ entry is $1.42\times10^{-13}$,
 complex translation means agree within $6.0\times10^{-14}$,
@@ -2289,7 +2334,7 @@ The original Gamma SCF prints its $12\times12$ Hamiltonian and
 overlap. A separate NumPy diagonalization of
 $S^{-1/2}HS^{-1/2}$ is compared with all twelve Gamma energies
 from the subsequent \texttt{BAND\_STRUCTURE} calculation.
-The latter exercises the conversion; the reference does not.
+The latter exercises the conversion. The reference does not.
 
 \begin{table}[htbp]
 \centering
@@ -2326,12 +2371,13 @@ The focused quadratic and density-transfer suite passes 35/35
 serial and 58/58 two-rank MPI assertions after formatting and
 rebuilding. Raw displaced-Si and density-transfer controls,
 source snapshots, scripts and checksums are retained in
-\nolinkurl{validation/development/silicon-defect-frozen-density-records.tar.gz};
-the companion replay independently reconstructs the matrix
+\nolinkurl{validation/development/silicon-defect-frozen-density-records.tar.gz}.
+The companion replay independently reconstructs the matrix
 references and recomputes the reported errors.
 \end{samepage}
 
-\subsection{Stanene: a nontrivial band reference and finite-torus limits}
+\section{Stanene band topology and periodic localizers}
+\subsection{Nontrivial band reference and finite-torus effects}
 \label{sec:si-stanene-localizer}
 Fresh calculations on 25 September use the two-atom stanene geometry
 of Section~S2, but explicitly set both cell and Poisson periodicity
@@ -2356,8 +2402,8 @@ $(-4.40591061,-4.32934210)$ eV. The smallest link singular values
 exceed 0.95. An independent NumPy replay forms every polar-unitary
 link from the archived complex overlap matrices, multiplies the
 closed loops including reciprocal-boundary sewing, and recomputes
-their spectra and largest-gap crossing parity. Both parities are one;
-the circular WCC differences from the native spectra are below
+their spectra and largest-gap crossing parity. Both parities are one.
+The circular WCC differences from the native spectra are below
 $10^{-13}$. Agreement on these identical matrices checks loop
 algebra, not an independent density-functional approximation or
 proof against an unsampled band crossing.
@@ -2367,13 +2413,13 @@ scalar potential, without occupied-band projection or spectral flattening.
 The query position is the Cartesian origin. Absolute query energies
 are $-0.1592$ hartree for DZVP and $-0.16050731$ hartree for TZVP,
 both inside the respective sampled SOC gaps. A torus of side $N$
-contains $N^2$ primitive cells; its spinor localizer has order
+contains $N^2$ primitive cells. Its spinor localizer has order
 $104N^2$ or $136N^2$, respectively.
 Table~\ref{tab:si-stanene-localizer} retains the common-scale size
-comparison and the neighbouring-scale counterexamples.
+comparison and the neighboring-scale counterexamples.
 The original development scan is superseded by the SOC atom-block
 correction described below. Only rerun, corrected queries are used
-in this table; the unchanged earlier archives retain the before-fix
+in this table. The unchanged earlier archives retain the before-fix
 data for provenance, not as current material-validation results.
 
 \begin{table}[htbp]
@@ -2407,16 +2453,16 @@ $2.11\times10^{-14}$. The serial dense gap differs by
 $1.40\times10^{-13}$ hartree. Each MPI calculation uses two ranks
 and two OpenMP threads per rank, with one BLAS thread.
 The sparse gap test performs 66 factorizations and reports 97 MB
-of process-summed solver memory; this is not whole-process memory
+of process-summed solver memory. This is not whole-process memory
 or a performance comparison with the dense run.
 
 The full-matrix cross-path control uses all 52 spinor eigenstates
-at each of the nine Gamma-centred Bloch points, together with the
-complete $52\times52$ complex neighbour overlaps. With square
+at each of the nine Gamma-centered Bloch points, together with the
+complete $52\times52$ complex neighbor overlaps. With square
 coefficient matrices $C_k^\dagger S_kC_k=I$, their unitary polar
 factors are $V_k=S_k^{1/2}C_k$. A discrete Fourier transform of
 these frames places the diagonal Bloch Hamiltonian and the
-neighbour-link coordinate matrices into a common real-cell
+neighbor-link coordinate matrices into a common real-cell
 L\"owdin basis. The independently assembled localizer is compared
 with $B^{-1/2}LB^{-1/2}$ from the direct AO path. No occupied-band
 truncation, link unitarization or spectral flattening is applied.
@@ -2459,13 +2505,13 @@ Its replay verifies member checksums, reconstructs the Bloch localizer,
 compares the before/after AO matrices and checks the corrected
 dense/sparse bracket and serial/MPI agreement. A smaller $2\times2$
 SCF/torus regression retains all 52 spinor bands and reproduces the
-independently reconstructed gap to $2.19\times10^{-12}$ hartree;
-this inexpensive fixture is not substituted for the material scan.
+independently reconstructed gap to $2.19\times10^{-12}$ hartree.
+This inexpensive fixture is not substituted for the material scan.
 
 \subsection{Full-band spectral flattening: size and scale controls}
 \label{sec:si-stanene-flattening}
 The next comparison retains the same scalar SCF potential, all
-52 (DZVP) or 68 (TZVP) spinor bands, analytic Gaussian neighbour
+52 (DZVP) or 68 (TZVP) spinor bands, analytic Gaussian neighbor
 overlaps, query energies and Cartesian origin from
 Section~\ref{sec:si-stanene-localizer}. Only the shifted Hamiltonian
 is changed. In its complete Bloch eigensystem we replace each
@@ -2523,8 +2569,8 @@ zero to one. A gap closing of the finite localizer must therefore
 occur between the sampled interpolation points.
 
 For DZVP at $N=3,6,8,9$, respectively, the maximum coordinate
-unitarity defects are 0.47209, 0.16672, 0.10024 and 0.08074;
-the corresponding coordinate commutator norms are 0.31692,
+unitarity defects are 0.47209, 0.16672, 0.10024 and 0.08074.
+The corresponding coordinate commutator norms are 0.31692,
 0.09100, 0.05265 and 0.04182. TZVP at $N=6$ gives 0.25480
 and 0.16651, respectively. The larger basis does not monotonically
 improve these operator-norm diagnostics, although the tested
@@ -2543,7 +2589,7 @@ distributed realification, the existing Hotelling metric inverse
 and Newton--Schulz matrix-sign iterations. It checks inverse,
 sign-square, complex-structure and Hermiticity residuals rather
 than averaging away errors. These reference material numbers were
-not generated with that kernel; its subsequent native validation
+not generated with that kernel. Its subsequent native validation
 is reported separately below. The matrix-sign iterations avoid
 dense AO gathering and $S^{-1/2}$, but form a distributed inverse
 and do not by themselves guarantee limited fill-in or linear scaling.
@@ -2573,7 +2619,7 @@ blocks when requested. Before iteration it checks the original
 electronic gap using the paired pencil
 $\operatorname{diag}(H-ES,-H+ES)$ with metric
 $\operatorname{diag}(S,S)$. The paired spectrum permits reuse of
-the metric-aware localizer solvers; its half-signature must vanish.
+the metric-aware localizer solvers. Its half-signature must vanish.
 The dense preflight diagonalizes this pencil. The sparse preflight
 uses shifted MUMPS factorizations and retains a conservative gap
 bracket without a dense fallback. The default electronic-gap
@@ -2589,7 +2635,7 @@ Native two-rank DBCSR calculations agree with the independently
 diagonalized full-band construction, not with fitted regression
 values. At $N=6$ with DZVP, the two native gaps are
 0.204263047335511 and 0.062924758531492 hartree for
-$\eta/\Delta=0.75$ and 1, respectively; both indices are one.
+$\eta/\Delta=0.75$ and 1, respectively. Both indices are one.
 The original electronic distance from $E$ to the sampled spectrum
 is 0.001348177411 hartree. It is neither the indirect band gap
 nor either rescaled localizer gap. The inverse residual is
@@ -2627,8 +2673,8 @@ material-convergence certificates.}
 \label{tab:si-native-flattening}
 \end{table}
 
-For $N=3$, the dense checks use $\eta/\Delta=0.5,1,1.25$;
-the sparse checks use 0.5 and 1. MUMPS brackets both original
+For $N=3$, the dense checks use $\eta/\Delta=0.5,1,1.25$.
+The sparse checks use 0.5 and 1. MUMPS brackets both original
 electronic and final localizer gaps, while Tacho evaluates the
 Pfaffian sign. This deliberately retains the small-volume
 $\nu=1$ to $\nu=0$ scale dependence instead of selecting only
@@ -2647,7 +2693,7 @@ energy, rather than one for each of the eight localizers.
 Separate invalid-input runs reject an unresolved electronic gap,
 an insufficiently conditioned metric and a negative flattening
 scale before reporting an index. Constructed-matrix tests additionally
-reject an indefinite metric and a near-zero electronic mode; the
+reject an indefinite metric and a near-zero electronic mode. The
 successful six-pencil tests agree with exact spectral constructions
 within $6.1\times10^{-15}$ in serial and on two/four MPI ranks,
 including a column-distributed process grid with the sparse preflight.
@@ -2661,14 +2707,14 @@ formatting and regression logs are retained in
 The companion replay checks both this archive and the preceding
 full-band reference archive, repeats the finite-AO spectral analysis,
 and compares every retained native material query. Native runtime
-banners can predate incremental builds; the archive records the
+banners can predate incremental builds. The archive records the
 tested source snapshot separately. The larger size/scale scan in
 Table~\ref{tab:si-stanene-flattening} remains an independent
 eigensystem study, not a claim that every row was rerun natively.
 
 \subsection{Complete-Bloch flattening and larger sparse torus controls}
 \label{sec:si-stanene-large-torus}
-The periodic native flattening step now exploits exact translation
+The periodic native flattening step exploits exact translation
 covariance. Complete primitive Bloch eigensystems replace the
 whole-torus sign iteration, while the final native localizer
 remains in its distributed real-cell basis. Seven constructed
@@ -2705,11 +2751,11 @@ Thus the small-torus scale-dependent counterexample is retained,
 not removed by the optimized conversion.
 
 For the larger volume study, a separate sparse reference keeps
-the complete band basis and the original complex neighbour
+the complete band basis and the original complex neighbor
 overlaps. In this basis the flattened Hamiltonian is diagonal,
 and each periodic exponential connects adjacent mesh sectors.
 The polar factor of each \emph{complete MO frame} expresses an
-orthonormal AO frame; it does not unitarize a coordinate link.
+orthonormal AO frame. It does not unitarize a coordinate link.
 A sparse cosine/sine pairing $W$ of $k$ and $-k$ is then used
 instead of a dense Fourier transform $F$. Since $FW$ is real
 orthogonal, the resulting spin/mode ordering retains the same
@@ -2725,7 +2771,7 @@ in the retained queries is below $10^{-8}$ hartree.
 Tacho independently evaluates the Pfaffian sign and must pass
 the same $10^{-10}$ solve-probe tolerance as before. At most
 two alternative row/column permutations are tried, with their
-Pfaffian permutation signs included; neither the operator nor
+Pfaffian permutation signs included. Neither the operator nor
 the tolerance is changed. Every failed attempt is retained.
 Across 15 queries at $N=3,6,8,9$ (DZVP) and $N=6$ (TZVP),
 the sparse gaps agree with the preceding dense Fourier-frame
@@ -2753,18 +2799,18 @@ previous geometry and $8\times8$ scalar SCF mesh. DZVP uses
 $E=-0.16050731$ hartree. All unmarked entries have resolved
 $\nu=1$ in the original dependency build. A dagger denotes an unresolved Pfaffian factorization,
 \emph{not} a vanishing spectral gap or an assigned parity.
-The subsequent pivot-correction control below reports changed solver outcomes
-separately. These four sampled scales do not prove constancy between samples.}
+The delayed-pivot comparison below resolves all marked queries.
+These four sampled scales do not prove constancy between samples.}
 \label{tab:si-stanene-large-torus}
 \end{table}
 
 The larger torus orders are 14,976, 23,400 and 33,696 for
-DZVP at $N=12,15,18$; the $N=12$ TZVP order is 19,584.
+DZVP at $N=12,15,18$. The $N=12$ TZVP order is 19,584.
 With DZVP at $N=12$, increasing the independent scalar SCF
 mesh to $12\times12$ changes the $\eta/\Delta=1$ gap by
 $7.38\times10^{-5}$ hartree to 0.229840135569 hartree,
 without changing $\nu=1$. The sampled electronic indirect gap
-changes from 0.002708107 to 0.002707169 hartree; it is not the
+changes from 0.002708107 to 0.002707169 hartree. It is not the
 rescaled localizer gap. At fixed SCF settings the DZVP coordinate
 unitarity defect decreases from 0.046929 at $N=12$ to 0.021374
 at $N=18$, and the coordinate commutator norm decreases from
@@ -2777,8 +2823,9 @@ retained: besides the marked table entries, $\eta/\Delta=0.5$ is unresolved in t
 Pfaffian path at $N=3,6,12$, despite residual-checked nonzero
 spectral gaps. The earlier dense $N=3,6$ references determine
 their parity independently. No dense-derived index is substituted
-into an unresolved sparse result. The present Tacho ordering and
-pivoting strategy consequently remains a numerical limitation.
+into an unresolved sparse result. These fixed-front failures concern
+numerical pivoting rather than the physical matrix. The delayed-pivot
+comparison below resolves the complete archived query set.
 
 The larger-volume data are reference analyses of full CP2K
 exports, not a new sparse production representation in CP2K.
@@ -2787,159 +2834,63 @@ factor diagnostics, source snapshots and member checksums are
 retained in \nolinkurl{validation/development/stanene-convergence/}.
 Its replay checks the earlier dense archive as well as the new
 case archives and can repeat selected sparse calculations with
-a Tacho-enabled CP2K shared library. Runs overlap on one machine;
-their elapsed times are not multi-node scaling benchmarks.
+a Tacho-enabled CP2K shared library. Runs overlap on one machine.
+Their elapsed times are not multi-node scaling benchmarks.
 
-\subsubsection{Independent pivot-correction control}
-A subsequent dependency-level test identifies an integer overload
-of the unqualified absolute-value function in the compiled
-skew-LDL pivot search. Subunit floating-point pivot candidates
-were therefore compared after truncation to integers. Replacing
-this call by the scalar type's magnitude function leaves the
-matching, candidate rows, pivot threshold, operator entries and
-$10^{-10}$ solve-residual criterion unchanged.
-An $8\times8$ skew matrix with integer entries and exactly
-$\operatorname{Pf}(A)=60$ supplies an independent regression:
-the affected library fails all six combinations of two
-permutations and scales $1,10^{-120},10^{120}$, whereas the
-corrected library gives the expected signs with residuals below
-$2\times10^{-15}$. The exact value follows from recursive
-Pfaffian expansion, not from the corrected factorization.
-The small stanene $N=3$, $\eta/\Delta=0.5$ case then gives
-$\nu=1$ in the original ordering, agreeing with the independent
-dense reference. Local singular elimination blocks can nevertheless
-require pivot partners outside the current supernode; this
-correction does not implement such delayed pivots.
-The broader rerun also retains a new unresolved result for
-TZVP $N=12$, $\eta/\Delta=0.75$: with the process-local
-BLAS, the corrected factorization exceeds $10^{-10}$ in all
-three tested orderings (the smallest residual is
-$1.03\times10^{-10}$). The uncorrected factorization with the
-same BLAS and the corrected factorization with Homebrew BLAS
-both resolve $\nu=1$, with residuals $8.02\times10^{-12}$ and
-$7.81\times10^{-11}$, respectively. This sensitivity is a
-remaining factorization limitation, not a changed physical
-operator or evidence for a topology transition. No tolerance is
-relaxed and no failed query is replaced by a reference integer.
-A separate exploratory all-row maximum-column pivot policy
-resolves this TZVP query with a residual of
-$2.25\times10^{-13}$, but does not resolve the tested DZVP
-$N=6$, $\eta/\Delta=0.5$ and $N=12$, $\eta/\Delta=0.75$
-queries. It is not substituted for the recorded production-policy
-results and has not completed the full validation matrix.
-The changed dependency, exact fixture, unchanged inputs and
-separate material rechecks are retained in
-\nolinkurl{validation/development/pfaffian-pivot/}, without
-overwriting the original unresolved results.
-
-\subsubsection{Independent right-hand sides and symbolic-retry research}
-Probing a factorization only with $b=Ax$ restricts its test
-right-hand sides to the range of $A$ and can therefore conceal
-nullspace errors. The native adapter now solves four deterministic
-right-hand sides independent of $A$ and retains the same
-$10^{-10}$ relative-residual threshold. A rank-22 skew matrix of
-order 24, constructed as $LDL^T$ with unit lower-triangular $L$
-and one zero $2\times2$ block in $D$, supplies an analytic
-regression without zero matrix rows. Its entries are dyadic
-rationals, so the unscaled construction has exact nullity two.
-Odd permutations and scales $1,10^{-120},10^{120}$ must all be
-rejected. The analytic rank is used here rather than the sign
-of a roundoff-sized last pivot in dense elimination.
-
-A separate deterministic set contains 600 size/scale/permutation
-queries at orders 8--96, including 132 numerically singular
-queries. The former range-restricted probes accept 72 of those
-singular queries; the independent probes reject all 132.
-For the remaining 468 queries, both versions resolve the same
-450 signs correctly and leave 18 unresolved. This is a test of
-the factorization acceptance criterion, not evidence that the
-former full localizer path returned a topological index for these
-singular matrices: that path also requires an independently
-resolved spectral gap. Native unit tests pass with two and four
-MPI ranks; the localizer directories pass 45 dense and 29
-MUMPS/Tacho checks. Three $N=3$ stanene controls retain their
-independent dense-reference gaps and parities. This subset is
-not a repetition of the complete 33-query material study above.
-
-A separate, uninstalled prototype combines all-row local pivot
-searches with symbolic retries that move problematic matched
-pairs into later coupled groups. It restarts the unchanged sparse
-matrix instead of perturbing pivots or dropping entries.
-Together with the independent probes it resolves all 468
-non-singular queries in the synthetic set and rejects all 132
-singular queries. For DZVP stanene $N=6$ and
-$\eta/\Delta=0.5$, it recovers $\nu=1$ with solve residual
-$1.52\times10^{-12}$ and unchanged gap 0.036234 hartree,
-consistent with the retained dense reference. The accepted
-factorization follows 17 symbolic retries and stores 10,951,808
-scalar panel entries; its largest diagonal supernode still has
-order 2,950 out of 3,744. These are panel counts, not total
-process-memory measurements. A preceding $N=12$ experiment was
-interrupted after more than 100 retries without an accepted
-result. Thus restart-based coarsening demonstrates a possible
-recovery mechanism but does not establish a scalable delayed-pivot
-solver and is not enabled in CP2K. The checks, source snapshots
-and unsuccessful trace are retained separately in
-\nolinkurl{validation/development/pfaffian-probes/}.
-
-\subsubsection{Delayed skew pivots without symbolic restarts}
-A subsequent, separate numerical extension passes rejected pivot variables
-and their Schur contributions to the parent front of the Tacho elimination
-tree. Original matrix entries are assembled exactly once, at the front
-owning their earlier symbolic endpoint. A child update contains both its
-separator and any delayed variables. A candidate pivot is tested against
-both complete updated columns, including the separator, with relative
-threshold 0.01 and the unchanged absolute cutoff on the normalized matrix.
-At the root a rook search replaces further delays. No matrix entries are
-dropped and no pivot perturbation or reference-sign substitution is used.
+\subsubsection{Sparse Pfaffian pivoting and acceptance criteria}
+The Tacho-based comparison distinguishes numerical factorization
+failure from a topological transition. Fixed-front elimination can
+exhaust the available pivot partners despite a resolved localizer
+gap. Delayed skew pivots instead transfer rejected variables and
+their Schur contributions to the parent front. Original entries
+are assembled once at the front owning their earlier symbolic
+endpoint, and a child update includes both its separator and
+delayed variables. Both updated pivot columns enter a relative
+test with threshold 0.01. At the root, a rook search replaces
+further delays. No entries are dropped or pivots perturbed.
 
 For an accepted skew block
 $D_j=\left(\begin{smallmatrix}0&d_j\\-d_j&0\end{smallmatrix}\right)$,
-the multipliers are $L_{21}=A_{21}D_j^{-1}$ and the trailing update is
-$A_{22}-L_{21}D_jL_{21}^T$.
-A blocked implementation accumulates 64 accepted columns before applying
-this update with BLAS level 3. The sign is the product of the signs of
-the upper-block entries $d_j$, multiplied by the parity of the complete
-elimination permutation. Stored panels also provide forward, block-diagonal
-and backward solves for the four independent right-hand sides.
+the multipliers are $L_{21}=A_{21}D_j^{-1}$ and the trailing
+update is $A_{22}-L_{21}D_jL_{21}^T$. Blocks of 64 accepted
+columns permit BLAS level-3 updates. The Pfaffian sign is the
+product of the signs of $d_j$ times the parity of the complete
+elimination permutation. Retained panels supply forward,
+block-diagonal and backward solutions. Public Tacho symbolic
+interfaces and a narrow C/Fortran interface are used. The
+factorization itself is serial, unlike the distributed native
+DBCSR calculation in Section~\ref{sec:si-solver-tests}.
 
-At this prototype checkpoint the implementation is an uninstalled,
-serial skew-specific extension,
-not a change to the general indefinite solver or a distributed Pfaffian
-factorization. Its final research adapter uses the public Tacho
-\texttt{GraphTools\_Metis} and \texttt{SymbolicTools} interfaces;
-private driver accessors were used only in preceding experiments.
-For accepted test components of order at most 512, an additional dense
-check reconstructs $LDL^T$ in the actual elimination order. This checks
-the factors; it is not a dense fallback for the index.
+Four deterministic right-hand sides independent of the matrix
+test the factors at relative residual tolerance $10^{-10}$.
+Range-restricted probes of the form $b=Ax$ are insufficient
+because they can hide nullspace errors. An analytic rank-22
+skew matrix of order 24 tests rejection without zero matrix
+rows. Exact recursive Pfaffians, including a value of 60,
+separately test permutation signs and floating-point pivot
+comparisons. Tests span overall scales from $10^{-120}$ to
+$10^{120}$, disconnected components and random permutations.
 
-The 600-query synthetic suite now resolves all 468 nonsingular queries
-and rejects all 132 singular queries. An additional deterministic set
-contains 636 queries, with orders 2--258, four random permutations per
-matrix, three overall scales, banded, separator, dense and disconnected
-patterns, and analytically singular dyadic congruences. All 336 nonsingular
-queries are resolved correctly and all 300 singular queries are rejected.
-These tests run with undefined-behaviour instrumentation of the adapter
-and new numerical extension and C++ standard-library assertions; no
-instrumentation error is reported. The separately compiled dependencies
-are not covered by that instrumentation.
-Across these two sets, 834 accepted nontrivial component factors are
-explicitly reconstructed, with maximum relative Frobenius residual
-$1.04\times10^{-13}$. Rebuilding the adapter from its standalone CMake
-entry point and replaying both sets reproduces the same signs and
-singular rejections.
+Across two deterministic synthetic suites, all 804 nonsingular
+queries return the reference signs and all 432 singular queries
+are rejected. Direct reconstruction of 834 accepted component
+factors, up to order 512, gives maximum relative Frobenius
+residual $1.04\times10^{-13}$. Undefined-behaviour checks cover
+the numerical extension and interface, not the precompiled
+dependencies. Earlier fixed-front failures and unsuccessful
+symbolic-retry controls remain archived separately in
+\nolinkurl{validation/development/pfaffian-pivot/} and
+\nolinkurl{validation/development/pfaffian-probes/}.
 
-The complete 33-query stanene study is then repeated from the unchanged,
-hash-verified exports, with the archived basis-specific query energies.
-All 33 queries are resolved in the first external ordering; the five
-previously unresolved queries in the floating-pivot-corrected scan are
-listed in Table~\ref{tab:si-delayed-skew}. All 28 previously resolved
-parities are retained, and all 15 available independent dense references
-agree, with maximum gap difference $4.24\times10^{-15}$ hartree.
-The gaps remain independent near-zero Ritz estimates checked against
-the original matrix, not rigorous shifted-inertia brackets.
-The small-torus trivial indices are retained as well: the improved
-factorization does not force a nontrivial classification.
+All 33 stanene queries from the unchanged complete-band exports
+are resolved with delayed pivots in the first external ordering.
+All previously accepted indices, including the small-torus
+trivial controls, are retained. All 15 independent dense
+references agree, with maximum gap difference
+$4.24\times10^{-15}$ hartree. Table~\ref{tab:si-delayed-skew}
+shows the five queries that were unresolved in the fixed-front
+comparison. Their gap estimates are independently residual-checked
+near-zero Ritz values, not shifted-inertia brackets.
 
 \begin{table}[htbp]
 \centering\small
@@ -2954,97 +2905,74 @@ $18\times18$, DZVP & 0.75 & 0.31987626 & 1 & $2.88\times10^{-13}$\\
 $12\times12$, TZVP & 0.75 & 0.29304631 & 1 & $5.82\times10^{-13}$\\
 \bottomrule
 \end{tabular}
-\caption{Previously unresolved queries recovered by the separate delayed-skew
-prototype. The operator and the $10^{-10}$ acceptance threshold are unchanged.
-The residual is the worst relative two-norm residual of four independent
-right-hand sides, not an estimate inferred from pivot magnitudes.}
+\caption{Delayed-pivot factorization of queries unresolved by the
+fixed-front comparison. The operator and $10^{-10}$ acceptance
+threshold are unchanged. Residuals are the worst relative two-norm
+residual of four independent right-hand sides.}
 \label{tab:si-delayed-skew}
 \end{table}
 
-For $N=12$, $\eta/\Delta=0.5$, the order-14,976 problem uses
-84 fronts (largest 4,582), 46,049,224 scalar panel entries and 15,804
-transfers between ancestors, not distinct delayed variables.
-For $N=18$, $\eta/\Delta=0.75$, the order is 33,696,
-the largest front is 5,408 and the panel count is 77,431,958.
-The four-query $N=18$ process peaks at 10.52 GB, including Python
-complete-band and sparse-matrix containers. This is not factor storage
-alone or a distributed-memory scaling result. A boundary test rejects
-a 676-million-entry front before allocation against the 650-million-entry
-array limit. This cap excludes maps, right-hand sides and other workspaces.
+The order-14,976 $N=12$, $\eta/\Delta=0.5$ calculation uses
+84 fronts, with largest order 4,582 and 46,049,224 scalar panel
+entries. At $N=18$, $\eta/\Delta=0.75$, the order is 33,696,
+the largest front has order 5,408 and the panel count is
+77,431,958. A four-query $N=18$ process peaks at 10.52 GB,
+including Python complete-band and sparse containers. This is
+not factor storage alone or a distributed-memory benchmark.
+The numerical evidence and independent replay are retained in
+\nolinkurl{validation/development/pfaffian-delayed/}.
 
-The numerical extension, public-interface build, sanitizer checks, complete
-material rerun and independent archive replay are retained in
-\nolinkurl{validation/development/pfaffian-delayed/}. Earlier unresolved
-results are preserved rather than overwritten. The following subsection
-records native integration separately; a whole-workflow resource policy
-and MPI-distributed factors remain separate requirements.
-
-\subsubsection{Native integration and structural-roundoff controls}
-The delayed-skew numerical extension is subsequently integrated into
-CP2K's existing narrow C interface, using the public Tacho symbolic
-analysis and BLAS interfaces. It does not copy the dependency's
-fixed-front numerical implementation or introduce a general-purpose
-indefinite solver. The input keyword \texttt{PFAFFIAN\_MEMORY}
-limits requested double-precision factor, pivot, frontal, Schur-update
-and solve buffers in MiB, with default 4096. The matching, sparse input,
-symbolic ordering, integer metadata, allocator overhead, DBCSR and
-MUMPS are outside this limit. The reported peak covers only these
-numerical buffers, not whole-process memory. Scalar panel counts are
-reported separately. Disconnected components are processed sequentially,
-so their peaks form a maximum while their panel counts are summed.
-Tests exercise an exactly sufficient budget, a one-byte reduction,
-collective exhaustion and inconsistent positive limits across MPI ranks.
-
-The first complete integration run exposed a Bismuth SOC failure that
-the exactly skew model matrices did not reveal. Tolerated floating-point
-roundoff can give a nonzero entry on only one side of the skew matrix;
-passing that asymmetric graph to symbolic analysis can omit a required
-frontal entry. The native implementation consistently uses
+\subsubsection{Structural roundoff and numerical memory bounds}
+The C/Fortran interface tests both triangles of the assembled
+matrix before applying a real-skew projection. Roundoff can
+produce an off-pattern entry on only one side, so symbolic
+analysis uses the symmetric union of the coordinate patterns.
+The factored matrix is
 \[
  A_{\mathrm{s}}=\tfrac12\bigl(\operatorname{Re} A-
-                         (\operatorname{Re} A)^T\bigr)
+                         (\operatorname{Re} A)^T\bigr).
 \]
-and the symmetric union of the sparse patterns, without an entry-drop
-threshold. The discarded part $E=A-A_{\mathrm{s}}$, including its
-imaginary part, obeys
+For the discarded part $E=A-A_{\mathrm{s}}$, including its
+imaginary part, the computable bound
 \[
  \|E\|_2\leq\sqrt{\|E\|_1\|E\|_\infty}
-       \leq\max(\|E\|_1,\|E\|_\infty).
+       \leq\max(\|E\|_1,\|E\|_\infty)
 \]
-This computed upper bound must pass both the structural tolerance and
-the existing gap-relative bound in the positive AO metric. It is not
-legitimate to restore physical time reversal when this test fails.
-A 32-site skew-chain reproducer tests all 930 possible one-sided
-off-pattern couplings of magnitude $10^{-15}$. Before correction,
-435 placements fail; afterwards all signs agree with the exact chain
-Pfaffian. Transposed, odd-permuted and extreme-scale variants enter the
-native unit test, and larger skew defects remain rejected.
-The Bismuth SOC gap is $0.0681101299687$ hartree, consistent with
-the unchanged dense reference, with solve residual
-$1.40\times10^{-15}$.
+must satisfy both structural and gap-relative tolerances in
+the positive AO metric. The projection is not a means of
+restoring physically broken time reversal.
 
-The native C++ source also passes the 1,236-query synthetic suite under
-undefined-behaviour instrumentation and standard-library assertions:
-804 nonsingular queries have the expected signs and 432 singular queries
-are rejected. Prebuilt dependencies are not instrumented. The finite
-and periodic CP2K localizer directories pass 74 checks with four MPI
-ranks and two OpenMP threads; a build without the optional sparse
-libraries passes all 45 dense checks. These are integration tests, not
-a distributed Pfaffian scaling measurement. The first failed run,
-its reduced reproducer, corrected outputs and source provenance are
-retained in \nolinkurl{validation/development/pfaffian-native/}.
+A 32-site skew chain tests all 930 one-sided off-pattern
+couplings of magnitude $10^{-15}$. Every accepted sign agrees
+with its exact Pfaffian. Larger defects are rejected. The
+Bi$_2$/SOC comparison retains the dense-reference gap
+$0.0681101299687$ hartree with solve residual
+$1.40\times10^{-15}$. The complete application integration
+passes 74 checks on four MPI ranks with two OpenMP threads,
+while the build without optional sparse libraries passes
+45 dense checks. These configurations do not distribute the
+Tacho numerical factors.
 
-Finally, the native shared library repeats all 33 complete-band material
-queries from the unchanged exports and the basis-specific archived
-energies. Every query is resolved in the first external ordering,
-with unchanged parity and maximum independent-solve residual
-$4.07\times10^{-11}$ at the $10^{-10}$ threshold. The native path uses
-the default public ordering options, so factor counts and residuals
-need not equal the prototype's. The 15 available dense references
-are retained in the independently verified reference archive.
-This is a validation of the native factorization using the complete-band
-representation, not a new native large-torus SCF calculation or
-a replacement of the Ritz gap estimates by inertia brackets.
+The \texttt{PFAFFIAN\_MEMORY} limit covers requested
+double-precision factors, pivots, fronts, Schur updates and
+solve buffers, with default 4096 MiB. Matching, sparse input,
+symbolic ordering, integer metadata, allocator overhead,
+DBCSR and MUMPS storage are excluded. Disconnected components
+are processed sequentially, so the peak is a maximum, whereas
+panel counts are summed. Exact-budget, one-byte-reduction and
+collective-failure tests verify rejection before an index is
+returned.
+
+The application shared library reproduces all 33 archived
+complete-band queries in the first external ordering, with
+unchanged parity and maximum independent-solve residual
+$4.07\times10^{-11}$. Its default public ordering can change
+panel counts and residuals relative to the standalone comparison.
+This validates numerical factorization on retained material
+operators, without repeating their SCF calculations. Source
+snapshots, synthetic controls, raw numerical comparisons and
+replay programs are retained in
+\nolinkurl{validation/development/pfaffian-native/}.
 
 \subsection{Separating basis, cutoff, SCF sampling and cell height}
 \label{sec:si-stanene-separated}
@@ -3076,27 +3004,27 @@ separates the basis effect from the much smaller cutoff effect.
 The further controls vary the scalar SCF integration mesh, the
 relative grid cutoff and the open-axis cell height independently.
 When the height changes, the Cartesian buckling remains
-$0.852$ \AA; only the corresponding fractional coordinates change.
-The square property mesh and its reciprocal-boundary neighbour
+$0.852$ \AA. Only the corresponding fractional coordinates change.
+The square property mesh and its reciprocal-boundary neighbor
 list are independent of the scalar SCF integration mesh.
 Automated input checks verify the reciprocal lattice, every mesh
 step and boundary wrap, and the fixed Cartesian geometry.
 The reference analyses run in separate processes with one BLAS
-thread; the preceding CP2K exports use two MPI ranks and two
+thread. The preceding CP2K exports use two MPI ranks and two
 OpenMP threads per rank. Peak resident memory of the analysis
 process is distinguished from the native numerical-buffer limit
 and from the earlier MPI export.
 
 With TZVP/600 Ry, changing the scalar SCF mesh from $8\times8$
 to $12\times12$ changes the $\eta/\Delta=1$ gap by
-$-7.34\times10^{-5}$ hartree; the subsequent $18\times18$
+$-7.34\times10^{-5}$ hartree. The subsequent $18\times18$
 control changes it by $6.91\times10^{-6}$ hartree. Increasing
 the relative cutoff from 40 to 60 Ry changes the gap by
 $1.20\times10^{-9}$ hartree. Increasing the open-axis height
 from 20 to 25 \AA\ changes it by $-2.24\times10^{-8}$ hartree.
 All 27 queries in these nine fixed-volume controls give $\nu=1$.
 The electronic gap changes from 76.5685 to 76.5410 and then
-76.5360 meV along the three TZVP/600 Ry SCF meshes; this is
+76.5360 meV along the three TZVP/600 Ry SCF meshes. This is
 not the roughly 0.232-hartree gap of the flattened localizer.
 
 A separate Wilson surface for the TZVP/600 Ry, $12\times12$
@@ -3118,7 +3046,7 @@ $\eta/\Delta=1$ gap remains 5.2\% above the $18\times18$
 value. This is evidence for consistency of the sampled index,
 not quantitative volume convergence of the gap. The coordinate
 unitarity defect and commutator norm decrease to 0.015787 and
-0.007697, respectively; neither is set to zero by modifying the
+0.007697, respectively. Neither is set to zero by modifying the
 coordinate operators.
 The largest analysis-process resident-memory high-water mark is
 9.05 GiB for this control. A dense complex matrix of this order
@@ -3134,7 +3062,8 @@ archive-verification and numerical-replay script, are retained in
 The table and pairwise differences are regenerated directly from
 the retained reports rather than transcribed from run summaries.
 
-\subsection{Bi(111) periodic reference for finite-flake validation}
+\section{Finite bismuth models and stability regions}
+\subsection{Bi(111) periodic reference for finite flakes}
 \label{sec:si-bismuth-finite}
 The fixed Bi(111) geometry uses an in-plane lattice constant of
 4.33 \AA\ and a vertical sublattice separation of 1.74 \AA,
@@ -3147,7 +3076,7 @@ GTH-SOC pseudopotentials, a 400 Ry cutoff and 40 Ry relative cutoff
 define this test. Its complex full-grid $8\times8\times1$ scalar
 SCF calculation converges in 75 iterations to
 $-11.059654777634860$ hartree. All 26 scalar AOs enter the
-post-SCF SOC second variation; the selected Wilson space contains
+post-SCF SOC second variation. The selected Wilson space contains
 the lowest ten spinors, corresponding to ten valence electrons.
 
 Starting with 13 Wilson loops of 12 points each, the adaptive
@@ -3171,7 +3100,8 @@ convergence or a topological classification of an edge-relaxed flake.
 The finite counterpart is a bare, unrelaxed $3\times3$ patch of the
 two-atom Bi geometry, with 18 atoms and no edge passivation. A total
 padding of 20 \AA\ is added to each Cartesian extent, with matching
-\texttt{PERIODIC NONE} settings and the MT Poisson solver. The
+\texttt{PERIODIC NONE} settings and the Martyna--Tuckerman (MT)
+Poisson solver. The
 restricted PBE calculation uses the same UZH DZVP and GTH-SOC data,
 400/40 Ry cutoffs, a $10^{-9}$ SCF threshold and 300 K Fermi--Dirac
 smearing. All 234 scalar AOs and 468 post-SCF spinors are retained.
@@ -3189,12 +3119,12 @@ error $3.97\times10^{-15}$ hartree.
 
 This comparison first failed for the two-rank export although the
 native dense and sparse localizers agreed. A two-atom reproducer
-showed correct onsite SOC blocks but missing interatomic blocks;
-the one-rank calculation agreed with the direct finite operator.
+showed correct onsite SOC blocks but missing interatomic blocks.
+The one-rank calculation agreed with the direct finite operator.
 The cause was selecting matrix storage from the number of cell
 images rather than the actual k-point mode. Even with only one
 image, the real-to-reciprocal transform requires triangular storage
-on the neighbour-list owners. Desymmetrizing beforehand redistributed
+on the neighbor-list owners. Desymmetrizing beforehand redistributed
 the blocks and made local lookups miss them. The corrected two-rank
 reproducer matches all finite AO SOC components to
 $2.91\times10^{-16}$ hartree. Independent diagonalization of printed
@@ -3221,8 +3151,8 @@ buffers occupy 13.829 MiB. This buffer figure is not total process
 memory and does not establish distributed Pfaffian scaling.
 
 The restarted calculation, 27 native queries and complete export
-take 269.35 s on two MPI ranks with two OpenMP threads per rank;
-the independent dense analysis takes 4.53 s. These durations cover
+take 269.35 s on two MPI ranks with two OpenMP threads per rank.
+The independent dense analysis takes 4.53 s. These durations cover
 different work and are not a solver speedup comparison. The
 corrected finite neutral electronic gap is only
 $2.84260\times10^{-4}$ hartree, smaller than the smearing scale.
@@ -3265,9 +3195,9 @@ weight is
 \end{equation}
 It is invariant under unitary rotations within $\mathcal B$, but
 retains the usual basis dependence of L\"owdin atom populations.
-A 3.3 \AA\ bond cutoff separates the 3.043 \AA\ nearest neighbours
-from the 4.33 \AA\ second neighbours. Ten of 18 atoms have fewer
-than three neighbours and are designated as boundary atoms.
+A 3.3 \AA\ bond cutoff separates the 3.043 \AA\ nearest neighbors
+from the 4.33 \AA\ second neighbors. Ten of 18 atoms have fewer
+than three neighbors and are designated as boundary atoms.
 The occupied and unoccupied frontier Kramers doublets place
 72.29\% and 79.65\% of their respective weights on these atoms,
 compared with a boundary atom fraction of 55.56\%.
@@ -3311,8 +3241,8 @@ Occupied edge (\%) & Empty edge (\%)\\
 
 An additional native 30 K calculation restarts from this converged
 spectrum and converges in seven SCF steps. Its 45 queries use exactly
-the energies, positions and scales of the independent 30 K scan;
-the dense reference is reconstructed from the new run's own complete
+the energies, positions and scales of the independent 30 K scan.
+The dense reference is reconstructed from the new run's own complete
 export. All indices agree, with maximum distance outside the native
 gap brackets of $6.56\times10^{-11}$ hartree at the unchanged
 $2\times10^{-8}$ hartree comparison tolerance. The largest native
@@ -3367,7 +3297,7 @@ physical convergence of the flake.
 
 \subsection{A controlled change of finite termination}
 The original parallelogram patch has two atoms with only one
-neighbour within 3.3 \AA. A separate neutral calculation removes
+neighbor within 3.3 \AA. A separate neutral calculation removes
 these two atoms while preserving the simulation cell and the
 coordinates of all 16 remaining atoms. No passivation, structural
 relaxation or artificial change to the Hamiltonian matrix is used.
@@ -3411,7 +3341,7 @@ All 45 indices agree, with maximum distance outside the native
 gap brackets $3.48\times10^{-10}$ hartree and largest Pfaffian
 solve residual $2.36\times10^{-13}$. The comparison tolerance
 remains $2\times10^{-8}$ hartree. This native SCF/query/export
-run takes 301.50 s; the independent dense analysis takes 4.99 s.
+run takes 301.50 s. The independent dense analysis takes 4.99 s.
 Its sampled process-tree RSS maximum is 18.5 GiB over 296
 successful one-second observations. These timings cover different
 tasks and must not be interpreted as a factorization speedup.
@@ -3420,7 +3350,7 @@ The 131-step scalar SCF and complete export take 1794.77 s on
 one MPI process and two OpenMP threads. The 1751 one-second RSS
 observations have no failures and give a maximum process-tree
 sum of 16.5 GiB, with the same memory-accounting caveats as above.
-The workstation is an Apple M4 Max with 36 GiB RAM; the retained
+The workstation is an Apple M4 Max with 36 GiB RAM. The retained
 host record also gives OS and numerical-library versions.
 Raw termination inputs, outputs, methods, complete exports,
 successful and rejected interval bounds are retained separately
@@ -3431,7 +3361,7 @@ validation directory.
 The 16-atom termination is also calculated with UZH TZVP at the
 same positions, cell, 300 K scalar smearing, grid cutoffs and
 post-SCF SOC potential. The converged DZVP restart supplies only
-an initial scalar guess; all 272 scalar AOs and 544 spinor states
+an initial scalar guess. All 272 scalar AOs and 544 spinor states
 are recomputed. The SCF converges in 119 steps, and the full run
 takes 1628.81 s. Its 1588 one-second memory samples have no
 failures and give a process-tree RSS maximum of 16.4 GiB.
@@ -3463,7 +3393,7 @@ and reject non-normalized or nonfinite inputs.
 The DZVP AO space is embedded in TZVP using
 $E=(S^{\rm TT})^{-1}S^{\rm TD}$. In the DZVP orthonormal metric,
 the residual of $S^{\rm DD}-E^\dagger S^{\rm TT}E$ is
-$2.86\times10^{-14}$; all three corresponding position-operator
+$2.86\times10^{-14}$. All three corresponding position-operator
 residuals are below $1.17\times10^{-12}$ bohr. This checks the
 physical nested basis and its operators, not just matrix dimensions.
 The self-consistent Hamiltonians, however, are different: their
@@ -3502,8 +3432,8 @@ that differs from DZVP. The maximum gap distance outside the
 native bracket is $5.21\times10^{-10}$ hartree, at the unchanged
 $2\times10^{-8}$ tolerance, and the largest Pfaffian solve
 residual is $1.08\times10^{-13}$. The full native run takes
-486.42 s, compared with 9.49 s for its independent dense analysis;
-these include different work and do not measure a solver speedup.
+486.42 s, compared with 9.49 s for its independent dense analysis.
+These include different work and do not measure a solver speedup.
 Its 478 successful one-second samples give a process-tree RSS
 maximum of 20.4 GiB. The fresh-export electronic gap changes
 by only $4.02\times10^{-11}$ hartree from the spectrum run.
@@ -3562,8 +3492,8 @@ index matches its independently reconstructed counterpart, with
 maximum distance outside the native gap bracket
 $1.31\times10^{-10}$ hartree and largest Pfaffian solve
 residual $2.02\times10^{-13}$. The comparison tolerance remains
-$2\times10^{-8}$ hartree. The full native run takes 1169.99 s;
-the separate dense reconstruction and analysis take 24.31 s.
+$2\times10^{-8}$ hartree. The full native run takes 1169.99 s.
+The separate dense reconstruction and analysis take 24.31 s.
 The 1147 successful one-second samples give a process-tree RSS
 maximum of 18.2 GiB, not a factorization-only memory measurement.
 The spectrum-run and native-run electronic gaps differ by
@@ -3584,7 +3514,7 @@ again with the two singly coordinated corners removed. It contains
 48 atoms, 240 electrons, 624 UZH DZVP scalar AOs and 1,248 SOC
 spinors. The geometry, basis family, 400/40 Ry grids, 20 \AA{}
 vacuum padding, 300 K smearing and $10^{-9}$ SCF convergence
-criterion follow the preceding series; no bands are discarded.
+criterion follow the preceding series. No bands are discarded.
 
 The neutral SOC gap is $0.0013933545044$ hartree (37.915 meV),
 or $1.4666\,k_BT$, compared with 219.6 and 72.14 meV for the
@@ -3620,9 +3550,9 @@ $3.5834950312\times10^{-3}$ hartree, lie inside their MUMPS
 brackets, whose widths are below $9.01\times10^{-11}$ hartree.
 No comparison tolerance is relaxed: it remains
 $2\times10^{-8}$ hartree. The largest Pfaffian solve residual
-is below $1.27\times10^{-13}$; there are no workspace retries.
+is below $1.27\times10^{-13}$. There are no workspace retries.
 These are three native queries, not 45. Their reference uses
-this restart's freshly exported full SOC spectrum; its electronic
+this restart's freshly exported full SOC spectrum. Its electronic
 gap changes by only $1.21\times10^{-11}$ hartree.
 
 These restarts are not atomic-guess benchmarks. The four-rank
@@ -3630,8 +3560,8 @@ attempt was deliberately stopped after step 25 because of host
 memory pressure. Its unchanged checkpoint was resumed with one
 MPI rank and two OpenMP threads: the final 91-step SCF/export
 stage takes 2310.61 s, excluding earlier interrupted work.
-The native three-query restart takes 477.44 s including SCF/export;
-the independent dense analysis takes 12.63 s, a different workload.
+The native three-query restart takes 477.44 s including SCF/export.
+The independent dense analysis takes 12.63 s, a different workload.
 Sampled process-tree RSS maxima are 20.99 and 21.76 GiB.
 A separate macOS spectrum-run snapshot reports a 42.5 GiB
 footprint including swapped memory, with 45.2 GiB peak. RSS is
@@ -3705,8 +3635,8 @@ $7.67927\times10^{-4}$ hartree, respectively. The subdivisions
 use 13, 13 and five midpoint evaluations and cover seven, seven
 and three leaf boxes, with no unresolved leaves. All 51 independent
 full-spectrum anchor/corner checks agree. The Hamiltonian-change
-norm exceeds even the largest of the previous minimum box bounds;
-the old bounds alone would not justify this transfer. These are
+norm exceeds even the largest of the previous minimum box bounds.
+The old bounds alone would not justify this transfer. These are
 separate positive tests at two temperatures, not a bound along
 the entire intervening temperature path.
 
@@ -3719,7 +3649,7 @@ All three lie inside the native MUMPS brackets, whose widths
 remain below $9.01\times10^{-11}$ hartree, at unchanged comparison
 tolerance $2\times10^{-8}$ hartree. The largest Tacho Pfaffian
 solve residual is $1.51\times10^{-13}$ with no workspace retries.
-The native run takes 553.13 s including SCF and export; the separate
+The native run takes 553.13 s including SCF and export. The separate
 dense analysis takes 12.45 s, a different workload. The 539 successful
 RSS samples have maximum 18.95 GiB. The restart's electronic gap
 differs from the original spectrum by $2.74\times10^{-12}$ hartree.
@@ -3805,7 +3735,7 @@ leaf bound, not an estimate of the exact minimum gap.}
 \end{table}
 
 The first five covers require 9, 49, 15, 21 and 19 midpoint evaluations,
-respectively; none has an unresolved leaf. At each box's 16 corners
+respectively. None has an unresolved leaf. At each box's 16 corners
 and center, an independent full-spectrum divide-and-conquer solve
 checks the restricted middle-four eigenvalue calculation, spectral
 pairing and actual perturbation norm. The Pfaffian is also recomputed
@@ -3831,7 +3761,7 @@ inside the box has $\nu=0$ and gap
 $8.70494\times10^{-4}$ hartree. These different gapped indices
 prove that the wider box cannot have a uniform index. The cover
 correctly remains unresolved, with eight pending leaves after
-63 evaluations; no common index is reported. Thus neither corner
+63 evaluations. No common index is reported. Thus neither corner
 sampling nor corner-plus-center sampling replaces a gap cover.
 The two reports and their replay are retained separately under
 \path{validation/development/bismuth-region-counterexample/}.
@@ -3851,7 +3781,7 @@ $[0.0015,0.0025]$ are also retained as negative 48-atom controls.
 Each has both $\nu=0$ and $\nu=1$ among its gapped corner
 checks, which rules out a common index independently of the
 subdivision budget. Fifteen midpoint evaluations leave four and
-two unresolved leaves, respectively; neither box is assigned an
+two unresolved leaves, respectively. Neither box is assigned an
 index. The narrower positive boxes are deliberate restrictions
 informed by the fine scan, not a relabelling of either failed
 transfer. All five reports and the full-snapshot references are
@@ -3860,7 +3790,7 @@ The extended method suite has 32 passing checks, including an
 additional rejection test for archive paths outside the evidence tree.
 \par\endgroup
 
-\section{Independent Wilson and TRIM Eigenframe Symmetry}
+\section{Wilson and TRIM eigenframe reconstruction}
 \label{sec:si-property-symmetry}
 This validation concerns an independent post-SCF property point set,
 not reuse of SCF quadrature weights. The default full-diagonalization
@@ -3892,8 +3822,8 @@ of $C_{\rm rec}-C_{\rm full}G$. Every directed MMN connection
 is checked against $G_i^\dagger M_{ij}^{\rm full}G_j$.
 Wilson centers are compared modulo one with permutation and
 branch-cut handling. A fixed $2\times10^{-7}$ threshold is used
-for these development comparisons, including energies in hartree;
-the Ne and He errors are orders of magnitude smaller. Seven
+for these development comparisons, including energies in hartree.
+The Ne and He errors are orders of magnitude smaller. Seven
 synthetic sensitivity tests include complex degenerate spinor
 gauges in a nonorthogonal metric, missing subspace components,
 wrong metrics, wrong link conjugation, branch cuts, and
@@ -3911,7 +3841,7 @@ diagonalizations gives a maximum complete-spectrum discrepancy
 $3.76\times10^{-13}$ hartree, a physical subspace residual
 $1.68\times10^{-13}$, and an MMN covariance residual below
 $1.6\times10^{-14}$. TRIM connections in this test are
-self-links; they do not establish Wilson-surface convergence.
+self-links. They do not establish Wilson-surface convergence.
 A separate $4\times4\times1$, 1200/100 Ry control gives
 complete-spectrum discrepancies below $3.2\times10^{-13}$
 hartree for both backends.
@@ -3937,8 +3867,8 @@ For K290 and SPGLIB, respectively, the maximum occupied-energy errors
 are $8.50\times10^{-13}$ and $2.05\times10^{-12}$ eV, the Wilson-center
 errors are $2.21\times10^{-13}$ and $2.10\times10^{-13}$, and the
 all-link singular-value errors are $4.92\times10^{-13}$ and
-$4.27\times10^{-13}$. This large run omits the full AO-state export;
-its external comparison is gauge-invariant, whereas the smaller
+$4.27\times10^{-13}$. This large run omits the full AO-state export.
+Its external comparison is gauge-invariant, whereas the smaller
 144-point run additionally verifies physical subspaces and the full
 gauge-covariant link matrices. Native H/S and SOC residual checks
 remain active in both runs.
@@ -3974,7 +3904,7 @@ SPGLIB, the scalar-window degeneracy boundary for both backends,
 and an invalid operator tolerance. The property-only planner
 may handle incomplete stars, but cannot change the SCF closure
 requirement. A multi-atom test also exercises complete mirrored
-image-cell storage for the dense Fourier H/S check; the sparse
+image-cell storage for the dense Fourier H/S check. The sparse
 source retains its original triangular DBCSR storage convention.
 
 The final native regression driver passes 220 checks in each of the
@@ -3982,7 +3912,7 @@ SSMP and two-rank PSMP runs, spanning the new 12-input directory and
 the existing topology, little-group and Kubo directories. Two OpenMP
 threads and one BLAS thread are used, with an explicit 64 MiB OpenMP
 stack. An earlier serial attempt using the runtime-default stack
-timed out during pre-property grid collocation and was stopped; its
+timed out during pre-property grid collocation and was stopped. Its
 log and stack sample are retained and are not counted as a successful
 run. No numerical reference or operator tolerance was changed for
 the completed repeat.
@@ -4014,251 +3944,91 @@ residual $2.12\times10^{-13}$. The two large-surface comparisons use
 the separate gauge-invariant criteria described above.
 This replay reruns the archived comparison algorithms, not the native
 DFT calculations. Final shared-library checksums are recorded along
-with executable checksums; the earlier exploratory runs retain their
+with executable checksums. The earlier exploratory runs retain their
 original, executable-only provenance.
 
-\subsection{Independent scalar MPI groups}
-A subsequent validation distributes the independent scalar
-diagonalizations over CP2K's existing k-point MPI groups.
-The tested group sizes are automatic, all ranks in one group,
-and two ranks per group, with two and four total MPI ranks and
-two OpenMP threads per rank. Both K290 and SPGLIB are compared
-with full diagonalization for He, Ne/SOC and stanene/SOC.
-The He case deliberately distributes three representatives over
-two two-rank groups. The final Ne mesh distributes 15
-representatives over four one-rank groups. These unequal workloads
-test local indexing and transfer from the owning group, rather
-than only the evenly divisible case. Native checks require exactly
-one owning group for each representative.
+\subsection{Parallel eigenframes and directed connections}
+The parallel property calculation distributes representative
+eigenproblems, scalar target validation, SOC orbit construction and
+directed links over k-point MPI groups. The comparison matrix uses
+two and four total ranks, automatic grouping, one group containing
+all ranks, and two ranks per group. Unequal orbit workloads and idle
+groups are included. Each independent physical comparison uses the
+unreduced fixed-potential calculation as reference.
 
-All 24 physical frame/link comparisons pass. Across the matrix,
-the maximum complete-spectrum error is $7.23\times10^{-13}$ hartree,
-the maximum physical subspace residual $1.69\times10^{-13}$,
-and the maximum directed-link covariance residual
-$1.94\times10^{-14}$. The largest Wilson-center difference is
-$8.89\times10^{-16}$ in reduced units. Four invalid group requests
-are rejected, and four additional four-rank runs reject a scalar
-SOC window ending inside a degenerate group, for both backends
-and both one- and two-rank groups. The latter checks that the
-additional boundary eigenvalue is communicated consistently.
-There are 35 native cases in total, including these expected
-failures. The regular 13-input property directory also passes
-27 checks in SSMP and 27 with four-rank PSMP.
+Bounded H/S and SOC snapshots supply group-local Fourier matrices.
+Scalar and spinor target frames retain metric, AO-scaled and projected
+Hamiltonian checks. Only one complete representative spinor frame per
+group is needed at a time. The source and destination frames for each
+directed edge enter the analytic cross-k overlap, including ordered
+atom pairs and reciprocal boundary shifts. Exactly one owner is
+required per point or edge before ordered delivery.
 
-The records in \nolinkurl{validation/development/property-groups/}
-include native inputs and outputs, source and shared-library
-provenance, grouping diagnostics, and the independent comparison
-programs. Archive replay repeats the 24 physical comparisons
-without a DFT rerun. This validates parallel correctness, not
-multi-node performance. At this checkpoint, SOC assembly, reconstruction
-checks, and directed links were not distributed across the
-independent k-point groups. The earlier 37,056-point timings
-above belong to the preceding single-group implementation.
+The physical fixtures include He, Ne/SOC, stanene TRIM, non-TRIM
+stanene loops and all-electron He/GAPW. The GAPW basis is
+\texttt{TZVPP-MOLOPT-GGA-ae}, with 14 scalar functions, a 400 Ry
+cutoff and 100 Ry relative cutoff. Its p/d components and degenerate
+spaces test more than an s-only representation. The non-TRIM stanene
+test has three eight-point loops beginning at
+$(1/8,1/8,0)$, $(1/8,3/8,0)$ and $(1/8,5/8,0)$.
+The 24 points reduce to six representatives, giving unequal workloads
+for four one-rank groups.
 
-\subsection{SOC orbit assembly in independent MPI groups}
-The next stage assigns complete SOC orbits to the same groups that
-own their scalar representatives. Each group Fourier-transforms
-bounded snapshots of the three imaginary real-space SOC operators,
-projects them into its reconstructed scalar frames, diagonalizes
-the representatives, and validates every partner against its own
-target SOC Hamiltonian. Conjugating mirrored blocks includes the
-imaginary-operator factor, rather than treating SOC as a real
-scalar operator. An ownership reduction checks that every requested
-target contributes exactly once to the collected spectra and
-spinors. This does not reduce the directed-link graph.
+Two additional five-point GAPW graphs order the first reciprocal
+coordinate as $0$, $1/4$, $1/8$, $1/2$ and $3/4$. One is a forward cycle with
+a reciprocal-boundary closure. The other contains the forward cycle,
+its reverse and a self link shifted along the second reciprocal
+direction, giving 15 directed connections. Every connection is checked
+separately. The latter graph is not interpreted as one Wilson loop.
+Both graphs leave an incomplete final batch with four groups.
 
-In addition to the preceding He, Ne/SOC and stanene/TRIM cases,
-the comparison uses three explicitly specified eight-point stanene
-loops starting at fractional coordinates $(1/8,1/8,0)$,
-$(1/8,3/8,0)$ and $(1/8,5/8,0)$, with a reciprocal shift at
-each closure. Their 24 points reduce to six representatives.
-Four one-rank groups therefore have unequal orbit workloads.
-These non-TRIM, multiatom tests check complex phases and directed
-connections at fixed resolution; they are not an additional claim
-of Wilson-surface convergence or of a converged material invariant.
+A four-atom face-centered-cubic He control retains all 56 scalar
+orbitals. Numerical work bounds of 1024 and 1 MiB distinguish normal
+group-local construction from an explicitly reported collective
+fallback for the directed-link stage. Both retain the same property
+graph, scalar checks and physical comparison tolerances.
 
-The full matrix compares both backends using two and four MPI ranks,
-automatic grouping, a single group, and two ranks per group, with
-two OpenMP threads and one BLAS thread. All 32 comparisons pass.
-The largest complete-spectrum difference is
-$4.96\times10^{-13}$ hartree, the largest physical subspace
-residual $1.69\times10^{-13}$, and the largest directed-link
-covariance error $1.44\times10^{-13}$. Wilson centers agree to
-$3.26\times10^{-14}$ in reduced units. These comparisons use
-independently integrated Gaussian overlaps, not only the code's
-internal normalization checks. Group diagnostics confirm that the
-SOC stage uses the requested scalar grouping in every reduced run;
-none enters the collective snapshot fallback.
+The final implementation passes all 52 physical comparisons.
+The maximum complete-spectrum discrepancy is
+$6.06\times10^{-13}$ hartree, the maximum physical subspace
+residual is $2.06\times10^{-13}$, and the maximum directed-link
+covariance error is $2.11\times10^{-13}$. Wilson centers agree
+within $4.70\times10^{-14}$ in reduced units. Both K290 and
+SPGLIB use the requested scalar, SOC and link groups where
+applicable. All six multiple-neighbor comparisons and all four
+bounded-workspace comparisons pass.
 
-Including four invalid group requests and four degenerate-window
-rejections, the matrix contains 44 native cases. The property
-directory passes all 29 checks with SSMP and four-rank PSMP,
-including the two new non-TRIM stanene loops. The existing
-\texttt{QS/regtest-kp-3} directory passes another 16 checks in each
-build, covering ordinary scalar uses of the shared Fourier-operator
-service as well as forces and legacy/general k-point inputs.
-No existing numerical
-reference, operator tolerance or Wilson convergence tolerance was
-changed for these results. This establishes local parallel and
-gauge correctness; it is not a measurement of multi-node scaling.
+Invalid group requests, incomplete degenerate scalar windows and
+asymmetric frozen-potential controls are tested separately. The
+asymmetric stanene reference completes without reduction, but both
+reduced calculations reject its fourth target collectively. A metric
+error below $3.0\times10^{-14}$ is insufficient to conceal its
+AO-scaled Hamiltonian error $1.2923\times10^{-5}$ and projected
+error $2.8702\times10^{-4}$. No group waits for data from a
+failed owner.
 
-The archive in
-\nolinkurl{validation/development/property-soc-groups/}
-retains the native inputs and outputs, operator sources, build
-configuration, executable and shared-library checksums, and
-comparison methods. Archive-only replay verifies all 463 member
-files and repeats the 32 physical comparisons with the same
-maximal discrepancies. It does not rerun the DFT calculations.
-At this checkpoint, scalar target-frame validation and directed-link
-construction remained collective stages; their independent
-distribution was not yet established.
+Including these expected failures, the final comparison matrix
+contains 71 native cases. The 21-input property directory passes
+47 checks in both SSMP and four-rank MPI configurations.
+The shared k-point, Wannier90-export and SPGLIB suites add
+131 checks per build, covering SCF-MO reuse, Bloch phases and
+GENERAL/MACDONALD meshes. All 178 checks per build use two
+OpenMP threads and one BLAS thread, without changes to numerical
+references or physical acceptance tolerances.
 
-\subsection{Group-local scalar target checks}
-A further stage distributes the scalar target-frame validation,
-not only representative diagonalization and SOC assembly.
-Each group processes the targets of its representatives using
-bounded real-space H/S snapshots, rather than dense arrays of every
-real-space image on every rank. The three physical residual tests
-are shared with the previous collective implementation. A stable
-orbit ordering and a source-frame cache avoid retaining all target
-frames. Each round transfers at most one checked frame per group
-into the existing full-graph MO storage, with exactly one delivery
-per point. Idle groups participate in the same transfer sequence.
-
-The additional all-electron GAPW control uses He with the UZH
-\texttt{TZVPP-MOLOPT-GGA-ae} basis, a 400 Ry cutoff and a
-100 Ry relative cutoff. All 14 scalar orbitals, including p/d
-components and degenerate spaces, are retained in the frame/link
-comparison. Four explicit loop points reduce to three independent
-eigenproblems. The full-diagonalization reference uses two MPI
-ranks; K290 and SPGLIB each use two one-rank or two two-rank groups.
-These are operator and parallel-consistency tests, not a
-complete-basis or material-convergence study.
-
-The final He/Ne/stanene matrix passes all 32 physical frame/link
-comparisons with group-local scalar checks enabled. The largest
-complete-spectrum discrepancy is $5.96\times10^{-13}$ hartree,
-the largest physical subspace residual $1.73\times10^{-13}$,
-and the largest directed-link covariance residual
-$1.73\times10^{-13}$. Wilson centers agree to
-$3.47\times10^{-14}$ in reduced units. Every reduced run reports
-the expected validation grouping, without the collective H/S
-snapshot fallback.
-
-All four GAPW comparisons also pass. Their largest complete-spectrum
-difference is $1.25\times10^{-14}$ hartree, the largest physical
-subspace residual $4.59\times10^{-15}$, and the largest directed-link
-covariance error $1.20\times10^{-14}$. Wilson centers differ by at
-most $6.67\times10^{-16}$ in reduced units. Together with the
-He/Ne/stanene matrix, this gives 36 independent physical comparisons.
-
-Four additional four-rank tests reject a scalar SOC window cutting
-a degeneracy. The asymmetric-SCF stanene control is also repeated
-on four ranks: full diagonalization completes, while both reduced
-routes reject target point four. Its metric error remains below
-$3.0\times10^{-14}$, but the AO-scaled and projected-Hamiltonian
-errors are $1.2923\times10^{-5}$ and $2.8702\times10^{-4}$.
-Thus a successful norm check cannot conceal the physically invalid
-orbit. These expected failures complete collectively, without
-leaving an MPI group waiting for a missing transfer.
-
-Including the four invalid group requests, the final matrix contains
-52 native cases. The 17-input property directory passes all 33 checks
-in SSMP and four-rank PSMP; the shared-operator directory
-\texttt{QS/regtest-kp-3} passes another 16 checks in each build.
-All runs use two OpenMP threads and one BLAS thread, without changing
-existing reference values or physical acceptance tolerances.
-
-The retained evidence in
-\nolinkurl{validation/development/property-target-groups/}
-contains the native inputs and outputs, final sources, build logs,
-executable and shared-library checksums, and comparison methods.
-Archive-only replay verifies all 541 payload files and passes the
-36 physical comparisons without rerunning DFT. At that checkpoint,
-directed-link construction still used the complete MPI environment;
-its independent distribution and multi-node scaling were not
-established by those tests.
-
-\subsection{Directed connections in bounded MPI batches}
-The directed NNKP/Wilson construction now uses the property MPI
-groups as well. Group-local cosine and sine snapshots retain
-ordered atom pairs, rather than mirroring non-Hermitian cross-k
-blocks. Each active group receives the source and destination
-scalar frames, forms one connection and, when needed, projects it
-into the post-SCF SOC spinors. Only the selected-band connections
-of the current batch are collected. Their delivery follows the
-original source/neighbor order, including reciprocal-boundary
-shifts. Cached endpoints avoid repeating an unchanged MO transfer;
-idle groups still participate in all required collective transfers.
-Exactly one owner is required for every delivered edge.
-
-Two additional GAPW graph controls use the preceding 14-orbital
-He basis. Five points along the first reciprocal direction,
-ordered as $0,1/4,1/8,1/2,3/4$, reduce to four representatives.
-The first graph is a forward cycle with a reciprocal-boundary
-closure. The second has three neighbors per point: the forward
-cycle, its reverse and a self link shifted by one reciprocal
-vector in the second direction. Its 15 directed connections are
-checked individually; Wilson analysis is disabled because this
-neighbor graph is not a single ordered loop. Each backend uses
-one two-rank group, four one-rank groups and two two-rank groups.
-Both graph lengths leave an incomplete last batch with four groups.
-All six multiple-neighbor comparisons pass, with a maximal physical
-subspace residual of $4.50\times10^{-15}$ and directed-link
-covariance error of $1.32\times10^{-14}$.
-
-A separate bounded-workspace control uses four He atoms on FCC
-positions, retaining all 56 scalar orbitals. Each backend is run
-on four one-rank groups with a 1024 MiB and a 1 MiB work bound.
-The smaller bound forces only the directed-link stage back to
-collective construction; scalar H/S validation still reports four
-groups. Both normal and fallback paths pass comparison with an
-independent full-diagonalization reference. Across these four
-comparisons, the largest complete-spectrum difference is
-$1.60\times10^{-14}$ hartree, the largest physical subspace
-residual $5.14\times10^{-15}$, and the largest directed-link
-covariance error $1.50\times10^{-14}$. Wilson centers agree to
-$5.56\times10^{-16}$ in reduced units. The fallback therefore
-changes distribution without relaxing the physical checks or
-replacing the requested graph.
-
-The complete comparison matrix repeats He, Ne/SOC, stanene/TRIM,
-non-TRIM stanene loops and the original four-point GAPW loop with
-the final implementation. Together with the additional directed
-graphs and fallback controls, all 52 physical comparisons pass.
-The largest complete-spectrum difference is
-$6.06\times10^{-13}$ hartree, the largest physical subspace
-residual $2.06\times10^{-13}$, and the largest directed-link
-covariance error $2.11\times10^{-13}$. Wilson centers agree to
-$4.70\times10^{-14}$ in reduced units. Both K290 and SPGLIB
-use the requested scalar, SOC and link groups where applicable, without an unexpected
-fallback. These are fixed-resolution parallel and gauge-consistency
-tests, not new material-convergence or multi-node performance results.
-
-Including the invalid group requests, degenerate-window rejections
-and asymmetric frozen-potential controls, the matrix contains
-71 native cases. The 21-input property directory passes all
-47 checks in both SSMP and four-rank PSMP. The existing
-\texttt{QS/regtest-kp-3} and \texttt{QS/regtest-kp-1} suites
-pass another 16 and 26 checks per build, respectively.
-The actual Wannier90-export suite, \texttt{QS/regtest-kp-6},
-passes all 48 checks, including SCF-MO reuse, Bloch phases and
-GENERAL/MACDONALD meshes. The SPGLIB k-point/export suite
-\texttt{QS/regtest-kp-1-spglib} passes another 41 checks.
-This gives 178 successful regression checks per build, or 356
-in total, with two OpenMP threads and one BLAS thread.
-Existing reference values and physical tolerances are unchanged.
-
-The retained evidence in
+The final records in
 \nolinkurl{validation/development/property-links/}
-contains native results, source snapshots, comparison programs,
-build and formatting logs, and executable/shared-library checksums.
-It distinguishes the five physical-comparison collections from
-expected input or physical rejections. Archive-only replay verifies
-all 757 payload files and repeats the 52 physical comparisons
-without rerunning DFT. Automatic TQC graph transport
-was not included in that directed-link checkpoint; the next
-validation block addresses its separate operation and edge algebra.
+contain source snapshots, native results, comparison programs
+and executable/shared-library fingerprints. Archive-only replay
+verifies 757 payload files and repeats all 52 physical comparisons
+without rerunning DFT. The separately retained scalar-group,
+SOC-group and scalar-target comparisons in
+\path{property-groups/}, \path{property-soc-groups/} and
+\path{property-target-groups/} identify the scope of the earlier
+37,056-point single-group timing data. They are not pooled into
+a speedup estimate for the final grouped implementation.
+These tests establish local parallel and gauge consistency, not
+multi-node performance or distributed sparse integer arithmetic.
 
 \subsection{Distributed little-group and compatibility arithmetic}
 The TQC implementation partitions Gaussian AO/spinor actions and
@@ -4321,7 +4091,7 @@ This block establishes local parallel consistency and collective
 error handling, not multi-node speedup or distributed sparse
 integer factorizations.
 
-\section{Antisymmetric Kubo Charge Response}
+\section{Antisymmetric Kubo charge response}
 \label{sec:si-kubo-hall}
 The optional \texttt{HALL\_RESPONSE} uses the same projected-AO or
 Bloch current as the dissipative response, retaining the imaginary
@@ -4366,13 +4136,13 @@ including transformed overlap and connection derivatives, changes
 the tensor by at most $2.34\times10^{-15}$.
 
 The final native suites pass 67/67 assertions in SSMP and 67/67
-on four MPI ranks; the Hall-only subset passes 14/14 on two ranks.
+on four MPI ranks. The Hall-only subset passes 14/14 on two ranks.
 All use two OpenMP threads and one BLAS thread. The mathematical
 unit also passes bounds and floating-point exception checks.
 Native Ne/GTH-SOC tests use UZH MOLOPT bases and cover finite
 GPW/GAPW, periodic GPW/GAPW, K290/SPGLIB property reconstruction,
 and one- and two-dimensional normalization. The largest finite/3D
-zero-Hall residual is below $10^{-11}$ S/m; the sheet residual
+zero-Hall residual is below $10^{-11}$ S/m. The sheet residual
 is below $10^{-21}$ S and the one-dimensional response is exactly
 zero. These are zero-Hall consistency controls, not magnetic
 DFT material predictions. Existing Bi and diamond references remain
@@ -4386,7 +4156,7 @@ difference is $3.913\times10^{-12}$ S/m.
 The frozen archive and standalone mathematical replay are in
 \nolinkurl{validation/development/kubo-hall/}.
 
-\section{Finite-Window Real-Space Chern Crosscheck}
+\section{Finite-window real-space Chern comparison}
 \label{sec:si-real-space-chern}
 The real-space matrix evaluator applies the finite-window formula
 from the main text to an open $9\times9$ realization
@@ -4434,7 +4204,7 @@ Gaussian-integral routine and test driver also pass bounds and
 floating-point exception checks. The unchanged shared library is
 not a fully instrumented CP2K build.
 
-The opt-in \texttt{REAL\_SPACE\_CHERN} Quickstep interface uses
+The finite-system \texttt{REAL\_SPACE\_CHERN} Quickstep calculation uses
 \texttt{CELL} and \texttt{POISSON PERIODIC NONE}, without k-points.
 For the ordered Cartesian plane $(r_1,r_2)$, the physical window is
 \begin{equation}
@@ -4449,7 +4219,8 @@ Gaussian overlap recurrence, not by selecting atoms or AO indices.
 Independent three-center overlap integrals, anisotropic s/p/d
 controls and common translations validate the integral routine.
 The explicit projector energy defines a sharp spectral cutoff.
-Unresolved levels, invalid widths and periodic inputs are rejected.
+Unresolved levels, invalid widths and periodic inputs to this
+finite-system formulation are rejected.
 Reversing the plane and its widths preserves the physical window
 and reverses the marker convention. In a broad-window H$_2$ control,
 the occupied window weight approaches one within $1.06\times10^{-10}$.
@@ -4476,14 +4247,66 @@ reduced position $(0.3,0.5,0.5)$, its Wilson center is
 $0.6999999991$, agreeing modulo one with CP2K's native phase for
 the same loops. This is a one-band reciprocal-boundary compatibility
 control, not a linked native-Z2Pack or SOC-material validation.
-No periodic real-space marker, automatic material bulk-window choice
-or second $\mathbb Z_2$ classifier is introduced. Frozen sources and
+No automatic material bulk-window choice or second $\mathbb Z_2$
+classifier is introduced. Frozen finite-system sources and
 outputs are retained in
 \nolinkurl{validation/development/real-space-chern/} and its
 \texttt{qs-window} subdirectory.
 
-\clearpage
-\section{Source-Frozen Reproduction Checks}
+\subsection{Periodic dual-state marker}
+The periodic formulation uses analytic AO integrals of
+$\exp(\mp\mathrm{i}\mathbf b_j\cdot\mathbf r)$ and the metric-dual
+occupied states defined in the main text. Both signs of the two
+in-plane reciprocal vectors are retained in the symmetric derivative.
+The window is a periodized physical Gaussian, integrated in the same
+AO representation. Its integral and the torus area determine the
+normalization, not the number of atoms, orbitals or occupied states.
+The Quickstep calculation requires matching two-dimensional cell and
+electrostatic periodicities. It constructs a complete property torus
+from a frozen potential, including when the SCF used an irreducible
+k-point set. This construction supports scalar and post-SCF GTH-SOC
+Hamiltonians without identifying a charge marker with a $\mathbb Z_2$
+index.
+
+A separate lattice-model replay evaluates the symmetric expression
+on the periodic $9\times9$ realization of
+Eq.~\eqref{eq:si-hall-model}, with 81 occupied states in a 162-dimensional
+space. The nonuniform window has weights
+$w_{xy}=\exp[-(d_x^2+d_y^2)/8]$, where $d_x,d_y$ are minimum-image
+integer displacements from the origin. Its physical area is
+$A_w=\sum_{x,y}w_{xy}$ in squared lattice units. The comparison gives
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$m$ & Analytic $C_1$ & Periodic marker & Minimum dual singular value\\
+\midrule
+$-1$ & $+1$ & $+0.996486735$ & $0.939692621$\\
+$+1$ & $-1$ & $-0.994935545$ & $0.940141994$\\
+$+3$ & $0$ & $-0.000013135$ & $0.959936119$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These values are independent lattice-model calculations, not fresh
+electronic-structure calculations. Uniform and nonuniform windows
+agree within $1.45\times10^{-15}$ because the model is translationally
+invariant. Occupied-space unitary rotations, complex nonunitary AO
+basis changes and common origin phases preserve the marker within
+$1.2\times10^{-16}$. Plane reversal and time reversal reverse its
+sign. The noninteger values measure finite-torus error and are not
+rounded before comparison.
+
+The corresponding native mathematical tests additionally compare
+with the existing Wilson winding and periodic class-A localizer.
+The latter has the opposite sign for the fixed Clifford convention
+used here, so the comparison is $C_1=-\nu_A$, not $C_1=\nu_A$.
+Spin-mixed time-reversed pairs give a zero charge marker, whereas
+two copies of the same Chern phase give twice the scalar marker.
+Singular dual overlaps are rejected rather than replaced by polar
+unitary matrices. The independent replay and its numerical output
+are in
+\nolinkurl{validation/development/real-space-chern/periodic/}.
+
+\section{Source reconstruction and numerical reproducibility}
 \label{sec:si-frozen-reproduction}
 
 The following checks were completed on 1 October 2026. They connect
@@ -4532,7 +4355,7 @@ changes the physical approximation. These controls establish the
 importance of complete multiplets, not basis or material convergence.
 The original figure and five-state records remain unchanged.
 
-\subsection{Cold localizer build and targeted corrections}
+\subsection{Independent localizer build and iterative-solver controls}
 An independent MPI build reconstructs the archived localizer source
 and verifies all 9,746 tracked file and symbolic-link contents.
 Existing numerical dependencies are reused. The build uses GNU
@@ -4570,8 +4393,8 @@ startup failures in each regression run are preserved.
 These are selected integration suites, not a complete CP2K test run,
 a new pure-serial build, or a multi-node performance comparison.
 
-\subsection{Native Pfaffian rebuild and matrix replay}
-The native C++ adapter is rebuilt separately with undefined-behavior
+\subsection{Tacho-based Pfaffian rebuild and matrix replay}
+The C++ interface to Tacho is rebuilt separately with undefined-behavior
 instrumentation and standard-library assertions. The pre-existing
 Tacho, Kokkos, Boost, and BLAS dependencies are fingerprinted but are
 not rebuilt or instrumented by this check.
@@ -4602,10 +4425,10 @@ log contents. These checks detect the tested inconsistencies, not
 arbitrary falsification of a self-consistent archive.
 A separate notice inventory preserves dependency licenses and
 records unassigned analysis-script notices without inventing terms.
-These source-specific archives do not replace the final release and
-licensing review for the complete manuscript.
+The source-specific archives identify the calculation implementations
+independently of subsequent upstream releases.
 
-\section{Finite Three-Dimensional AII Validation}
+\section{Three-dimensional class AII localizers}
 \label{sec:si-finite-three-dimensional}
 The finite three-dimensional extension is tested separately from
 the earlier frozen-source reproduction. Its chiral determinant
@@ -4798,7 +4621,7 @@ GPW, flattened to unit energies in hartree & 0.313223834257006\\
 \end{tabular}
 \end{center}
 The independent reconstruction uses complete SOC eigenframes,
-analytic Gaussian neighbour overlaps and the full Fourier frame.
+analytic Gaussian neighbor overlaps and the full Fourier frame.
 Across four serial and four two-rank MPI controls, complex
 singular values and determinant signs reproduce the native
 results with maximum gap difference $3.61\times10^{-15}$ hartree.
@@ -4824,8 +4647,7 @@ controls, logs and replay reader are retained in
 \nolinkurl{validation/development/torus-closure-validation/}.
 The original finite-only and platform archives remain unchanged.
 
-\clearpage
-\section{Concentric 96-Atom Bi Size Control}
+\section{Concentric 96-atom bismuth and basis comparisons}
 \label{sec:si-bismuth96}
 \subsection{Larger patch and sampled localizer indices}
 The next bare Bi patch contains seven primitive cells in each
@@ -4904,7 +4726,6 @@ The middle box contains both gapped indices and receives no
 uniform-index bound. In total, 51 complete-spectrum center
 and corner checks support the three box tests.
 
-\clearpage
 \subsection{Comparison in exactly shared physical AO spaces}
 The comparison uses shared Gaussian functions rather than unrelated
 orthonormal gauges. Let $S$ be the full spinor AO overlap of one patch,
@@ -5087,8 +4908,7 @@ and their reported numerical results. The original native
 failure, its diagnostic run and the corrected module's source
 and fingerprint remain distinguishable.
 
-\clearpage
-\section{Validation Summary}
+\section{Summary of numerical comparisons}
 The validation record combines analytical models, independent operator
 reconstruction, metric and gauge covariance checks, dense and sparse
 solver comparisons, and native GPW/GAPW/SOC calculations in serial and

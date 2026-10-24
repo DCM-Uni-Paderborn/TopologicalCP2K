@@ -4,7 +4,7 @@
 A spectral localizer combines operators associated with several
 observables into one self-adjoint matrix. For two positions and a
 Hamiltonian, Pauli matrices provide a Clifford representation.
-In an orthonormal space define
+For query energy $E$ and position $(x,y)$ in an orthonormal space, define
 \begin{equation}
  \widetilde L=
  (\widetilde H-EI)\otimes\sigma_z+
@@ -32,22 +32,26 @@ In auxiliary-index-first ordering the covariant AO matrix is
 \end{equation}
 For SOC, $H$ and $S$ here denote the physical spinor matrices.
 Auxiliary doubling is separate from spin, so the localizer dimension
-is four times the scalar AO count. All AO directions are retained:
-there is no hidden occupied-space projection or automatic removal
+is four times the scalar AO count. All AO directions are retained.
+There is no hidden occupied-space projection or automatic removal
 of nearly dependent basis functions.
 
 \subsection{Index, metric gap, and stability}
-For class A define
+Class A denotes systems without an imposed antiunitary symmetry.
+For a nonsingular localizer in this class, define
 \begin{equation}
  \nu_A=\frac12\Sig(L)=\frac12(n_+-n_-),\qquad
  \mu=\min_j|\lambda_j|,\quad Lv_j=\lambda_j Bv_j .
  \label{eq:index-gap}
 \end{equation}
+Here $n_+$ and $n_-$ count positive and negative eigenvalues,
+$\Sig$ denotes their difference, and $\|\cdot\|$ below is the
+operator norm in the orthonormalized space.
 Signature is invariant under nonsingular congruence, whereas ordinary
 eigenvalues of a covariant AO matrix are not.
 Inertia can therefore be evaluated directly from $L$, but the
 protection gap must retain $B$. Equivalently, $\mu$ is the smallest
-absolute eigenvalue of $B^{-1/2}LB^{-1/2}$; this identity does not
+absolute eigenvalue of $B^{-1/2}LB^{-1/2}$. This identity does not
 require forming that dense matrix.
 
 At fixed metric, the index cannot change under a perturbation satisfying
@@ -73,7 +77,7 @@ A pivoted Hermitian factorization has the form
  P^\dagger LP=\mathcal L D\mathcal L^\dagger .
  \label{eq:ldl}
 \end{equation}
-Here $\mathcal L$ is unit lower triangular and $D$ contains
+Here $P$ is a pivot permutation, $\mathcal L$ is unit lower triangular and $D$ contains
 $1\times1$ and $2\times2$ blocks.
 Sylvester's law transfers the inertia from $L$ to $D$.
 For a Hermitian block,
@@ -84,9 +88,10 @@ For a Hermitian block,
 \]
 Stable evaluation must retain scaling and both signs.
 A zero-diagonal block with $b\ne0$ has one positive and one negative
-direction; counting its diagonal entries is wrong.
-The dense reference uses LAPACK \texttt{ZHETRF}, with \texttt{DSYTRF}
-for exactly real matrices \cite{LapackLDL}. A small imaginary part is
+direction. Counting its diagonal entries is wrong.
+The dense reference uses \texttt{ZHETRF} from the Linear Algebra
+Package (LAPACK), with \texttt{DSYTRF} for exactly real
+matrices \cite{LapackLDL}. A small imaginary part is
 not discarded to select real arithmetic.
 
 Pivot magnitudes are not generalized gaps. For $\sigma>0$,
@@ -112,10 +117,14 @@ without changing the determinant.
 Ordinary inertia cannot replace a skew factorization with explicit
 permutation bookkeeping.
 
-For spinful time reversal with $\Theta^2=-1$, the localizer has
+For spinful time reversal with $\Theta^2=-1$, defining class AII,
+the localizer has
 a real skew representation \cite{DollSchulzBaldes2021,Wong2026}.
 In auxiliary/spin/AO ordering, let $C=J_{\mathrm{aux}}\otimes J$
-and $Q=(I-\ii C)/\sqrt2$. The symmetry relations imply that
+and $Q=(I-\ii C)/\sqrt2$, where
+$J_{\mathrm{aux}}=\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)$
+acts on the auxiliary index and $J$ on physical spin and AOs.
+The symmetry relations imply that
 \begin{equation}
  A=\ii Q^\dagger LQ
  \label{eq:aii-skew}
@@ -123,7 +132,7 @@ and $Q=(I-\ii C)/\sqrt2$. The symmetry relations imply that
 is real and skew-symmetric. Both properties are checked numerically,
 with residuals small relative to the independently resolved metric
 gap. An arbitrary complex AO basis change also transforms time
-reversal; keeping $J$ fixed would generally be inconsistent.
+reversal. Keeping $J$ fixed would generally be inconsistent.
 
 Let $A_0$ be the corresponding transform of
 $L_0=\operatorname{diag}(S,-S)$. The reference-calibrated index is
@@ -153,7 +162,7 @@ skew-Pfaffian task \cite{Wong2026}, but its factorization resides on
 one rank and is not an MPI-distributed Pfaffian solver.
 The motivating photonic and aperiodic examples
 \cite{Dixon2023,Wong2026} provide methodological context, not
-first-principles material validation for the CP2K path.
+first-principles material validation for the CP2K implementation.
 
 \subsection{Finite three-dimensional class AII}
 For three Cartesian positions, the finite AII construction uses
@@ -300,15 +309,16 @@ hypotheses and from the native unflattened calculation.
 
 The optional \texttt{SPECTRAL\_FLATTENING} path evaluates
 Eq.~\eqref{eq:covariant-flattening} for finite systems with
-distributed DBCSR metric inversion and matrix-sign iterations.
+distributed metric inversion and matrix-sign iterations using the
+block-compressed sparse row library DBCSR.
 Before those iterations,
 the original positive metric and the distance of $E$ to the
 generalized spectrum of $(H,S)$ are checked by dense diagonalization
-or shifted MUMPS factorizations. An unresolved electronic gap is
+or shifted native or MUMPS factorizations. An unresolved electronic gap is
 rejected rather than enlarged by flattening. This precondition is
 distinct from the gap of the final localizer. The transformed
 Hamiltonian is reused across position and scale queries at fixed
-$E$; the SCF Hamiltonian and Gaussian coordinate operators remain
+$E$. The SCF Hamiltonian and Gaussian coordinate operators remain
 unchanged. The option is off by default. The distributed inverse
 and exact-sign approximation can increase fill-in, so this path
 does not imply linear scaling.
@@ -324,7 +334,7 @@ distributed spin/cell/atom order. The metric bounds and electronic
 gap refer to the union of all sampled Bloch spectra. No bands are
 discarded and no independent localizer is assigned to a single
 k-point. This avoids a whole-torus eigensystem or sign iteration
-for the flattening step; it does not remove the final localizer
+for the flattening step. It does not remove the final localizer
 solve or its possible fill-in.
 
 \subsection{Connection to the quadratic pseudospectrum}
@@ -335,8 +345,8 @@ matrices $\gamma_j$, squaring $L=\sum_jA_j\otimes\gamma_j$ gives
  \sum_{j<l}[A_j,A_l]\otimes\gamma_j\gamma_l .
  \label{eq:clifford-square}
 \end{equation}
-The first term measures simultaneous approximate localization;
-the second retains noncommutativity.
+The first term measures simultaneous approximate localization.
+The second retains noncommutativity.
 The quadratic gap and localizer gap are related, but not
 interchangeable. In an AO basis each projected product must
 include the metric, or be evaluated after orthonormalization.

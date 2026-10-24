@@ -1,8 +1,11 @@
 \section{Hamiltonians and operators in a nonorthogonal basis}
 \label{sec:operators}
 \subsection{Covariant matrices and the physical metric}
-Let $\Phi$ denote the row of basis functions $|\phi_\mu\rangle$, and
-$|\psi\rangle=\Phi c$. Define
+Let $\Phi$ denote the row of $N_{\rm AO}$ basis functions
+$|\phi_\mu\rangle$, with $1\leq\mu\leq N_{\rm AO}$, and write
+$|\psi\rangle=\Phi c$ for a state with coefficient vector $c$.
+For the Hamiltonian $\widehat H$ and Cartesian position operator
+$\widehat r_a$, where $a\in\{x,y,z\}$, define
 \begin{equation}
  S=\Phi^\dagger\Phi,\qquad
  H=\Phi^\dagger\widehat H\Phi,\qquad
@@ -10,7 +13,11 @@ $|\psi\rangle=\Phi c$. Define
  \label{eq:ao-data}
 \end{equation}
 The overlap must be positive definite on the retained basis, and the
-normalization is $c^\dagger Sc=1$. The generalized eigenproblem is
+normalization is $c^\dagger Sc=1$. Throughout, $\dagger$ denotes the
+Hermitian adjoint and $I$ an identity of the required dimension.
+The columns of $C$ contain molecular-orbital (MO) coefficients,
+and the diagonal entries of $\varepsilon$ are their eigenvalues in
+the generalized eigenproblem
 \begin{equation}
  HC=SC\varepsilon,\qquad C^\dagger SC=I .
  \label{eq:generalized}
@@ -28,12 +35,13 @@ For a nonsingular change of basis $\Phi'=\Phi T$,
 The expectation $c^\dagger Ac$ and the generalized spectrum are unchanged.
 The orthonormal representation
 $\widetilde A=S^{-1/2}AS^{-1/2}$ is useful for proofs and dense reference
-calculations. It need not be formed in a sparse implementation: products
+calculations. It need not be formed in a sparse implementation. Products
 can be evaluated by solving linear systems with $S$.
 
 A finite-basis projection is not an algebra homomorphism for arbitrary
-continuum operators. With $\Pi=\Phi S^{-1}\Phi^\dagger$,
-$\Phi^\dagger\widehat A\Pi\widehat B\Phi$ differs in general from
+continuum operators. With the AO-space projection
+$\mathcal P_{\mathrm{AO}}=\Phi S^{-1}\Phi^\dagger$,
+$\Phi^\dagger\widehat A\mathcal P_{\mathrm{AO}}\widehat B\Phi$ differs in general from
 $\Phi^\dagger\widehat A\widehat B\Phi$.
 Thus a commutator or a variance of projected positions is an observable
 of the projected model, not automatically its complete-basis continuum
@@ -53,7 +61,7 @@ finite-Hamiltonian calculation. Activating SOC in a property section
 does not silently turn the separate scalar KS export into a spinor
 Hamiltonian export. Model Hamiltonians can use the low-level matrix
 kernels when the metric, positions, and symmetry structure are supplied
-consistently; this does not imply automatic adapters for every
+consistently. This does not imply an automatic interface for every
 electronic-structure method.
 
 \subsection{Bloch operators and directed overlaps}
@@ -64,10 +72,23 @@ In the cell Fourier convention,
  S_{\mu\nu}(\bk)=\sum_{\bR}e^{\ii\bk\cdot\bR}S_{\mu\nu}(\bR).
  \label{eq:bloch-matrices}
 \end{equation}
-Here $\bk$ is Cartesian and includes inverse-length units; fractional
+Here $\bR$ runs over direct-lattice translations and $\bk$ is Cartesian
+with inverse-length units. Fractional
 reciprocal coordinates instead require $2\pi$ in the phase.
 Image-cell labels cannot be discarded before forming derivatives or
 inter-k-point connections.
+
+The corresponding cell-periodic Gaussian functions are
+\begin{equation}
+ \phi^{\mathrm{per}}_{\mu\bk}(\br)
+ =e^{-\ii\bk\cdot\br}\sum_{\bR}e^{\ii\bk\cdot\bR}
+                         \phi_\mu(\br-\bR).
+ \label{eq:cell-periodic-basis}
+\end{equation}
+Let $\Phi_{\bk}$ collect these functions, with inner products over
+one primitive cell. Then $\Phi_{\bk}^\dagger\Phi_{\bk}=S(\bk)$
+and the cell-periodic eigenstates are
+$|u_{n\bk}\rangle=\Phi_{\bk}c_{n\bk}$.
 
 For cell-periodic states and a directed step $\bb$, the occupied-state
 overlap is
@@ -80,8 +101,8 @@ overlap is
 The zero-step limit is $S(\bk)$, but a finite link is not obtained by
 replacing $O$ with $S$, or by simply contracting coefficient vectors.
 Neighbor lists, reciprocal-boundary phases, and the selected band rank
-are part of the observable. Wannier90's file and library interfaces can
-consume such data \cite{Pizzi2020}; native Wilson calculations need no
+are part of the observable. Wannier90 can consume such data through
+its file interface \cite{Pizzi2020}. Native Wilson calculations need no
 Wannier localization or interpolation.
 
 \subsection{Spin--orbit coupling and symmetry}
@@ -99,10 +120,11 @@ $\Theta=JK$, where
  J=\begin{pmatrix}0&I\\-I&0\end{pmatrix},\qquad
  \Theta^2=-I .
 \end{equation}
-Time-reversal relations must be checked for the Hamiltonian, metric,
-and relevant operators; the presence of an SOC pseudopotential alone
+Here $K$ is complex conjugation. Time-reversal relations must be checked
+for the Hamiltonian, metric and relevant operators. An SOC pseudopotential alone
 does not establish them.
-A Cartesian spatial rotation $R$ acts on spin through an SU(2) lift of
+A Cartesian spatial rotation $R$ acts on spin through a lift to the
+special unitary group SU(2) of
 $\det(R)R$, with inversion acting trivially on spin and separately on
 orbital parity. The sign ambiguity of this lift is retained in the
 double-group multiplication law.
