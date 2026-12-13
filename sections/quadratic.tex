@@ -62,6 +62,13 @@ The finite analysis covers isolated GPW/GAPW systems and post-SCF
 GTH SOC. A small quadratic gap is a localization diagnostic,
 not a Chern or $\mathbb Z_2$ index.
 
+A single attractive site in a nearest-neighbor chain illustrates
+the distinction (Fig.~S1). At the energy of its bound state the
+quadratic gap at the defect is about eight times smaller than in
+the pristine chain. The minimizing state has squared overlap 0.9995
+with the analytic bound state. Its shorter tails reflect the position
+penalty in Eq.~\eqref{eq:quadratic}.
+
 \subsection{Periodic joint localization on an AO torus}
 The periodic formulation replaces the unbounded position by paired
 trigonometric coordinates on a Born--von Karman torus. For cell
@@ -115,7 +122,7 @@ $6.7\times10^{-11}$ hartree$^2$. The He primitive-mesh and separately
 converged Gamma-supercell gaps differ by less than $10^{-9}$ hartree.
 Query wrapping, rigid cell rotation and equivalent SCF mesh schemes
 provide additional consistency checks. Settings and limitations
-are given in the Supporting Information. These are numerical
+are given in the supplementary material. These are numerical
 integration tests, not converged material localization predictions.
 
 \subsection{Complex translation queries: numerical validation}
@@ -144,8 +151,7 @@ within $1.6\times10^{-14}t^2$, with $t$ the model energy scale.
 An open-chain counterexample distinguishes the correct normal
 product from the Hermitian-square approximation by
 $8.60\times10^{-2}t^2$. Complex basis-change, restarted-iteration
-and distributed adjoint tests are detailed in the Supporting
-Information. These are model-kernel checks, not DFT unfolding
+and distributed adjoint tests are detailed in the supplementary material. These are model-kernel checks, not DFT unfolding
 results or parallel scaling measurements.
 
 \subsection{Finite Gaussian Hamiltonian/translation analysis}
@@ -188,7 +194,7 @@ $6.1\times10^{-12}$ hartree$^2$ across serial dense and two-rank
 iterative tests. Translation leakage is substantial in these
 deliberately small spaces, reaching 0.87 for the single Gaussian.
 It cannot be discarded on the basis of solver convergence.
-The SI supplies settings, decomposition checks, and additional
+The supplementary material supplies settings, decomposition checks, and additional
 four-rank all-electron and GTH-SOC comparisons.
 
 The \texttt{FORMULATION TRANSLATION} input accepts Cartesian
@@ -219,7 +225,7 @@ $10^{-10}$ hartree. This comparison requires preserving the
 converged hard and soft onsite GAPW densities when rebuilding
 the frozen image-resolved potential. The complete 18-state
 lattice-translation spectrum and the sign of its complex phases
-are also checked. The SI gives these references, rotation and
+are also checked. The supplementary material gives these references, rotation and
 wrapping controls, and dense/iterative one- and two-dimensionally
 periodic tests, including post-SCF GTH SOC.
 
@@ -238,7 +244,7 @@ certify Hermiticity of the image-resolved AO Hamiltonian.
 Tightening nonlocal-projector screening reduces the measured
 relative Hermiticity defect from $4.1\times10^{-8}$ to
 $5\times10^{-14}$, without modifying the torus transformation or
-relaxing its checks. The SI retains the failed controls as well
+relaxing its checks. The supplementary material retains the failed controls as well
 as the successful band comparison.
 
 Displacing one Si atom by $0.1$~\AA\ breaks the primitive
@@ -252,6 +258,24 @@ $0.0133$ hartree. This checks the noncommuting, incompletely
 represented translation case rather than assigning Bloch labels
 to a distorted crystal.
 
+The same Gaussian translation integrals also give unfolded spectral
+weights by translation projection~\cite{Allen2013}. For the three-cell
+example, the continuum translation $U$
+satisfies $U^3=I$. Its three Fourier projectors have AO matrices
+\begin{equation}
+ W_q=\tfrac13\big(S+e^{-2\pi\ii q}T+e^{2\pi\ii q}T^\dagger\big),
+ \qquad q=0,\pm\tfrac13 .
+ \label{eq:unfolding-three}
+\end{equation}
+Here $q$ is the reduced momentum along the translation. We use
+$U^2=U^\dagger$ before projection because $TS^{-1}T$ need not
+represent $U^2$. The weight $c_n^\dagger W_q c_n$ of a normalized
+supercell state is nonnegative, and the three weights sum to one.
+Figure~S2 shows how breaking translation symmetry redistributes
+weight among these sectors. For instance, the displaced-cell level
+1.58 eV below the valence edge carries 4.14\% of its weight at
+$q=0$ and the rest in the two finite-momentum sectors.
+
 The frozen potential must also retain every density field used
 by the chosen functional. A separate He$_2$/TZVP control compares
 all twelve post-SCF Gamma band energies with an independent
@@ -259,13 +283,12 @@ generalized diagonalization of the original SCF Hamiltonian and
 overlap. Preserving the kinetic-energy density for meta-generalized-gradient functionals and
 the separate GAPW\_XC density reduces discrepancies of up to
 $1.56\times10^{-2}$ hartree to below $1.9\times10^{-10}$ hartree,
-the precision of the printed band energies. The SI distinguishes
+the precision of the printed band energies. The supplementary material distinguishes
 this shared frozen-potential check from validation of each
 property calculation.
 
-These calculations validate the periodic translation implementation,
-not a converged material-unfolding spectrum. The quadratic gap is
-a joint energy/translation diagnostic, not a band spectral weight
-or a topological invariant. Physical translation choices, basis
-completeness, momentum resolution and defective-supercell
-size convergence remain separate scientific questions.
+The quadratic gap measures how closely a state can meet simultaneous
+energy and translation constraints. The weights in
+Eq.~\eqref{eq:unfolding-three} instead resolve a given energy
+eigenspace by momentum. The three-cell calculation distinguishes the
+two observables at the available momenta.

@@ -15,7 +15,7 @@ $\nabla_a=-\ii[X_a,\,\cdot\,]$, a convenient conductivity convention is
  \right].
  \label{eq:kubo-liouville}
 \end{equation}
-The real symmetric part gives the dissipative direct-current (DC)
+The real symmetric part gives the dissipative DC
 response. The real
 antisymmetric part gives the Hall response. Throughout this section,
 the first tensor index denotes current and the second electric field.
@@ -113,12 +113,12 @@ $\Omega_{n,xy}=-2\Im\sum_{m\ne n}q^{xy}_{nm}/\Delta_{nm}^2$,
 Eq.~\eqref{eq:kubo-hall} becomes
 \begin{equation}
  \sigma^A_{xy}=-\frac{e^2}{\hbar}
- \sum_{n\,\mathrm{occupied}}\int_{\mathrm{BZ}}
+ \sum_{n\,\mathrm{occupied}}\int_{\text{Brillouin zone}}
  \frac{d^2k}{(2\pi)^2}\,\Omega_{n,xy}
  =-\frac{e^2}{h}C .
  \label{eq:kubo-chern-limit}
 \end{equation}
-This sign refers to the explicitly stated current/field convention.
+The sign follows from the current and field convention above.
 A finite relaxation scale, partial occupation or an unconverged mesh
 does not in general give an integer conductance.
 
@@ -272,6 +272,6 @@ self-consistent noncollinear magnetic order, a general
 frequency-dependent response and microscopic scattering superoperators
 are not supplied by this extension.
 Its Bloch matrices and eigenframes are a bounded dense reference path,
-although eigensystems are distributed over MPI ranks.
+although eigensystems are distributed over Message Passing Interface (MPI) ranks.
 Fewer diagonalizations do not imply proportional memory or runtime
 savings when target operators are still explicitly evaluated.

@@ -90,16 +90,18 @@ one primitive cell. Then $\Phi_{\bk}^\dagger\Phi_{\bk}=S(\bk)$
 and the cell-periodic eigenstates are
 $|u_{n\bk}\rangle=\Phi_{\bk}c_{n\bk}$.
 
-For cell-periodic states and a directed step $\bb$, the occupied-state
-overlap is
+Let $C(\bk)$ collect the occupied eigenvectors normalized in the
+$S(\bk)$ metric and let $\phi_{\nu\bR}(\br)=\phi_\nu(\br-\bR)$.
+For a directed step $\bb$, the occupied-state overlap is
 \begin{equation}
  M(\bk,\bb)=C^\dagger(\bk)O(\bk+\bb;\bb)C(\bk+\bb),\qquad
- O_{\mu\nu}=\sum_{\bR}e^{\ii(\bk+\bb)\cdot\bR}
+ O_{\mu\nu}(\bk+\bb;\bb)=\sum_{\bR}e^{\ii(\bk+\bb)\cdot\bR}
  \langle\phi_{\mu0}|e^{-\ii\bb\cdot\br}|\phi_{\nu\bR}\rangle .
  \label{eq:wannier90-mmn-definition}
 \end{equation}
-The zero-step limit is $S(\bk)$, but a finite link is not obtained by
-replacing $O$ with $S$, or by simply contracting coefficient vectors.
+Here $O(\bk+\bb;\bb)=\Phi_{\bk}^\dagger\Phi_{\bk+\bb}$.
+At zero step, $O(\bk;\bm 0)=S(\bk)$ and $M(\bk,\bm 0)=I$.
+At finite step, neither $S(\bk)$ nor the identity can replace $O$.
 Neighbor lists, reciprocal-boundary phases, and the selected band rank
 are part of the observable. Wannier90 can consume such data through
 its file interface \cite{Pizzi2020}. Native Wilson calculations need no

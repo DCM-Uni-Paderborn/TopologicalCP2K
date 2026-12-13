@@ -1,22 +1,23 @@
 # Topological Systems with CP2K
 
-Manuscript, Supporting Information and reproducibility data for
-*Topological Systems with CP2K*, prepared for **Computer Physics Communications**.
+Manuscript, supplementary material and reproducibility data for
+*Topological Systems with CP2K*, prepared for **APL Computational Physics**.
 
-Thomas D. Kuehne, Alexander Cerjan, Vladislav Efremkin,
+Thomas D. Kühne, Alexander Cerjan, Vladislav Efremkin,
 Hermann Schulz-Baldes and Emil Prodan.
-Correspondence to Thomas D. Kuehne, <tkuehne@cp2k.org>.
+Correspondence to Thomas D. Kühne, <tkuehne@cp2k.org>.
 
 ## Article
 
 - [Main article](main.pdf)
-- [Supporting Information](supporting_information.pdf)
+- [Supplementary material](supporting_information.pdf)
+- [Alternative text for the article figures and table](alt-text.txt)
 
 The article develops a common nonorthogonal Gaussian-orbital representation
 for Kubo transport, Wilson-loop analysis, finite and periodic Chern
 markers, crystalline band representations, spectral localizers and
 the quadratic pseudospectrum.
-The Supporting Information gives numerical settings, independent reference
+The supplementary material gives numerical settings, independent reference
 calculations and quantitative comparisons. Analytic models test known
 topological phases. Electronic-structure calculations, including stanene
 and bismuth flakes with up to 96 atoms, test the construction and numerical
@@ -27,31 +28,91 @@ indices and gaps refer to the stated Hamiltonian, basis, geometry and
 analysis parameters. The article explains which comparisons test physical
 operators, solver agreement, symmetry reconstruction or finite-size effects.
 
-## Contents
+## Data by section
 
-| Location | Contents |
-| --- | --- |
-| `main.tex`, `sections/`, `references.tex` | Article sources and bibliography |
-| `supporting_information.tex` | Supporting Information source |
-| `figures/` | Article figures |
-| `validation/topology/` | Wilson, inversion and parameter-space calculations, including figure data |
-| `validation/development/` | Operator comparisons, model and material calculations, source snapshots and independent analysis programs |
-| `validation/development/closing-source/` | Consolidated implementation snapshot and exact source-tree verification |
-| `validation/development/native-dbcsr/` | Native distributed inertia, metric-solution and Pfaffian comparisons |
-| `validation/development/platform-validation/` | Linux architecture and matched-restart comparisons |
-| `validation/development/torus-closure-validation/` | Three-dimensional periodic localizer comparisons |
-| `validation/development/bismuth-basis96-validation/` | Fixed-geometry 96-atom DZVP/TZVP comparison |
+The section numbers refer to the supplementary material. Each link leads
+to the relevant data, analysis or instructions for reproducing the result.
+The article sources are in [main.tex](main.tex), [sections](sections) and
+[references.tex](references.tex). The [supplementary material](supporting_information.tex)
+contains the numerical settings. Individual records identify the exact
+software used for each calculation.
 
-The name `validation/development/` is retained to preserve published file
-references. It contains the evidence underlying the article, not a current
-development task list. Older comparison implementations and rejected
-controls are retained where they establish a convention, demonstrate a
-failure condition or support an independent numerical comparison. Their
-original source identities are not reassigned to later implementations.
+| Section | Subject | Data and methods |
+| --- | --- | --- |
+| S1 | Numerical conventions | [Source snapshots and dependencies](validation/development/closing-source) |
+| S2 | Wilson loops | [Neon, stanene and figure data](validation/topology/README.md) · [Plotting script](validation/topology/plot_wilson.py) |
+| S3 | Chern pairings and phasons | [Cross-geometry overlaps and pumps](validation/topology/native-phasons) |
+| S4 | Inversion and orbital signatures | [Parity and inversion tests](validation/topology/inversion-tqc) |
+| S5 | Crystalline representations | [Little groups](validation/development/little-group-validation.md) · [Spin lifts](validation/development/gaussian-spin-lift-validation.md) · [Wyckoff families](validation/development/wyckoff-validation.md) · [See the detailed index below](#crystalline-representations) |
+| S6 | Bloch conductivity | [Full and symmetry-reduced response](validation/development/bloch-response-summary.md) |
+| S7 | Localizer factorizations | [Dense and sparse comparisons](validation/development/solver-test-validation.md) · [Native DBCSR](validation/development/native-dbcsr) · [MUMPS](validation/development/mumps.md) · [Tacho](validation/development/tacho.md) · [Data](validation/development/solver-test-records.tar.gz) |
+| S8 | Quadratic states and translations | [Molecular states](validation/development/quadratic_pseudospectrum.md) · [Periodic cells](validation/development/periodic-quadratic-validation.md) · [Model translations](validation/development/translation-quadratic-validation.md) · [Finite Gaussian basis](validation/development/gaussian-translation-validation.md) · [Periodic Gaussian basis](validation/development/torus-translation-validation.md) · [Silicon](validation/development/silicon-translation-validation.md) · [Frozen density](validation/development/defect-density-validation.md) |
+| S9 | Stanene and periodic localizers | [Electronic reference](validation/development/stanene-localizer-validation.md) · [Spin–orbit comparison](validation/development/stanene-soc-validation.md) · [Flattening](validation/development/stanene-flattening-validation.md) · [Native solver](validation/development/native-flattening-validation.md) · [Size](validation/development/stanene-convergence) · [Basis and mesh](validation/development/stanene-separated-controls) |
+| S9 | Pfaffian stability | [Pivoting](validation/development/pfaffian-pivot) · [Probes](validation/development/pfaffian-probes) · [Delayed pivots](validation/development/pfaffian-delayed) · [Numerical bounds](validation/development/pfaffian-native) |
+| S10 | Bismuth flakes | [Finite systems](validation/development/bismuth-finite-validation) · [Neutral gap](validation/development/bismuth-neutral-validation) · [Termination](validation/development/bismuth-termination-validation) · [Size and basis](validation/development/bismuth-size-basis-validation) · [48 atoms](validation/development/bismuth-flake48-validation) · [Temperature](validation/development/bismuth-temperature48-validation) |
+| S10 | Stability regions | [Bounds](validation/development/bismuth-region-validation) · [Counterexample](validation/development/bismuth-region-counterexample) · [48 atoms](validation/development/bismuth-region48-validation) · [Temperature dependence](validation/development/bismuth-temperature-region-validation) |
+| S11 | Symmetry reconstruction | [Eigenframes](validation/development/property-symmetry) · [Links](validation/development/property-links) · [Scalar groups](validation/development/property-groups) · [Spinor groups](validation/development/property-soc-groups) · [Target groups](validation/development/property-target-groups) · [Compatibility](validation/development/tqc-transport) |
+| S12 | Hall response | [Antisymmetric conductivity](validation/development/kubo-hall) |
+| S13 | Real-space Chern marker | [Finite windows](validation/development/real-space-chern) · [Gaussian windows](validation/development/real-space-chern/qs-window) · [Periodic marker](validation/development/real-space-chern/periodic) |
+| S14 | Independent verification | [Rebuilds and matrix comparisons](validation/development/source-freeze) · [Cross-platform checks and OpenBLAS configuration](validation/development/platform-validation) |
+| S15 | Three-dimensional localizers | [Finite systems](validation/development/localizer-3d-evidence.tar.gz) · [Periodic systems](validation/development/torus-closure-validation) |
+| S16 | 96-atom bismuth flake | [Size comparison](validation/development/bismuth-size96-validation) · [DZVP and TZVP](validation/development/bismuth-basis96-validation) |
+| S17 | Summary | [Synthesis of S2–S16, no additional dataset](supporting_information.tex) |
+
+### Crystalline representations
+
+Section S5 combines several independent comparisons.
+
+- Atomic signatures: [Band representations](validation/development/atomic-band-validation.md) · [Signature tests](validation/development/atomic-signature-validation.md) · [Integer constraints](validation/development/integer-signature-validation.md) · [Gaussian calculations](validation/development/gaussian-signature-validation.md).
+- Reciprocal geometry: [Fixed sets](validation/development/reciprocal-strata-validation.md) · [Sampling](validation/development/automatic-sampling-validation.md) · [Compatibility](validation/development/compatibility-lattice-validation.md) · [Star transport](validation/development/star-transport-validation.md).
+- Representation tables: [Site induction](validation/development/site-induction-validation.md) · [Affine maps](validation/development/affine-reference-validation.md) · [Characters](validation/development/character-reference-validation.md) · [Local axes](validation/development/onsite-reference-validation.md).
+- Orbital conventions: [Wyckoff characters](validation/development/wyckoff-character-validation.md) · [Gaussian exports](validation/development/onsite-export-validation.md) · [Elementary band representations](validation/development/ebr-character-validation.md) · [Fourier comparison](validation/development/fourier-character-validation.md).
+
+### Numerical records for S8
+
+[Periodic He and Ne](validation/development/periodic-quadratic-records.tar.gz) · [Model chain](validation/development/translation-quadratic-records.tar.gz) · [Finite Gaussian translations](validation/development/gaussian-translation-records.tar.gz) · [Torus translations](validation/development/torus-translation-records.tar.gz) · [Silicon](validation/development/silicon-translation-records.tar.gz) · [Displaced Si and density transfer](validation/development/silicon-defect-frozen-density-records.tar.gz).
+
+### Figures and numerical examples
+
+The [Wilson plots](validation/topology/plot_wilson.py) reproduce Fig. 1.
+To regenerate the other figures, run these scripts from the repository
+root with Python 3.12, NumPy and Matplotlib. The scripts check the
+numerical results before writing the plots to `figures/`.
+
+| Figures | Calculation or data | Command |
+| --- | --- | --- |
+| 2, 3 and S3 | Open lattice, stanene and Bi data from the supplementary tables, Hall response | `python3 validation/figures/model_figures.py` |
+| 4 | Bi [gap map](validation/figures/bismuth-map.json) and [Pfaffian cut](validation/figures/bismuth-line.json) | `python3 validation/figures/plot_bismuth.py` |
+| S1 | Bound state and quadratic gap of a chain with one defect | `python3 validation/figures/defect_state.py` |
+| S2 | Momentum weights from the retained Si translation matrices | `python3 validation/figures/silicon_unfolding.py` |
+
+To recompute Fig. 4 from the electronic structure, follow the
+[96-atom replay instructions](validation/development/bismuth-size96-validation/README.txt).
+Set `BI` to the resulting directory containing `flake96-spectrum/` and
+the analysis scripts. On Linux with SciPy, the following commands
+recompute the 651 gaps and the 59 positions with Pfaffian signs.
+Use a fresh output directory and limit the worker count to the
+available memory. No new self-consistent calculation is needed.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+mkdir -p .build/bi-scan
+python3 validation/figures/bismuth_map.py "$BI" .build/bi-scan/map.json --workers 4
+python3 validation/figures/bismuth_map.py "$BI" .build/bi-scan/line.json --workers 4 --line
+```
+
+### Platform checks for S14
+
+The [platform records](validation/development/platform-validation/README.txt)
+include the matched-wavefunction comparison for the 48-atom Bi flake and a
+standalone complex dot-product test. On the tested ARM64 system with
+OpenBLAS 0.3.26, automatic kernel selection produced an incorrect conjugated
+dot product. Setting `OPENBLAS_CORETYPE=ARMV8` for those test processes
+restored the analytic result. This setting is specific to that configuration.
 
 ## Build the documents
 
-Use a TeX Live installation with `latexmk`, `pdflatex`, `elsarticle` and
+Use a TeX Live installation with `latexmk`, `pdflatex`, `revtex4-2` and
 the standard mathematics, graphics, table and hyperlink packages.
 From the repository root, run
 
@@ -62,14 +123,13 @@ make check
 This builds both PDFs and checks the LaTeX logs for errors, undefined or
 multiply defined references and overfull boxes. Auxiliary files stay in
 the ignored `.build/` directory. On Overleaf, select `main.tex` for the
-article or `supporting_information.tex` for the Supporting Information.
+article or `supporting_information.tex` for the supplementary material.
 
 ## Reproduce the numerical comparisons
 
-The Supporting Information identifies the dataset and analysis program for
-each reported comparison. Bundle-level README files give the exact replay
-commands and required archives. NumPy and SciPy are used by most independent
-matrix readers, Matplotlib by the Wilson figure script, and SymPy by selected
+The section index above identifies the relevant records. The README files
+in the individual directories describe how to run each comparison. NumPy and SciPy are used by most independent
+matrix readers, Matplotlib by the plotting scripts, and SymPy by selected
 exact-integer checks. Z2Pack is optional for the external Wilson comparison.
 These analysis dependencies are separate from CP2K runtime dependencies.
 

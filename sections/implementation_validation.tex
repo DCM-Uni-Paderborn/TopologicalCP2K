@@ -66,20 +66,24 @@ to identical matrices. Electronic-structure tests then check operator
 construction from converged GPW/GAPW potentials. Agreement at one
 level does not replace the others.
 
-Table~\ref{tab:operator-validation} gives representative comparisons.
-The Supporting Information supplies inputs, numerical settings,
-retained matrices and independent analysis programs. The tests are
-performed at matched settings rather than interpreted as converged
-material predictions.
+The companion k-point study~\cite{KpointCompanion2026} illustrates
+the distinction between symmetry reduction and quadrature convergence.
+For Si and Al, atomic symmetry reduces a $4^3$ mesh to four
+eigensystems. At fixed mesh the energy (free energy for Al) changes
+by at most $1.4\times10^{-12}$ hartree per cell, whereas increasing
+the Al mesh from $6^3$ to $8^3$ changes the free energy by 10.7 meV
+per atom. Table~\ref{tab:operator-validation} extends these comparisons
+to matrix elements, response functions and local indices.
 \begin{table}[htbp]
 \centering\small
-\begin{tabular}{L{0.30\linewidth}L{0.60\linewidth}}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{0.29\linewidth}@{\hspace{1.5em}}p{0.60\linewidth}}
 \toprule
 Comparison & Quantitative result\\
 \midrule
-Ne/SOC primitive mesh and Gamma supercell &
+Ne/SOC cell equivalence &
 A $3\times1\times2$ mesh and its six-cell supercell give the same
-conductivity, $6.21105320\times10^{-9}$ S, at printed precision.\\
+conductivity to nine significant figures.\\
 Bi$_2$/SOC property symmetry &
 Six of 27 eigensystems reproduce the full tensor with maximum
 printed relative difference $2.71\times10^{-15}$.\\
@@ -92,7 +96,7 @@ Their generalized gaps differ by $4.28\times10^{-10}$ hartree.\\
 Spin-mixed model localizers &
 Dense and sparse methods distinguish $\nu=1$ and $\nu=0$.
 A complex nonorthogonal congruence preserves the nontrivial
-gap, 0.79004778 in model energy units, at printed precision.\\
+gap to eight decimal places in model units.\\
 Bi$_2$ quadratic states &
 Dense and iterative gaps agree within $6\times10^{-15}$ hartree.
 Four metric-subspace singular values differ from unity by
@@ -119,21 +123,20 @@ topological parity happens to be stable.
 
 The periodic Ne localizer comparison represents one Born--von Karman
 torus in two ways, not a sum of independent irreducible-k localizers.
-Both matrices have order 312, with generalized gaps
-0.380994261391 and 0.380994261819 hartree. Periodic quadratic
-tests similarly compare complete primitive meshes and separately
-converged Gamma supercells, including GPW, GAPW and post-SCF SOC.
+Both matrices have order 312. The analogous periodic quadratic
+comparison for He reproduces both gaps within $10^{-9}$ hartree
+despite independent SCF calculations.
 Translation tests additionally distinguish the projected normal product
 from its continuum counterpart and quantify leakage outside the AO
 span. These checks are described in Section~\ref{sec:quadratic} and
-the Supporting Information.
+the supplementary material.
 
 \subsection{Crystalline representations and exact integer analysis}
 The representation tests cover all 530 Hall settings of the 230
-ordinary space groups, scalar and spinful factors, and their grey
-extensions. They validate 6,360 unitary projective character tables,
-5,324 antiunitary corepresentation tables and 12,720 directed
-segment comparisons. The accompanying Gaussian calculations test
+ordinary space groups, scalar and spinful factors, and their gray
+extensions. They test projective characters, antiunitary
+corepresentations and the compatibility of bands along reciprocal-space
+segments. The accompanying Gaussian calculations test
 metric sewing, screw monodromy and GPW/GAPW/SOC integration.
 These are algebraic and small electronic-structure checks, not 230
 separate material studies.
@@ -150,7 +153,7 @@ limits produce unresolved decisions rather than false obstructions.
 
 With star identifications included, compatible ranks and finite
 quotient factors agree with the published symmetry-indicator
-tables~\cite{Po2017} in all 2,120 ordinary/grey and scalar/spinful
+tables~\cite{Po2017} in all 2,120 ordinary/gray and scalar/spinful
 Hall-setting variants. Independently tabulated
 characters~\cite{Iraola2022IrRep,IrrepTables310} match all
 8,907 irreps in 2,700 scalar/spinful reference tables. The maximum
@@ -182,15 +185,17 @@ finite-matrix gap alone does not identify the bulk invariant.
 
 Complete-band spectral flattening offers a controlled bandwidth
 comparison without modifying the coordinate links or discarding
-empty states. For flattened energies $\pm1$ hartree and
+empty states. Figure~\ref{fig:localizer-indices}(a) shows that the
+smallest torus has a large localizer gap but an index different from
+the Wilson result at both scales shown. At $N=6$ and 8 only the
+smaller of the two scales recovers the index of Fig.~\ref{fig:topology}(b).
+For flattened energies $\pm1$ hartree and
 $\eta/\Delta=1,1.25,1.5$, the $12\times12$, $15\times15$ and
-$18\times18$ DZVP tori all give $\nu=1$. At $\eta/\Delta=1$,
-the gaps are 0.229914, 0.252124 and 0.268152 hartree. A
-$12\times12$ TZVP/400 Ry calculation gives 0.231852 hartree,
-and a finer scalar SCF mesh gives 0.229840 hartree with DZVP.
-These are gaps of the flattened localizer, not electronic band gaps.
-The Supporting Information retains the scale and small-volume
-counterexamples as well as the agreeing comparisons.
+$18\times18$ DZVP tori all give $\nu=1$. At $\eta/\Delta=1$, the localizer gap
+increases from 0.230 to 0.268 hartree across this size range.
+The stable index thus coexists with a size-dependent gap. The
+supplementary material gives the full comparison, including the
+smaller tori for which the index changes with scale.
 
 Native skew factors reproduce the independent dense indices of
 both trivial and nontrivial complete-band stanene matrices. For a
@@ -214,7 +219,8 @@ coefficient differences. The projector distance is 0.1511 while
 the mean retained occupied weight is 99.70\%.
 
 At the centroid and each calculation's own neutral midpoint,
-eight of nine sampled localizer indices agree across the bases.
+eight of nine sampled localizer indices agree across the bases
+[Fig.~\ref{fig:localizer-indices}(b)].
 At $\kappa=0.002$ hartree/bohr the index changes from zero to
 one. Four native TZVP calculations reproduce the independent
 complete-AO reference, including this change, with maximum gap
@@ -223,6 +229,45 @@ therefore distinguishable from solver error. These larger-basis
 results provide a quantitatively validated finite-system reference
 without requiring a bulk or complete-basis extrapolation for an
 implementation study.
+
+\begin{figure}[tbp]
+ \centering
+ \includegraphics[width=\linewidth]{figures/localizer-indices.pdf}
+ \caption{Localizer gaps and indices in two geometries. Filled and
+ open symbols denote $\nu=1$ and $\nu=0$, respectively.
+ (a) Stanene on an $N\times N$ torus after spectral flattening to
+ $\pm\Delta$ with the DZVP basis. The colors distinguish two localizer
+ scales. (b) Centroid of the 96-atom Bi flake at the neutral
+ midpoint of each basis. The colors distinguish basis sets.}
+ \label{fig:localizer-indices}
+\end{figure}
+
+Moving the probe across the flake leaves the Hamiltonian and its
+17.87 meV electronic gap unchanged. The localizer gap, by contrast,
+falls from 2.88 millihartree at the centroid to as little as
+0.022 millihartree on the grid just inside the atomic perimeter
+[Fig.~\ref{fig:bi-map}(a)]. To identify the nontrivial region,
+we evaluate the Pfaffian signs in Eq.~\eqref{eq:pfaffian-index}
+along a line through the centroid. On either side the index
+changes from $\nu=1$ at $|x|=10.2$~\AA{} to $\nu=0$ at
+$|x|=10.4$~\AA{} [Fig.~\ref{fig:bi-map}(b)]. By continuity the
+localizer gap must close at least once in each interval. The
+locations of these crossings refer to the chosen probe scale
+and finite flake.
+
+\begin{figure}[tbp]
+ \centering
+ \includegraphics[width=\linewidth]{figures/bismuth-map.pdf}
+ \caption{Spatial variation of the localizer gap in the 96-atom
+ Bi flake at the neutral midpoint with the DZVP basis and
+ $\kappa=0.001$ hartree/bohr. The origin is the atomic centroid.
+ (a) Each pixel gives the gap at one probe position. White circles
+ mark the projected atomic positions. (b) Gap and independently
+ determined index along the dashed line in (a), with finer
+ sampling near the two changes of index. Both gap scales are
+ logarithmic.}
+ \label{fig:bi-map}
+\end{figure}
 
 For the smaller flakes, a localizer norm bound also tests simultaneous
 changes in energy, position and scale. Adaptive coverage and
@@ -245,19 +290,5 @@ These single-run kernel measurements are not a comparison with
 distributed dense diagonalization or an estimate of application-wide
 memory. They also do not measure the native factorization.
 
-Source snapshots, dependency fingerprints, build configurations and
-compact independent reconstruction programs accompany the numerical
-records. Source-specific rebuilds distinguish fresh SCF calculations
-from matrix reanalysis. Serial and MPI comparisons, bounds-checked
-calculations, and matched-restart checks on two Linux architectures
-test numerical reproducibility without conflating execution platforms
-with new physical samples.
-
-The purpose of these comparisons is implementation validation through
-operator identities, covariance and independent numerical methods.
-Increasing basis and system sizes extends the tested state spaces
-and reveals physical sensitivity. Systematic convergence of a
-material observable with basis, size, temperature, sampling and
-dissipation is a separate application question. The supplied inputs
-and parameter scans provide reproducible starting points for such
-studies.
+The supplementary material reports both independent SCF calculations
+and comparisons at fixed matrices. The latter isolate solver error.

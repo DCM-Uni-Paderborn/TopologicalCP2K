@@ -156,7 +156,8 @@ coordinate entries rather than by gathering a dense matrix.
 Independent right-hand sides test the retained factors against the
 assembled matrix. The discarded symmetric and imaginary parts are
 bounded relative to the independently resolved metric gap before
-an index is accepted. This calculation requires neither MUMPS nor
+an index is accepted. This calculation requires neither the Multifrontal Massively Parallel Sparse Direct
+Solver (MUMPS) nor
 Tacho. The optional Tacho comparison implements the same separate
 skew-Pfaffian task \cite{Wong2026}, but its factorization resides on
 one rank and is not an MPI-distributed Pfaffian solver.
@@ -216,7 +217,7 @@ below, while a sparse three-dimensional solver is not provided.
 This strong local index is
 not a collection of weak or two-dimensional slice indices.
 Agreement with a bulk invariant requires separate volume,
-basis and scale convergence. The Supporting Information
+basis and scale convergence. The supplementary material
 includes an explicit finite-box counterexample to automatic
 identification with the bulk parity.
 
@@ -303,14 +304,14 @@ this control \cite{Doll2025}. It does not equate a flattened
 finite-volume localizer with the original one: the localizer gap
 can close during flattening even when the electronic gap stays open.
 An exact sign is also generally longer ranged than $H$.
-Consequently, the material tests in the Supporting Information
+Consequently, the material tests in the supplementary material
 are distinguished from a proof of the finite-range theorem's
 hypotheses and from the native unflattened calculation.
 
 The optional \texttt{SPECTRAL\_FLATTENING} path evaluates
 Eq.~\eqref{eq:covariant-flattening} for finite systems with
 distributed metric inversion and matrix-sign iterations using the
-block-compressed sparse row library DBCSR.
+Distributed Block Compressed Sparse Row (DBCSR) library.
 Before those iterations,
 the original positive metric and the distance of $E$ to the
 generalized spectrum of $(H,S)$ are checked by dense diagonalization

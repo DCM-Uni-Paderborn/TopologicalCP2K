@@ -34,7 +34,7 @@ atomic-compatible signature does not establish trivial topology.
 Metric, subspace, energy-commutator and time-reversal checks precede
 classification. Additional parity calculations recover $\nu=0$ for
 neon and $\nu=1$ for stanene. The corresponding tests are described
-in the Supporting Information and leave the retained Wilson spectra
+in the supplementary material and leave the retained Wilson spectra
 unchanged.
 
 
@@ -94,7 +94,7 @@ The sewing matrix between selected frames is
 For a closed selected subspace it is unitary and reconstructs the
 transformed frame. Metric normalization, closure, and energy
 compatibility must be checked before extracting characters.
-Degeneracy is not resolved by labelling individual eigenvectors:
+Degeneracy is not resolved by labeling individual eigenvectors:
 unitary rotations within a degenerate block are physically arbitrary.
 
 For a unitary little group and a complete character table with the
@@ -152,7 +152,7 @@ in contrast, the identity-only unitary subgroup may be doubled by
 the combined inversion--time-reversal operation.
 No canonical antiunitary eigenvector basis is assigned.
 The electronic-structure calculation constructs the nonmagnetic
-grey extension, which adjoins time reversal and its products with
+gray extension, which adjoins time reversal and its products with
 every spatial operation to the spatial group. The underlying algebra also
 accepts supplied magnetic factor systems, but this is not a magnetic
 space-group search or self-consistent noncollinear SOC calculation.
@@ -262,7 +262,7 @@ For valid corepresentations, unitary and corepresentation line-count
 compatibility are equivalent. The latter resolves the partner
 structure rather than introducing a new invariant.
 
-These operations are implemented on explicit NNKP or generated Wilson
+These operations are implemented on explicit Wannier90 neighbor lists or generated Wilson
 links through \texttt{LITTLE\_GROUP\_COMPATIBILITY}, which implies
 \texttt{LITTLE\_GROUP\_IRREPS}. Compatible endpoints do not prove a gap
 between sampled points, a trivial Bloch bundle, or an atomic-band
@@ -431,9 +431,9 @@ fractional reciprocal action is
  (K_g-I)\bk=0\pmod{\mathbb Z^3}.
 \end{equation}
 Identical $K_g$ are identified only for geometric enumeration. The
-full original stabilizer is restored at each generic seed: centering
-cosets, nonsymmorphic translations and a possible antiunitary $PT$
-stabilizer still enter the representation factors. Translation-free
+full original stabilizer is restored at each generic seed. Centering
+cosets, nonsymmorphic translations and, where present, inversion
+combined with time reversal still enter the representation factors. Translation-free
 reciprocal geometry does not justify discarding those operations.
 
 Each connected closure has saturated normals $N$ and equation
@@ -651,7 +651,7 @@ the Brillouin zone.
 \subsection{Connecting atomic references to Gaussian bands}
 The optional \texttt{ATOMIC\_SIGNATURES} analysis connects the native
 atomic reference and integer kernels to the validated Gaussian-band
-representations. It uses explicit NNKP, Wilson or TRIM points, or the
+representations. It uses explicit neighbor lists, Wilson loops or TRIM points, or the
 generated SYMMETRY points, and implies the little-group analysis.
 Each selected band space must be separated from computed excluded
 bands at the sampled point. Metric covariance, subspace closure,
@@ -686,7 +686,7 @@ The nonnegative search budget is controlled by
 \texttt{ATOMIC\_SIGNATURE\_MAX\_NODES}. Exhaustion is reported as
 unresolved. Invalid data or failed witness verification abort instead
 of producing a physical classification. Segment compatibility can be
-requested separately for NNKP/Wilson connections and is automatic for
+requested separately for neighbor lists and Wilson connections and is automatic for
 SYMMETRY paths. With atomic signatures enabled, these connections
 also define the joint lattice of Eq.~\eqref{eq:graph-quotient}.
 The comparison
@@ -737,7 +737,7 @@ non-Abelian plaquette logarithms~\cite{MocholGrzelak2019}. Here $C_2$
 denotes the second Chern character pairing, not generally the second
 Chern class. The postprocessor requires neither Python, Z2Pack, nor
 Wannier90 at runtime. It operates on fixed-cell, fixed-rank families with
-explicit physical endpoint identifications. The Supporting Information
+explicit physical endpoint identifications. The supplementary material
 gives its discretization and model and
 Gaussian-snapshot tests. These tests complement the material examples
 below without changing their Hamiltonians, sampling, or results.

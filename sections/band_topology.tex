@@ -6,13 +6,9 @@ of an isolated band subspace. Following established hybrid-Wannier and
 Wilson-loop formulations~\cite{Soluyanov2011,Gresch2017}, the native analysis
 in \CPtwoK{} evaluates Berry phases, hybrid Wannier charge centers, the
 $\mathbb Z_2$ invariant of a time-reversal-invariant plane, and the first
-Chern number $C_1$. The native analysis evaluates Wilson loops and
-topological invariants directly from Gaussian-basis Bloch-state overlaps,
-without requiring Z2Pack or a maximally localized Wannier representation.
-Z2Pack remains an optional external analysis route and a complementary
-validation tool. Its interface supplies the same first-principles overlaps
-to an external implementation with its own line and surface sampling.
-Neither route requires a fitted tight-binding Hamiltonian.
+Chern number $C_1$. The same Gaussian overlaps can be supplied to Z2Pack for
+independent analysis with its own line and surface sampling. Neither
+calculation requires a fitted tight-binding Hamiltonian.
 
 \subsection{Interband geometry and Berry curvature}
 The velocity and dipole matrix elements in
@@ -58,26 +54,20 @@ an implementation of Hall transport: Section~\ref{sec:kubo} separately
 defines the occupation-, relaxation- and current-dependent DC tensor.
 
 \subsection{Directed overlaps and Wilson loops}
-Consider a closed directed path $\bk_0,\ldots,\bk_{L}$ with
-$\bk_L=\bk_0+\bG$ and links $\bb_j=\bk_{j+1}-\bk_j$.
-For $N_{\mathrm{occ}}$ occupied states, each link is the square matrix in
-Eq.~\eqref{eq:wannier90-mmn-definition}. In the Gaussian representation,
-its AO operator is explicitly
+Consider a directed loop $\bk_0,\ldots,\bk_{L}$ with
+$\bk_L=\bk_0+\bG$, where $\bG$ is a reciprocal lattice vector.
+For $N_{\mathrm{occ}}$ occupied states, Eq.~\eqref{eq:wannier90-mmn-definition}
+assigns a square matrix $M_j=M(\bk_j,\bb_j)$ to each step
+$\bb_j=\bk_{j+1}-\bk_j$, $0\leq j<L$. Reversing the step gives
 \begin{equation}
- O_{\mu\nu}(\bk+\bb;\bb)=
- \sum_{\bR}e^{\ii(\bk+\bb)\cdot\bR}
- \langle\phi_{\mu\bm 0}|e^{-\ii\bb\cdot\br}|\phi_{\nu\bR}\rangle .
+ O(\bk;-\bb)=O(\bk+\bb;\bb)^\dagger,\qquad
+ M(\bk+\bb,-\bb)=M(\bk,\bb)^\dagger .
  \label{eq:topology-ao-operator}
 \end{equation}
-Here $\phi_{\mu\bR}(\br)=\phi_\mu(\br-\bR)$ denotes an
-individual localized orbital, not a Bloch sum. The zero-step limit
-recovers $S(\bk)$. At finite displacement, however,
-this is a directed cross-k operator, not a Hermitian matrix at one k-point.
-Its construction retains ordered atom pairs, image-cell phases, and the
-same periodic atomic images as the Hamiltonian. Consequently, neither
-$C^\dagger(\bk)C(\bk+\bb)$ nor replacement of the operator by $S(\bk)$
-represents the required overlap. Reciprocal-boundary links retain their
-integer $\bG$ shift, implementing
+The two ends of a link therefore enter in a definite order. The
+construction retains ordered atom pairs, image-cell phases and the
+same periodic atomic images as the Hamiltonian. Links across the
+reciprocal boundary retain the shift $\bG$, implementing
 $u_{n,\bk+\bG}(\br)=e^{-\ii\bG\cdot\br}u_{n\bk}(\br)$ in a consistent
 boundary gauge.
 
@@ -169,7 +159,7 @@ fixed-potential problem at every requested point. An optional independent
 property-symmetry path instead reconstructs equivalent eigenframes, as
 described below. Both retain the complete directed neighbor connectivity.
 Neither replaces it with irreducible-SCF weights. Parallel calculations
-use the Message Passing Interface (MPI) and, where specified, OpenMP
+use MPI and, where specified, OpenMP
 threading.
 
 \subsection{Independent property eigenframe reconstruction}
@@ -260,36 +250,62 @@ $2.3\times10^{-13}$ in reduced units. This small, 26-AO benchmark does
 not become faster overall: validating the transported frames outweighs
 the saved diagonalization time.
 These comparisons and their numerical integration controls are detailed
-in the Supporting Information. The counts are not total-runtime speedups.
+in the supplementary material.
 
-The separately archived reference in Figure~\ref{fig:topology} demonstrates the calculation using small test
-systems: a periodic neon reference and buckled stanene, a representative quantum spin Hall
-system~\cite{Xu2013}. The computed invariants are $\nu=0$ and $\nu=1$,
-respectively. The sampling-converged stanene surface contains 193 loops with 192
-points per loop. Native and Z2Pack analysis of the same polar-unitarized
-overlaps agree in the Wilson eigenvalues to $8\times10^{-14}$. A separately
-adaptive Z2Pack-driven calculation also yields $\nu=1$. Operator-level
-checks independently test the zero-step metric, reverse-link adjoint
-identity, and displaced atomic centers. These complementary tests connect
-the local Gaussian integral representation to the global topology of the
-occupied bands. Inputs, sampling parameters, and figure data are given in
-the Supporting Information and accompanying calculation records.
-
-The historical neon scalar-state truncation cuts a degenerate multiplet.
-The Supporting Information retains this reference and separately tests
-complete multiplets and the full scalar basis, distinguishing a stable
-topological index from thread-independent fine spectral details.
+Figure~\ref{fig:topology} contrasts periodic neon ($\nu=0$) and
+buckled stanene ($\nu=1$), a quantum spin Hall system~\cite{Xu2013}.
+The parity of the Wilson-center crossings distinguishes the two
+systems. The neon calculation truncates the scalar space within a
+degenerate multiplet. Restoring complete multiplets preserves the
+index, although the detailed spectrum is sensitive to truncation
+(see the supplementary material).
 
 \begin{figure}[tbp]
  \centering
  \includegraphics[width=\linewidth]{figures/wilson-centers.pdf}
- \caption{Wilson-loop test and demonstration calculations for
+ \caption{Hybrid Wannier centers for
  (a) a periodic neon reference and
- (b) buckled stanene. Points are the computed hybrid Wannier centers in
- reduced units. Degenerate centers coincide. Each loop winds once along
+ (b) buckled stanene. Points give the centers in reduced units. Degenerate centers coincide. Each loop winds once along
  the first reciprocal coordinate, while the transverse coordinate spans
  $0\leq k_2\leq 1/2$ at $k_3=0$. The neon and stanene surfaces contain
  five and 193 loops, respectively, and yield $\nu=0$ and $\nu=1$.
  All eight occupied spinor centers are shown.}
  \label{fig:topology}
+\end{figure}
+
+\subsection{From Wilson winding to a local Chern marker}
+The integer winding has a useful real-space counterpart. Consider
+the two-orbital lattice model of Qi, Wu and Zhang~\cite{Qi2006}
+\begin{equation}
+ H(\bk)=\sin k_x\,\sigma_x+\sin k_y\,\sigma_y+
+ (m+\cos k_x+\cos k_y)\sigma_z ,
+ \label{eq:chern-lattice}
+\end{equation}
+where the Pauli matrices act on the two orbitals. We use unit lattice
+spacing, unit energy scale, dimensionless mass $m$ and half filling.
+For $m=-1,+1,+3$ the lower band has Wilson winding $C_1=+1,-1,0$,
+respectively. The Hall response approaches $-C_1$ in units of $e^2/h$
+in the limit of Eq.~\eqref{eq:kubo-chern-limit}. At $m=1$ and
+$k_{\rm B}T=0.05$, increasing $\Gamma$ from 0.1 to 0.5 reduces the
+response from 0.998 to 0.945 in these units (Fig.~S3).
+
+Opening the boundaries changes how the topology can be observed.
+In Fig.~\ref{fig:chern-windows}(a), the outermost sites compensate
+the positive contribution of the interior. For $m=-1$ the mean marker
+is 0.999 in the central $3\times3$ window and still 0.984 in the
+$7\times7$ window. Including the last shell drives the mean to zero
+in all three phases. The spatial window in
+Eq.~\eqref{eq:finite-window-chern} thus determines whether the
+measurement distinguishes the phases.
+
+\begin{figure}[tbp]
+ \centering
+ \includegraphics[width=\linewidth]{figures/chern-windows.pdf}
+ \caption{Chern marker on an open $9\times9$ lattice.
+ (a) Site contributions for $m=-1$, summed over the two orbitals.
+ The square marks the central $3\times3$ window.
+ (b) Mean marker in concentric windows of increasing side length.
+ The legend gives the Wilson winding of the corresponding periodic
+ system. Lines connect sampled windows.}
+ \label{fig:chern-windows}
 \end{figure}

@@ -1,0 +1,9 @@
+Figure 1: On the left, the neon centers stay in three closely spaced horizontal groups near one half. On the right, the stanene centers disperse across the periodic boundary and exchange partners.
+
+Figure 2: On the open square lattice the Chern marker is nearly one in the interior and becomes negative along the edge. For increasing central windows the means stay close to the three respective periodic windings until the outermost sites bring all three means to zero.
+
+Figure 3: In stanene the localizer index depends on scale for the smaller tori. For the larger tori it is one at both scales as the localizer gap increases. In the bismuth flake the two bases give the same index at eight of nine probe scales. They differ at 0.002 hartree per bohr.
+
+Figure 4: The localizer gap is smallest in a band just inside the perimeter of the 96-atom bismuth flake. Along a horizontal line through the centroid the index changes from one to zero between 10.2 and 10.4 angstroms from the center on both sides. The gap rises again outside the flake.
+
+Table 1: Symmetry reduction reproduces the full conductivity tensors of bismuth and diamond. Independent solvers agree on the model indices and the subspace of the molecular states.
