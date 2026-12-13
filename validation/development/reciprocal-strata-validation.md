@@ -1,8 +1,5 @@
 # Reciprocal fixed families and sampling graph
 
-Verified 24 September 2026. The CP2K implementation is committed locally;
-this record does not imply publication of that research branch.
-
 ## Implemented construction
 
 `topology_reciprocal` applies the already validated affine fixed-torus engine
@@ -71,8 +68,6 @@ no-SPGLIB rebuild.
 
 The official focused drivers pass 74/74 serial and 74/74 two-rank MPI checks,
 consisting of five native programs and 69 unchanged Gaussian assertions.
-`make_pretty.sh` passes and is byte-identical on the compiled source. No physical
-reference values or output suppression thresholds were changed.
 
 ## Records and reproduction
 
@@ -82,7 +77,6 @@ reference values or output suppression thresholds were changed.
 - `reciprocal-strata-without-database.log.gz`
 - `reciprocal-strata-serial-regtests.log.gz`
 - `reciprocal-strata-mpi-regtests.log.gz`
-- `reciprocal-strata-pretty.log.gz`
 
 Run `topology_reciprocal_unittest --all-settings` for the complete sweep.
 The default CI selection has nine representative Hall settings plus the
@@ -93,7 +87,7 @@ thread-safe OpenBLAS preload, and OMP_STACKSIZE=128M for Gaussian runs.
 Serial regtests use one rank/two threads, MPI two ranks/two threads. Recorded
 elapsed times are test costs with concurrent local jobs, not scaling evidence.
 
-## Remaining mathematical and physical work
+## Scope of the geometric comparison
 
 This completes the fixed-closure/incidence/cycle geometric backend, not a full
 general TQC classifier. Open strata may disconnect when higher-symmetry sets

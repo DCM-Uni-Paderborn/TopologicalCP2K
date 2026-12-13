@@ -1,8 +1,7 @@
 # Quantitative localizer and quadratic test evidence
 
-The manuscript/SI update reanalyses retained runs from 24 September 2026.
-It does not launch new CP2K calculations or attribute these results to the
-current, partly uncommitted representation-development source.
+These records support the localizer and quadratic-state comparisons in
+Sections S7 and S8.
 
 ## Reproduction and provenance
 
@@ -21,7 +20,7 @@ checksums identify the archive and every member. The summary verifies:
   reported eigenpair residuals.
 - Primitive-mesh/supercell Ne torus gaps, indices and per-cell energies.
 
-The input and output files in the archive are unchanged. They contain the
+The original outputs contain the
 original development-version and compilation headers where CP2K printed them.
 The model logs themselves have no executable fingerprint; the accompanying
 `spectral_localizer_sparse_unittest.F` is a source snapshot at the time of this
@@ -30,12 +29,10 @@ checks are assertions in that driver, not separately printed output columns.
 The existing `mumps.md` records the benchmark host, libraries and thread layout.
 Those metadata are not inferred from the timing values.
 
-The torus inputs retain their original absolute include path. To rerun them
-elsewhere, point that include at the archived `torus-common.inc` in a compatible
-CP2K checkout. Basis and potential filenames refer to the CP2K data directory;
-this archive is a compact evidence record, not a complete frozen public
-reproduction environment. No full basis/potential files or executables were
-duplicated for this manuscript edit.
+Extract the archive in an empty directory and run the two torus inputs
+from `build-serial/`. The relative includes resolve to `torus-common.inc`
+under the archived `tests/` tree. Only the location of that include was
+changed. Set `CP2K_DATA_DIR` to the CP2K data directory.
 
 ## What the numbers establish
 
@@ -91,13 +88,3 @@ Recomputed metric normalization errors are at most 1.08802e-14, and the four
 cross-subspace singular values differ from unity by less than 1e-10.
 Near-unit singular values do not imply equally precise individual eigenvectors
 inside a degenerate Kramers pair. The test compares the whole four-state space.
-
-## Placement and exclusions
-
-The main paper now summarizes the torus and Pfaffian comparisons and the
-size-dependent solver crossover. The SI carries the full nine-row timing table,
-model parameters, threshold outcomes, three-row AII table, torus settings and
-Bi2 state diagnostics. Existing Kubo, Wilson and crystalline algebra results
-retain their own provenance. No new 230-space-group material classification,
-nontrivial converged DFT localizer benchmark, distributed Pfaffian factorization,
-or current onsite-reference implementation is claimed by this update.

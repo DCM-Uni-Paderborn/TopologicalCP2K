@@ -35,7 +35,7 @@ def matrix(text, label, n):
 def read_data():
     assert (
         hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()
-        == "ee47ea30ace7122343dcf91db6d2dccecfb96aadb2f71a2b136e673ad15825ac"
+        == "3a831821bc2fefc5e031da353e66dd41cfd3ace001802b81e332c4732c899525"
     )
     prefix = "build-mpi/silicon-translation-projector-tight/"
     names = ["pristine", "displaced-0.1-supercell", "displaced-0.1-ghost"]

@@ -20,6 +20,16 @@ def main():
         with tarfile.open(args.archive) as archive:
             archive.extractall(root, filter="data")
         manifest = json.loads((root/"manifest.json").read_text())
+        # The pristine supercell is also the reference used for Fig. S2.
+        if manifest.get("shared_files"):
+            shared = args.archive.with_name("silicon-defect-frozen-density-records.tar.gz")
+            with tarfile.open(shared) as archive:
+                for name in manifest["shared_files"]:
+                    member = archive.getmember(name)
+                    if not member.isfile() or (root/name).exists():
+                        raise ValueError(f"Invalid shared record: {name}")
+                    archive.extract(member, root, filter="data")
+            manifest["files"].update(manifest["shared_files"])
         for name, expected in manifest["files"].items():
             path = root/name
             assert path.is_file() and path.stat().st_size == expected["bytes"], name

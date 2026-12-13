@@ -76,12 +76,9 @@ environment with NumPy and SPGLIB. The standalone script deliberately uses the
 small standard tabulated-coordinate representatives for its independent
 specialization-lift search, not arbitrary sheared coordinates.
 
-## Remaining requirements
+## Interpretation
 
-This closes the geometric representative-generation block, not general TQC.
-Representation elementarity, complete atomic signature matrices, appropriate
-primitive/conventional-cell matching, complete reciprocal connectivity and
-comparison with actual Gaussian band data remain distinct requirements. Neither
-matching symmetry signatures nor a nonnegative atomic decomposition alone proves
-a trivial Bloch bundle. Magnetic electronic-structure detection is not supplied
-by tests of antiunitary spatial groups.
+Matching Wyckoff families tests the geometry used to construct the
+[atomic signatures](atomic-signature-validation.md). Matching signatures
+does not prove a trivial Bloch bundle. Antiunitary spatial-group tests
+do not determine magnetic order from an electronic structure.

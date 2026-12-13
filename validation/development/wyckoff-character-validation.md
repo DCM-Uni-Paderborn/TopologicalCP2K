@@ -4,7 +4,7 @@ Validated on 25 September 2026. CP2K local commit
 `e32a2c63926b4bfd76a417d33cd90caef96eb3c3` adds an optional development
 test path and its documentation. It does not change production numerical
 methods or Gaussian reference values, add a runtime database, or introduce
-a production input keyword. The CP2K commit has not been pushed upstream.
+a production input keyword.
 
 ## Coverage and results
 
@@ -116,7 +116,7 @@ phase, not a change to a complex onsite irrep or to the dimension.
 
 `wyckoff-character-records.tar.gz` contains the full independent fixture and
 manifest, all serial/MPI/instrumented character output, normal unit logs,
-negative fixture/log, source files and build/formatting logs. Archive member
+negative fixture/log, source files and build logs. Archive member
 hashes are listed in `wyckoff-character-files.sha256`. The top-level JSON
 summary is generated from the archive, not from expected numbers alone.
 The replay script supports `archive.tar.gz::member` paths so approximately

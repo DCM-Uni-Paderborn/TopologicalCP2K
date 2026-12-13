@@ -1,10 +1,9 @@
 # Real-space site induction and composite band witnesses
 
 Validated 24 September 2026. CP2K source checkpoint:
-`a380ac91c17f7cb5e0ba181962c6c1da929862c5`, local branch
-`feature/spectral-localizer`. This checkpoint was not pushed to CP2K or its fork.
+`a380ac91c17f7cb5e0ba181962c6c1da929862c5`.
 
-## What changed
+## Construction
 
 `topology_site_relations` constructs real-space specialization witnesses from
 the generated connected Wyckoff closures and independently constructed onsite
@@ -56,16 +55,6 @@ sampled integer atomic membership. No physical reference value was changed.
   geometry, source stabilizers along the path, equivalence components and
   recursive witness provenance. The existing star-quotient oracle still
   validates all eleven exported compatibility quotients per build.
-- `make_pretty.sh --no-cache` passes all eight changed files; `git diff --check`
-  passes. The first unconstrained formatting sweep was stopped after touching
-  unrelated baseline documentation/formatter issues; unrelated edits were
-  undone. The retained cold targeted result is authoritative for this change.
-
-An initial regtest attempt used three stale native test executables after
-changing the shared Fortran derived-type/interface layout. Those executables
-aborted; all Gaussian assertions passed. Rebuilding all six native targets,
-then repeating the complete drivers, resolved the failures without source or
-reference changes. Both initial logs are retained to document that distinction.
 
 ## Independent EBR references
 

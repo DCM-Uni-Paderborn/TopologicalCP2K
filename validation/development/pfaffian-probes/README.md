@@ -16,8 +16,7 @@ in `../pfaffian-pivot/`; no adaptive pivoting was installed in CP2K.
   order 24 with no zero rows. Six scale/permutation variants are now native
   unit tests. Analytic nullity, not roundoff-sized dense pivots, is the oracle.
 - Native units pass with 2 and 4 MPI ranks. Dense and optional sparse directory
-  checks pass 45/45 and 29/29, respectively. All three changed CP2K files pass
-  `make_pretty.sh --no-cache`. The serial build without Tacho was not rerun.
+  checks pass 45/45 and 29/29, respectively.
 - Three N=3 stanene queries still agree with dense eigenvalues and the
   independent Hessenberg Pfaffian. The full 33-query material suite has not
   been repeated for this probe-only change.

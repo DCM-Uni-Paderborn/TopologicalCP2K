@@ -66,5 +66,4 @@ retained records, not cryptographic authenticity of scientific results.
 
 No binary executables, object files, compiler caches, credentials, or Git
 metadata are included. Source snapshots are method-specific, not a final
-source freeze of every method discussed in the paper. Repository visibility
-and author declarations are unchanged.
+source freeze of every method discussed in the paper.

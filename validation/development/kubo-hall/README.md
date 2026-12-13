@@ -3,7 +3,6 @@
 This checkpoint adds opt-in `HALL_RESPONSE T` to `PROJECTED_AO` and `BLOCH`.
 It does not add magnetism, an external magnetic field, spin Hall currents,
 extrinsic skew/side-jump scattering or a microscopic collision operator.
-Native CP2K changes remain local; no public CP2K branch or PR was pushed.
 
 ## Convention and mathematical checks
 
@@ -49,7 +48,6 @@ material Hall conductivities.
 - Both existing projected/Bloch operator unit executables also pass.
 - The new unit passes a standalone Fortran 2008 build with `-O0 -g`,
   `-fcheck=all` and invalid/division-by-zero/overflow traps.
-- `make_pretty.sh`: 20 files, zero failures. Both full CP2K builds succeed.
 
 New Ne/GTH-SOC controls cover finite GPW/GAPW, periodic GPW/GAPW, full-grid,
 K290 and SPGLIB property reconstruction, and 1D/2D normalization. UZH MOLOPT
@@ -75,8 +73,7 @@ Separate 3x3x3 on/off controls verify the original mesh independently.
 ## Frozen evidence and replay
 
 `methods-results.tar.gz` contains numerical sources, native inputs/outputs,
-all final driver logs, the initial fixture-failure log, controls, formatting
-and build evidence, and the native patch. `manifest.json` records every
+the positive and negative controls, build records and the native patch. `manifest.json` records every
 SHA-256 and the local native checkpoint. The GPL source license is included.
 
 Verify frozen evidence:

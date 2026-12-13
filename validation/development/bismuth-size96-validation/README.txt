@@ -1,6 +1,6 @@
 CONCENTRIC 96-ATOM BISMUTH CONTROL
 
-This record accompanies SI S12. It concerns a bare, unrelaxed, isolated
+This record accompanies Section S16. It concerns a bare, unrelaxed, isolated
 Bi(111) patch with scalar restricted PBE followed by GTH SOC. It is not
 self-consistent spinor DFT, an edge-relaxation study, or bulk convergence.
 
@@ -28,7 +28,8 @@ build configuration, method scripts and analytic tests. The qualified
 source archive and source-file hashes match the separately documented
 Linux platform controls. CP2K build products are not included. Moment
 caches are omitted because the replay reintegrates the printed Gaussians.
-Pending TZVP results are not included.
+The companion ../bismuth-basis96-validation/ directory contains the TZVP
+comparison. For the separate 48-atom restart comparison see ../platform-validation/README.txt.
 The source BASIS_MOLOPT_UZH symlink is archived as its regular-file
 contents, with the original versioned target recorded in the manifest.
 The small region-transfer supplement was archived after all three box

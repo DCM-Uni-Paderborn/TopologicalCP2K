@@ -1,8 +1,7 @@
 # Gaussian-band atomic signature comparison
 
 Verified 24 September 2026. Builds on `integer-signature-validation.md` and
-`atomic-signature-validation.md`. The CP2K research change is committed locally;
-no upstream implementation publication is implied by this manuscript record.
+`atomic-signature-validation.md`.
 
 ## Physical integration
 
@@ -77,7 +76,7 @@ the negative cases. The script is validation-only, not a CP2K dependency.
 - `gaussian-signature-debug-all-settings.log.gz`
 - `gaussian-signature-serial-witnesses.log`, `gaussian-signature-mpi-witnesses.log`
 - `gaussian-signature-serial-records.tar.gz`, `gaussian-signature-mpi-records.tar.gz`
-- `gaussian-signature-pretty.log.gz`, `check_atomic_witnesses.py`
+- `check_atomic_witnesses.py`
 
 Extract a records archive into an empty directory and run
 `python3 check_atomic_witnesses.py <directory>` without Python's -O option.
@@ -86,7 +85,6 @@ mapping sweep. The focused CP2K driver restricts directories to
 `UNIT/topology_(integer|atomic|wyckoff|band)_unittest|QS/regtest-little-group`.
 Serial uses one rank/two OpenMP threads, MPI two ranks/two threads, one BLAS
 thread and OMP_STACKSIZE=128M on local Apple ARM with GNU Fortran 16.1.0.
-`make_pretty.sh` passes and is idempotent on the tested source.
 
 ## Boundaries
 

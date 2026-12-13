@@ -2,8 +2,7 @@
 
 This is a separate serial, skew-specific numerical extension using Tacho
 symbolic analysis and BLAS. It is **not installed in the native CP2K path**.
-The native tree remains at checkpoint `5218a42573`; no public CP2K push is
-implied. The general indefinite solver is unchanged.
+The general indefinite solver is unchanged.
 
 ## Method
 

@@ -16,7 +16,7 @@ python3 validation/development/summarize_periodic_quadratic.py \
 This verifies all 171 member checksums and reads the raw CP2K output without
 extracting files. It independently recomputes the comparisons and the decomposition
 of each squared gap into energy and scaled chord residuals. It also checks the four
-expected input rejections, final regression totals, and successful make_pretty.
+expected input rejections and the final regression totals.
 The archive contains 2,987,919 uncompressed bytes, compressed to 668,105 bytes;
 its SHA-256 is
 `138a4bbd49dc16264daf1a5fcb3c3a865c95eb12ae54108fd6ebbfa2ca5d1ed8`.

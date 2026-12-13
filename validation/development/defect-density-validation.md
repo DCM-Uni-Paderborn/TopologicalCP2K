@@ -38,17 +38,16 @@ twelve Gamma band eigenvalues against the original printed SCF H/S matrices:
 After-errors cover serial and two-rank MPI runs and are limited by the printed
 eight-decimal-eV band precision. Seven new regressions include explicit-Gamma
 k-point counterparts that bypass the conversion. The new eigenvalue matcher
-rejects all four affected before-controls. The focused suite passes 35/35 serial
-and 58/58 MPI assertions; `make_pretty.sh --no-cache` passes all 13 changed files.
-No existing reference or numerical acceptance threshold was relaxed.
+rejects all four affected before-controls. The focused suite passes 35/35 serial and 58/58 MPI assertions.
 
 ## Evidence and replay
 
-The 155-file `silicon-defect-frozen-density-records.tar.gz` archive contains inputs,
-raw matrices and states, successful and failed density controls, test output,
-source snapshots, scripts, basis/potential files and SHA-256 checksums. Its SHA-256:
-
-`ee47ea30ace7122343dcf91db6d2dccecfb96aadb2f71a2b136e673ad15825ac`
+The [archive](silicon-defect-frozen-density-records.tar.gz) contains the
+pristine and displaced supercell matrices used in Fig. S2, the inputs,
+states, density controls, basis sets, potentials and analysis scripts.
+The [archive digest](defect-density-archive.json) identifies the package.
+The [silicon instructions](silicon-translation-validation.md) describe
+the restart convention and use of the shared pristine output.
 
 Recompute without CP2K using Python 3.14 and NumPy:
 
@@ -60,11 +59,8 @@ The successful replay verifies all file hashes, reconstructs the matrix referenc
 checks the known before-failures and verifies the post-fix regression summaries.
 It does not invoke an external Wannier or band-unfolding program.
 
-## Remaining scope
+## Interpretation
 
-These tests do not validate hybrid/nonlocal-exchange Gamma image densities or
-implicit-solvent state transfer. Collocated XC gradients retain the existing
-initialization guard. GAPW_XC band transfer is tested, but the quadratic adapter
-still permits GPW/GAPW only. Larger defective-cell and basis/cutoff/momentum studies,
-realistic converged SOC localizer classifications and multi-node scaling remain
-distinct tasks. The code correction is locally committed; no CP2K push is implied.
+The tests cover GPW, GAPW and GAPW_XC band transfer. The quadratic
+analysis uses GPW and GAPW only. The results do not test hybrid exchange
+or implicit solvent.

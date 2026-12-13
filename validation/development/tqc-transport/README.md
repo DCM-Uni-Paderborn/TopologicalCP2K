@@ -28,8 +28,8 @@ python validation/development/archive_tqc_transport.py . validation/development/
 To reproduce the native directory runs from the matching CP2K source checkout, use the standard
 `tests/do_regtest.py` driver with `--maxtasks 1 --timeout 180 --skip_unittests --ompthreads 2`,
 the exact directory as `--restrictdir`, and `--mpiranks 1`, `3` or `4` as above.
-Build-specific driver logs retain the full settings and executable directory. `make_pretty.sh`
-passes with zero failed checks. Mathematical sweeps use
+Build-specific driver logs retain the full settings and executable directory.
+Mathematical sweeps use
 `topology_symmetry_unittest.psmp --all-settings` and the focused debug executable.
 
 The archived `build-mpi/tqc-transport-probes/edge_collectives.f90` links against the matching

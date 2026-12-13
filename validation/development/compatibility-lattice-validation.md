@@ -91,7 +91,7 @@ The database-free unit variant disables the unit program's SPGLIB macro and
 links against the existing library; it is not a full no-SPGLIB build.
 
 Retained files with prefix `compatibility-lattice-` include compressed serial/MPI
-regtest and all-setting logs, instrumented tests, formatting checks and Gaussian
+regtest and all-setting logs, instrumented tests and Gaussian
 certificate archives. `verify_compatibility_quotients.py` requires SymPy 1.14.0
 only for independent validation. After extracting either certificate archive:
 

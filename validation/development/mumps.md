@@ -37,7 +37,7 @@ scaling, and must be measured for the intended systems.
 
 ## Reusable metric solutions
 
-The [quadratic pseudospectrum](../methods/properties/quadratic_pseudospectrum.md) uses the same
+The [quadratic pseudospectrum](quadratic_pseudospectrum.md) uses the same
 adapter for positive AO-overlap factors. `sparse_metric_start` checks the metric and retains its
 factorization; `sparse_metric_solve` executes MUMPS `JOB=3` for multiple right hand sides without
 refactorization. Realification also supports complex AO coefficients. The factors are reused for all
@@ -98,10 +98,7 @@ entire upstream CP2K test suite and multi-node scaling have not been validated b
 ## Backend selection
 
 The integration was tested with MPI MUMPS 5.9.1. PEXSI is already optional in CP2K, but its current
-CP2K adapter is a real DFT-density driver, not a general inertia service. The upstream
-[expert interface](https://pexsi.readthedocs.io/en/latest/tutorial.html) is a possible future
-backend; its distributed CSC conversion, ordering and supported matrix types need independent
-validation. It was not available in the local test installation.
+CP2K adapter is a real DFT-density driver, not a general inertia service.
 
 [oneMKL PARDISO](https://www.intel.com/content/www/us/en/docs/onemkl/developer-reference-fortran/2023-0/pardiso-iparm-parameter.html)
 also reports inertia for symmetric-indefinite systems. It is an attractive option where MKL is

@@ -28,14 +28,12 @@ hypotheses are not claimed for these Gaussian-projected operators.
   stays open. Neither dropping bands nor rescaling a reported gap can
   substitute for rebuilding and testing the whole localizer.
 
-The manuscript adds the covariant sign formula and a short interpretation;
-SI S7.12 / Table S15 contains all 15 exact-sign queries and further
-coordinate/metric diagnostics. All 21 queries, including the interpolation
-controls, are retained in the machine-readable summary.
+Section S9 compares the flattened spectra. The machine-readable summary
+contains all 15 exact-sign queries and six interpolation controls.
 
 ## Separate native-kernel checkpoint
 
-CP2K source snapshot: `43c53c9e09` (local research commit, no CP2K push).
+CP2K source snapshot: `43c53c9e09`.
 `localizer_flatten_dbcsr` computes scale*S*sign(S^-1*(H-E*S)) using existing
 Hotelling and Newton-Schulz routines and distributed realification.
 It requires a separately validated positive metric and resolved gap;
@@ -56,8 +54,7 @@ errors versus the known exact answer are:
 
 Invalid/singular inputs are rejected and H,S are unchanged. The ordinary
 test driver passes flattening, localizer and quadratic-DBCSR unit programs
-in both serial and MPI2 (3/3 each). `make_pretty.sh --no-cache` passes all
-five changed source/build-registration files. Logs and source are archived.
+in both serial and MPI2 (3/3 each). Logs and source are archived.
 
 ## Archive and replay
 
@@ -84,7 +81,3 @@ validation reruns mesh3 from the archive and checks its Pfaffian signs and
 gaps; larger cases retain their original complete analyses and hashes.
 The independent Pfaffian path uses orthogonal Hessenberg reduction and
 checks 32 small random matrices against a recursive reference.
-
-No previous archive is overwritten. Material inputs were run with the
-same full-band export implementation as the source snapshot; runtime
-commit banners can precede incremental rebuilds.

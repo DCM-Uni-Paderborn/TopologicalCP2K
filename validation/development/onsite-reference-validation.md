@@ -3,7 +3,6 @@
 Validated on 24--25 September 2026. Local CP2K research commit:
 `b009953c48aca2d46d01c64ed62ee3152b04402f`,
 `Match onsite representations with explicit reference spin lifts`.
-This source change has not been pushed to CP2K or presented as an upstream release.
 
 ## Quantitative evidence
 
@@ -102,7 +101,7 @@ in unchanged dependencies; no warning suppression was added.
 
 The compressed archive `onsite-reference-records.tar.gz` contains the exact
 fixture, complete serial/MPI/instrumented character output, final driver and
-build logs, formatting results and the changed source/documentation files.
+build logs and the changed source/documentation files.
 Paths are relative to the CP2K source root. Member SHA-256 hashes are in
 `onsite-reference-files.sha256`. After extracting the archive in a scratch
 directory, its numerical comparison can be rerun without CP2K:
@@ -134,7 +133,7 @@ Serial uses one rank, two threads and three concurrent tasks; MPI uses two
 ranks, two threads and two concurrent tasks. Both use OPENBLAS_NUM_THREADS=1,
 OMP_STACKSIZE=128M and the validated thread-safe OpenBLAS insertion library
 recorded in the logs. Each passes 179 assertions with zero failed or wrong
-tests. `./make_pretty.sh --no-cache` passes all three changed CP2K files.
+tests.
 
 All external programs, local reference sweeps and final official drivers
 finished successfully; this report does not infer success from partial output.

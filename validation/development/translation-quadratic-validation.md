@@ -64,15 +64,9 @@ python3 summarize_translation_quadratic.py translation-quadratic-records.tar.gz
 The printed JSON should match `translation-quadratic-summary.json`.
 The summary contains individual logs and distinguishes the MUMPS and dense
 metric modes; its repeated records must not be summed into new sample counts.
-Creating a fresh archive from the retained checkout uses:
 
-```sh
-python3 archive_translation_quadratic.py /path/to/cp2k new-records.tar.gz
-```
-
-The script refuses to overwrite an archive and requires the included source
-files to match the committed tree. With the recorded source and suitable
-serial/MPI CMake builds, run the native executables:
+With the recorded source and matching serial and MPI builds, run the
+native executables:
 
 ```sh
 env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 OMP_STACKSIZE=64M build-serial/bin/quadratic_pseudospectrum_unittest.ssmp
@@ -94,7 +88,7 @@ products use `(A-zS)^dagger S^-1 (A-zS)`. Replacing the adjoint with the forward
 operator or discarding the commutator of the Hermitian components changes the
 problem. Basis covariance and nonnormal negative controls test these points.
 
-Gaussian continuum unfolding is still separate work. A projected unitary
+The [Gaussian tests](gaussian-translation-validation.md) additionally measure projection leakage. A projected unitary
 translation generally leaves a nonnegative complement
 `S - T^dagger S^-1 T`. The projected quadratic norm alone omits leakage outside
 the Gaussian span. No translated Gaussian integrals, boundary smoothing,

@@ -4,7 +4,7 @@ Validated on 25 September 2026 with local CP2K commit
 `99cde3781dcce8eddee3159045b014ab8e44f724`. The commit adds an optional
 native reference test and documentation. It changes no production
 Hamiltonian, symmetry-reduction path, input keyword, reference energy or
-tolerance. The CP2K commit has not been pushed upstream.
+tolerance.
 
 ## Reference construction
 
@@ -103,14 +103,13 @@ runtime dependency.
 
 ## Evidence and replay
 
-`ebr-character-records.tar.gz` contains 319 files (27,484,519 bytes before
-compression): fixtures, original reference data, manifest, logs,
-instrumentation/formatting records, negative inputs, changed source files
+`ebr-character-records.tar.gz` contains the fixtures, original reference data, manifest, logs,
+instrumentation records, negative inputs, changed source files
 and the local commit patch. Every archived file was checked byte-for-byte
 against its source using SHA-256. See `ebr-character-files.sha256`,
 `ebr-character-archive-check.json` and `ebr-character-comparison.json`.
 This is targeted validation evidence, not a complete release source tree.
-After extraction into a fresh scratch directory, all 319 hashes were
+After extraction into a fresh scratch directory, all member hashes were
 checked again and the archived-log audit was byte-identical to the
 original summary. A fresh native serial run with the extracted fixture
 also reproduced every candidate multiplicity. The replay record is

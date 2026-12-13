@@ -80,7 +80,7 @@ or tolerances are changed to hide these failures.
   paths, positive/negative/multiple boundary crossings, exact accumulated winding,
   nonfinite/unwrapped inputs, invalid source indices and unchanged data on a
   budget failure.
-- `make_pretty.sh` passes. All-electron, SOC and k-point comparison tests run
+- All-electron, SOC and k-point comparison tests run
   with one BLAS thread and two OpenMP threads on Apple ARM/GNU Fortran 16.1.
   Test timing under concurrent local jobs is not a scaling benchmark.
 
@@ -101,7 +101,7 @@ porting the test. Do not reuse a directory with stale `.mmn` files for the nativ
 seeds, since their absence is itself checked.
 
 Compressed logs retain the serial/MPI focused and exporter drivers, full native
-and instrumented sweeps, replay output and prettify output. The records archive
+and instrumented sweeps and replay output. The records archive
 contains the fixture/replay inputs and symmetry/eigenvalue results, excluding
 regenerable wavefunction files and large overlap exports.
 

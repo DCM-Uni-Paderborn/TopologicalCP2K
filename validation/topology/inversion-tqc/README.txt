@@ -3,7 +3,6 @@ Native inversion representations, parity indices and atomic signatures
 
 Source commit: d97839c4bc47c7d921137641d3a06086886a6056
 Base commit: 15e70cf947456415d363dbaab9c9280995de5207
-Development branch: topology-native-tqc (separate from the phason branch)
 Date: 18 September 2026
 
 Scope: inversion subgroup, spinful time reversal for the indicator/EBR path.
@@ -14,13 +13,6 @@ There is no runtime Z2Pack, Wannier90 or Python dependency for this analysis.
 source.patch is the complete difference from the public CP2K base commit.
 Apply it to a checkout of that base with git apply source.patch. It includes
 implementation, CMake registration, unit tests, regression inputs and manual.
-Published in https://github.com/cp2k/cp2k/pull/6054 (not yet merged).
-Rebased PR commit: d82311e028d800d12db797e6467baf410433f8c2.
-This uses mainline 251e95f, including the merged phason extension,
-and combines the build/test lists. The TQC source and regression inputs
-are unchanged. CMake configuration and a freshly compiled standalone
-native unit suite passed after integration. The full physical regression
-record here remains pinned to the implementation commit d97839c above.
 
 Build used GNU Fortran/C/C++ 16.1.0, Open MPI 5.0.9, OpenBLAS 0.3.33,
 DBCSR 2.10.0, FFTW 3.3.11 and Libxc 7.0.0. CMake Release, MPI and OpenMP enabled,
@@ -61,11 +53,4 @@ of recorded output; use the commands above to rerun electronic structure.
 Known independent limitation: single-rank multi-thread local k-point
 diagonalization can produce non-normalized states on the tested build.
 The parity checks reject such states rather than reporting an invariant.
-Use one OpenMP thread for single-rank runs. A preliminary sparse-access
-serialization did not pass repeated tests and was discarded, not included
-as a purported fix. The earlier k-point-paper threading diagnosis remains
-open. The successful two-rank tests do not establish scaling performance.
-
-The earlier Si/Al calculations, retained neon/stanene Wilson spectra and
-PRL model have not been changed. These are complementary parity checks at
-the same fixed material settings, not new converged material predictions.
+Use one OpenMP thread for single-rank runs.

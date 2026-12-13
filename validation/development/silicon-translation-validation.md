@@ -1,6 +1,6 @@
 # Silicon translation validation
 
-This record supports the periodic Gaussian-translation section and SI S7.9/Table S12.
+These data support the silicon band and screening comparisons in Section S8.
 It is an algebraic/material control, not a momentum-, cutoff-, basis-, or defect-converged
 unfolding study.
 
@@ -37,11 +37,16 @@ four-rank column distribution. Focused suites pass 30/30 serial and 54/54 MPI te
 
 ## Reproduce
 
-The archive contains 212 checksummed files, including source snapshots, input
-generation/analysis scripts, original logs, printed H/S, bands and complex states.
-The companion JSON records the archive SHA-256. No build products or large restart
-checkpoints are included. Successful runs reused earlier converged densities;
-the input generator also supports fresh atomic guesses.
+Keep both silicon archives in the same directory. To avoid duplicating the
+pristine supercell output, `replay_silicon_translation.py` reads that
+one file from `silicon-defect-frozen-density-records.tar.gz` and checks
+its size and SHA-256 against the translation manifest. All other records
+for this replay are in `silicon-translation-records.tar.gz`.
+
+The historical runs reused converged densities. The archived restart
+filenames are now relative to their input directories. The manifests
+retain the original input hashes. For a fresh SCF calculation without
+the earlier checkpoints, use the generator below with an atomic guess.
 
 Run the independent replay with Python and NumPy:
 
@@ -61,5 +66,5 @@ python3 build-serial/check_silicon_translation.py si-mpi --pristine-only \
   --solver ITERATIVE --ranks 2
 ```
 
-Defective-Si/shifted-ghost cases in the generator are future test scaffolding and
-are not included as completed results in this record.
+The [displaced Si comparison](defect-density-validation.md) includes the
+shifted ghost basis used for Fig. S2.

@@ -77,11 +77,9 @@ the expected-vector extents explicitly at each k point and deallocates them
 after use. The reference matrices and their physical values were not modified.
 No upstream compiler bug report or fix is asserted by this observation.
 
-## Remaining requirements
+## Interpretation
 
-This is an atomic signature generator for explicit k sets, not an EBR
-elementarity classifier or a new production input mode. A general workflow
-still needs reciprocal-stratum coverage, integer-lattice and nonnegative
-solvability, elementarity/equivalence analysis, and matching of the reference
-convention to actual Gaussian-band data. Neither equality of sampled signatures
-nor a nonnegative atomic signature decomposition proves a trivial Bloch bundle.
+The signature matrix uses explicit k sets. See the [integer constraints](integer-signature-validation.md)
+and [automatic sampling](automatic-sampling-validation.md) for the corresponding
+solvability and sampling tests. Neither equality of sampled signatures nor a
+nonnegative atomic decomposition proves a trivial Bloch bundle.

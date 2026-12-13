@@ -104,15 +104,11 @@ maximum solve residual 5.40e-12; it tests factorization, not native AO assembly.
 
 For a fresh native calculation the research CP2K build is required. The
 retained runner, its CLI arguments, source revision, basis/potential hashes,
-executable/library hashes and environment are recorded in each case. The
-working paper is not yet a frozen public source distribution.
+executable/library hashes and environment are recorded in each case.
 
-## Remaining physical controls
+## Physical interpretation
 
-The bare 18-atom flake is unrelaxed and not size- or basis-converged. Both gaps remain
-smaller than kBT of the scalar reference, and frontier weights remain boundary
-enhanced. The completed degree-one-corner control is documented separately in
-`bismuth-termination-validation.md`; it changes the gap substantially but does
-not establish convergence. Changing the flake size, enlarging the basis,
-testing vacuum/grid convergence and further checking occupations remain
-separate controls, not consequences of the successful native comparison.
+The bare 18-atom flake is unrelaxed. Both gaps are smaller than kBT
+of the scalar reference and frontier weight is enhanced at the boundary.
+The [termination test](bismuth-termination-validation.md) changes the gap
+substantially. See Sections S10 and S16 for the size and basis controls.

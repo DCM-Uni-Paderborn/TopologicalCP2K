@@ -1,7 +1,7 @@
 # Full invariant-torus character validation
 
 Validated on 25 September 2026 with local CP2K commit
-`77e51c818026749b0bb5a779a2ed80fecce5ddf0`. No CP2K push was made.
+`77e51c818026749b0bb5a779a2ed80fecce5ddf0`.
 This extends the site-resolved EBR comparison with a production diagnostic,
 not with a canonical EBR-label or Bloch-bundle classifier. It changes no
 Hamiltonian, input keyword, energy reference or test tolerance.
@@ -92,11 +92,11 @@ occupied bands, and are not permission to merge Bloch bundles.
 Use the fixture and original reference data archived in
 `ebr-character-records.tar.gz`. The companion
 `fourier-character-records.tar.gz` retains the current fixture, changed
-source files and patch, build/format/test logs, Gaussian detail outputs,
+source files and patch, build and test logs, Gaussian detail outputs,
 negative fixtures, audit scripts and a SHA-256 manifest. It is an evidence
 archive, not a standalone CP2K source distribution. Restore it under a
 matching source checkout with the dependencies recorded in the environment
-JSON. The CP2K branch has not been published.
+JSON.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 OMP_STACKSIZE=64M \
@@ -124,13 +124,10 @@ checks the supplied EBR fixtures for all 230 ordinary groups.
 The evidence includes ordinary EBR matching, not grey EBR-reference
 certification, canonical onsite labels, elementarity of the 63 unmatched
 native columns, global connectivity, converged material topology, or
-multi-node performance. `make_pretty.sh --no-cache` passed all six
-changed CP2K files. No regression reference values were edited.
+multi-node performance.
 
-The evidence archive contains 232 files (39,216,301 uncompressed bytes;
-2,459,290 compressed bytes). Its SHA-256 is
-`5ab7973e87ae4af0b20bd1285b161619816e5a5ffe43042206f9d8680bc6f35a`.
-A fresh temporary extraction verifies all 232 file hashes and reruns the
+The [archive manifest](fourier-character-archive-check.json) gives the
+package size and SHA-256. The replay verifies all member hashes and reruns the
 native fixture and the independent log audit successfully. The replay
 again finds 378 equal-function candidate sets and the serial residual
 3.97399e-15; the owned temporary directory is removed afterward.

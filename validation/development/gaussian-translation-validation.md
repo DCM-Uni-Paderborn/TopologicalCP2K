@@ -14,8 +14,7 @@ manifest. Archive SHA-256:
 e91be13a10c0c8751f1aaca3d09fc6335e878cffcd2f8a61ec1ffc229c65228e
 ```
 
-The manifest records the local implementation checkpoint. This is not an upstream
-release or a CP2K push. Source snapshots reflect the final formatted implementation;
+The manifest records the implementation checkpoint. Source snapshots reflect the final formatted implementation;
 binary banners may identify its preceding checkpoint with local modifications.
 Earlier translation-model and periodic-torus archives are retained separately.
 

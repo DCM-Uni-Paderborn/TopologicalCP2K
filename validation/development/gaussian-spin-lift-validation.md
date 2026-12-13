@@ -4,8 +4,6 @@ Date: 2026-09-24
 
 Implementation: local CP2K commit `1a84c86d65753221fda8c18f9c54cc8044bf141b`,
 parent `590d9ee878dae35a33497263a55f821421582715`.
-The CP2K branch has not been pushed. This report and the manuscript
-are synchronized only to the private paper repository.
 
 ## Defect and correction
 
@@ -42,7 +40,7 @@ The new directory-regtest input `neon-spin-lift.inp` uses:
 
 The parent executable fails **at the product-law check**, after passing
 metric and subspace closure. The before/after input differs only by
-prettify whitespace and keyword ordering, not physical settings. Direct-run results:
+whitespace and keyword ordering, not physical settings. Direct-run results:
 
 | Quantity | Parent | Shared lifts |
 | --- | ---: | ---: |
@@ -84,8 +82,6 @@ excluded states; that guard was not changed either.
 ## Verification
 
 - Both serial and MPI executables rebuilt.
-- `make_pretty.sh --no-cache` on the five changed files: 5 checked,
-  0 failed.
 - Standard drivers: **179/179** assertions in SSMP (one rank, two OMP
   threads) and PSMP (two ranks, two OMP threads each).
 - Selection: eight topology unit programs, 135 Gaussian little-group
@@ -105,13 +101,11 @@ excluded states; that guard was not changed either.
 
 The log archive includes the parent failure, direct fixed run, final
 serial/MPI driver logs and new-case outputs, the focused unit result,
-prettify/build logs and the independent lift diagnostic. It deliberately
+build logs and the independent lift diagnostic. It deliberately
 retains unsuccessful convergence probes for traceability.
 
-## Remaining scope
+## Interpretation
 
-This fixes production Gaussian SOC sewing in the current topology
-branch. It does not supply automatic canonical EBR naming, a full
-magnetic SCF treatment or general band connectivity. The independent
-all-space-group character correspondence and the real-space site
-catalogue remain the basis for the next EBR-identification step.
+The common spin lift restores the product law for Gaussian SOC sewing.
+This comparison does not assign canonical EBR labels or establish global
+band connectivity.

@@ -1,5 +1,5 @@
 {
-  "archive_sha256": "c795f16262d964de9a4d8ff4331b2833bab8416572d21820f14ea8a76a0a5f0f",
+  "archive_sha256": "cd3d04fbf2e6f9728426e0fd5a8f167c28d2662e75ef4de96a108a48b12d8764",
   "source_sha256": {
     "build-mpi/localizer-final-10-1.log": "13c3616a1dc9250fbc275249a5d2b7e0afecec77fc0648b878749eda11cf9844",
     "build-mpi/localizer-final-10-2.log": "f97d6b9454cbce04d850eb74cf71158849a54189c14a3d379b5d5c118b8b0088",
@@ -25,8 +25,8 @@
     "build-mpi/quadratic-bismuth-GPW-ITERATIVE-1_0.states": "f7d07a12d108db178e3899a03f44926b65579b74ce972e36512a84f891332484",
     "build-mpi/quadratic-bismuth-GAPW-DENSE-1_0.states": "a5a0eb6ee0b2b0aeb33383fe8a3f64aec787350f57df6258891b2f51285f19b5",
     "build-mpi/quadratic-bismuth-GAPW-ITERATIVE-1_0.states": "f7d07a12d108db178e3899a03f44926b65579b74ce972e36512a84f891332484",
-    "build-serial/torus-converged-kpoints.inp": "d9dec5580f8e77950b0aca281f847a81a9df2a0bc4ff2e467574d9a9521eaa3c",
-    "build-serial/torus-converged-supercell.inp": "f6bcb5de36ed673a4c83351b1126776fd68100a67bdac5e32b1f78ecd3fcf432",
+    "build-serial/torus-converged-kpoints.inp": "869a2d7bcf3a897aa6faa7b051f196f4c41dd01a1000cbbc1004c3f7509b0f1c",
+    "build-serial/torus-converged-supercell.inp": "5d291fbe1703230b93b9d42f760cdb815c19abb2d19db06bda61c5b7e9ea7daf",
     "build-serial/torus-converged-kpoints.out": "9293e6a7c284f123cb0c567c5ed1416ef2df348ac455fb7f6413d65dcb59ac89",
     "build-serial/torus-converged-supercell.out": "fe89d6bf52021d60cb8c7cf3688cfd9b23c1f572851727362eff7f8508999117",
     "tests/QS/regtest-spectral-localizer/torus-common.inc": "e7257cab4f8281ed67a319e7d434f8277119840d792b414f0085d2da176ba510",

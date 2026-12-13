@@ -15,9 +15,7 @@ acceptance ratio and the 1e-10 solve-residual threshold unchanged.
   The original dependency fails six scale/permutation variants; the corrected
   dependency resolves all six, with largest residual 1.86e-15.
 - The native sparse unit program passes on two and four MPI ranks. The MPI
-  localizer directory passes 45/45 dense and 29/29 MUMPS/Tacho checks. Formatting
-  passes all three changed CP2K files. Serial builds do not link Tacho and were
-  not rerun for this dependency-only change.
+  localizer directory passes 45/45 dense and 29/29 MUMPS/Tacho checks.
 - All 33 original material queries were repeated with the rebuilt CP2K library
   and the process-local thread-safe BLAS. All spectral gaps are unchanged.
   All 27 cases resolved both before and after retain their index. N=3 DZVP,

@@ -1,8 +1,6 @@
 # Character-level reference correspondence
 
-Validated on 24 September 2026 in the local spectral-localizer research tree.
-The CP2K change is committed locally as `590d9ee878`; it has not been pushed
-or presented as an upstream release. The manuscript repository remains private.
+Reference calculations use CP2K revision `590d9ee878`.
 
 ## Results
 
@@ -19,7 +17,6 @@ or presented as an upstream release. The manuscript repository remains private.
 - Official local drivers: SSMP 173/173 and MPI 173/173, including eight
   native unit programs, 129 Gaussian little-group assertions and 36 existing
   topology/export/k-point assertions. No physical references were changed.
-- `./make_pretty.sh --no-cache` passed on all five changed CP2K files.
 
 These are character/algebra and existing Gaussian integration tests, not
 230 converged DFT material calculations or a multi-node scaling study.

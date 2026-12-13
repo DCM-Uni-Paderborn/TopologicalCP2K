@@ -44,7 +44,7 @@ software used for each calculation.
 | S3 | Chern pairings and phasons | [Cross-geometry overlaps and pumps](validation/topology/native-phasons) |
 | S4 | Inversion and orbital signatures | [Parity and inversion tests](validation/topology/inversion-tqc) |
 | S5 | Crystalline representations | [Little groups](validation/development/little-group-validation.md) · [Spin lifts](validation/development/gaussian-spin-lift-validation.md) · [Wyckoff families](validation/development/wyckoff-validation.md) · [See the detailed index below](#crystalline-representations) |
-| S6 | Bloch conductivity | [Full and symmetry-reduced response](validation/development/bloch-response-summary.md) |
+| S6 | Bloch conductivity | [2000 Ry Ne inputs](validation/development/bloch-kubo) · [Full and symmetry-reduced response](validation/development/bloch-response-summary.md) |
 | S7 | Localizer factorizations | [Dense and sparse comparisons](validation/development/solver-test-validation.md) · [Native DBCSR](validation/development/native-dbcsr) · [MUMPS](validation/development/mumps.md) · [Tacho](validation/development/tacho.md) · [Data](validation/development/solver-test-records.tar.gz) |
 | S8 | Quadratic states and translations | [Molecular states](validation/development/quadratic_pseudospectrum.md) · [Periodic cells](validation/development/periodic-quadratic-validation.md) · [Model translations](validation/development/translation-quadratic-validation.md) · [Finite Gaussian basis](validation/development/gaussian-translation-validation.md) · [Periodic Gaussian basis](validation/development/torus-translation-validation.md) · [Silicon](validation/development/silicon-translation-validation.md) · [Frozen density](validation/development/defect-density-validation.md) |
 | S9 | Stanene and periodic localizers | [Electronic reference](validation/development/stanene-localizer-validation.md) · [Spin–orbit comparison](validation/development/stanene-soc-validation.md) · [Flattening](validation/development/stanene-flattening-validation.md) · [Native solver](validation/development/native-flattening-validation.md) · [Size](validation/development/stanene-convergence) · [Basis and mesh](validation/development/stanene-separated-controls) |
@@ -127,9 +127,23 @@ article or `supporting_information.tex` for the supplementary material.
 
 ## Reproduce the numerical comparisons
 
-The section index above identifies the relevant records. The README files
-in the individual directories describe how to run each comparison. NumPy and SciPy are used by most independent
-matrix readers, Matplotlib by the plotting scripts, and SymPy by selected
+Use the basis sets and potentials named in each input. When they are
+not bundled, set `CP2K_DATA_DIR` to the matching CP2K `data` directory.
+Run each input from its own directory so relative includes resolve correctly.
+
+For a new calculation with the archived S11 helium inputs, copy
+[helium.nnkp](validation/topology/inversion-tqc/regression/helium.nnkp)
+into the run directory and set `NNKP_FILE helium.nnkp` in a working copy
+of the input. The original inputs record the location on the machine
+used for the calculation. Replaying the stored results needs no edits.
+
+For S8, keep the two silicon archives together. The pristine supercell
+output is stored once in the displaced-Si archive and verified by both
+[replays](validation/development/silicon-translation-validation.md).
+For the matched Bi restart in S14, see the [wavefunction source](validation/development/platform-validation/README.txt).
+
+NumPy and SciPy are used by most independent matrix readers,
+Matplotlib by the plotting scripts, and SymPy by selected
 exact-integer checks. Z2Pack is optional for the external Wilson comparison.
 These analysis dependencies are separate from CP2K runtime dependencies.
 

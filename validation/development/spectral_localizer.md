@@ -134,7 +134,7 @@ additional keyword is needed for these distinctions.
 Dense memory is quadratic and time cubic; this path is the small-system oracle, not a scalable
 solver.
 
-`MUMPS` requires an MPI build with [MUMPS](../../technologies/mumps.md). It checks Hermiticity
+`MUMPS` requires an MPI build with [MUMPS](mumps.md). It checks Hermiticity
 before converting the distributed blocks to lower-triangular coordinates. Realification of complex
 Hermitian matrices doubles their dimension and duplicates their inertia; the index compensates for
 this duplication. There is no dense gather and no $S^{-1/2}$.
@@ -157,7 +157,7 @@ CP2K/DBCSR and application buffers and is not whole-process RSS. Sparse fill-in 
 root front can limit MPI scaling; sparse is not automatically faster for small systems.
 
 The `MUMPS` backend covers class A, including complex SOC matrices. For `INVARIANT Z2`, use
-`SOLVER DENSE` or optional [`SOLVER TACHO`](../../technologies/tacho.md). Ordinary symmetric inertia
+`SOLVER DENSE` or optional [`SOLVER TACHO`](tacho.md). Ordinary symmetric inertia
 does not determine a Pfaffian sign. Tacho applies the AII basis transformation and skew-LDL
 factorization sparsely, with explicit permutation signs and atomic-reference orientation. Pfaffian
 factors reside on the source rank, not across MPI ranks. Factorization solve-probe residuals and
@@ -420,5 +420,5 @@ have the requested symmetry. A reduced SCF calculation alone is not evidence of 
 
 The final response still sums the full mesh with explicit weights and rotated tensors, not an
 irreducible scalar-weight approximation. Dense target matrix work and replicated arrays remain, so
-the smaller diagonalization count is not a claim of proportional time or memory savings. This path
-is not yet connected to Wilson links, general TQC irreps/EBRs or localizer point-orbits.
+the smaller diagonalization count is not a claim of proportional time or memory savings. See [the link comparison](property-links/) for the separate
+Wilson analysis.

@@ -1,6 +1,6 @@
 # Native Little-Group Validation
 
-Recorded 24 September 2026 in `/Users/tkuehne/cp2k-spectral-localizer`.
+Section S5 covers the little-group and compatibility calculations.
 These are algebra and operator-integration tests, not a materials survey.
 
 ## Executable Evidence

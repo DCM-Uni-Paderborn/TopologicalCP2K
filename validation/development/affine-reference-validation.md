@@ -1,8 +1,7 @@
 # Affine-reference and site-resolved EBR validation
 
 Date: 2026-09-24. CP2K source: local commit
-`f8961d2c10474882aff067d3719891c8a0f20016`, branch
-`feature/spectral-localizer`. The CP2K branch has not been pushed.
+`f8961d2c10474882aff067d3719891c8a0f20016`.
 
 ## Method
 
@@ -71,8 +70,6 @@ The reference CSV files are not redistributed in this manuscript repository.
   six native unit programs, 129 Gaussian little-group assertions, and 36
   existing topology/export/k-point assertions. No physical reference value
   was changed. The preliminary runs also passed 171/171 in each build.
-- `make_pretty.sh --no-cache` checks all four changed CP2K files: 4 checked,
-  0 failed. `git diff --check` is clean.
 
 The instrumented files are `topology_wyckoff.F` and the native site/Wyckoff
 test programs, compiled with GNU Fortran 16.1.0 using `-O1 -g -fcheck=all
@@ -107,18 +104,14 @@ preload. The final work directories are
 
 Retained evidence includes the preparation/comparison scripts, compressed
 final native and driver logs, source hashes, comparison JSON, instrumented
-compile/link commands, rejection-test output and formatting log. The numeric
+compile/link commands, rejection-test output. The numeric
 fixture is reproducible from the pinned sources, not a runtime dependency.
 
-## Boundaries and next step
+## Interpretation
 
 Matching geometry and band dimensions is stronger than aggregate counts,
 but does not distinguish different onsite irreps of the same dimension or
 prove their complete induced characters. It must not be advertised as
-canonical EBR-by-EBR identification. The next step is character-level
-correspondence, including double-group factor conventions and antiunitary
-corepresentations, followed by attaching validated canonical metadata to
-Gaussian-band analysis. A generator for which no composite witness was found
+canonical EBR-by-EBR identification. See the [character comparison](character-reference-validation.md)
+for the double-group conventions and antiunitary corepresentations. A generator for which no composite witness was found
 is not declared elementary merely because its dimension matches a table.
-Material gap/isolation, complete reciprocal connectivity, transport and
-large-system topological validation remain separate obligations.

@@ -49,7 +49,7 @@ difference is 1.40e-13 Ha. The run uses 66 shifted factorizations and
 
 The small 2x2-SCF/2x2-torus fixture has independent and native gaps
 differing by 2.19e-12 Ha. Two new ordinary inputs cover dense and Tacho
-execution. After make_pretty, the localizer driver passes 37/37 serial
+execution. The localizer driver passes 37/37 serial
 and 62/62 two-rank MPI assertions (including MUMPS/Tacho). The earlier
 two-rank localizer/quadratic run passes all 62 assertions, with no
 changes to the old references. These counts overlap and must not be
@@ -63,8 +63,7 @@ summed as independent tests.
 It contains literal inputs, all corrected outputs, both complete Bloch
 datasets, before/after dense matrix dumps, basis/potential data,
 source snapshots, build caches, regression inputs and research scripts.
-The source snapshot is local CP2K commit `9891c230a0`; no CP2K push is
-implied. Temporary matrix-output instrumentation was removed.
+The source snapshot is `9891c230a0`. Temporary matrix-output instrumentation was removed.
 
 With Python, NumPy and SciPy:
 
@@ -76,5 +75,5 @@ The replay verifies each member hash, reconstructs both complete Bloch
 localizers, compares before/after AO matrices, checks the independent
 Pfaffian, and validates corrected serial/dense/sparse agreement. The
 summary CSV distinguishes corrected queries from the retained negative
-control. Earlier `stanene-localizer-{dzvp,tzvp}` archives remain useful
-for the unchanged Wilson references and explicitly historical output.
+control. The [Wilson references](stanene-localizer-validation.md)
+use the same electronic settings and are independent of this correction.

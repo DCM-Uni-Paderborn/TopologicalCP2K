@@ -2,8 +2,7 @@
 
 Validated on 25 September 2026. Local CP2K commit
 `4fced6f5554b5c6535fc22934a05ef5579324fba` retains the onsite data used by
-the actual Gaussian atomic-signature path. The CP2K commit is local only;
-this record does not imply an upstream release or a new pull request.
+the Gaussian atomic-signature analysis.
 
 ## Production change
 

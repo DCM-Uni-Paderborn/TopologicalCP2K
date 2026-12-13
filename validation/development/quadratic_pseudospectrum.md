@@ -124,7 +124,7 @@ diagnostic, **not translation-operator band unfolding** or a topological invaria
   S-orthonormal trial space, reusable Cholesky metric factors and LAPACK diagonalization. Memory is
   quadratic, runtime cubic. It requires neither MUMPS nor Tacho.
 - `SOLVER ITERATIVE` uses DBCSR block products to apply $A_jS^{-1}A_j$ without forming $Q$, $S^{-1}$
-  or $S^{-1/2}$. An MPI build with [MUMPS](../../technologies/mumps.md) is required. Sparse positive
+  or $S^{-1/2}$. An MPI build with [MUMPS](mumps.md) is required. Sparse positive
   metric factors are validated once and reused across all products and queries. No PARDISO is
   needed. A complex restarted block Rayleigh-Ritz iteration expands preconditioned residuals and
   performs double S-metric reorthogonalization. Thick restarts retain additional low Ritz vectors to

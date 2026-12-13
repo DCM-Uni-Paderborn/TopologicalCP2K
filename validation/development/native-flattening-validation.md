@@ -59,8 +59,7 @@ on serial and two/four MPI ranks. Negative tests include an indefinite metric
 and a near-zero spectral mode. The four-rank sparse test uses a column grid.
 
 The final directory driver passes 45/45 serial and 74/74 two-rank MPI
-assertions, the latter including MUMPS and Tacho. Formatting passes all 54
-selected files. Existing unflattened regression references are unchanged.
+assertions, the latter including MUMPS and Tacho.
 
 ## Reproduction
 

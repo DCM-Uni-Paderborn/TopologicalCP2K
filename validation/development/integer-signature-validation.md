@@ -66,7 +66,6 @@ These are local observed test costs, not performance guarantees.
 The analytic matrix driver also passes without its SPGLIB preprocessor option.
 It remains linked to the existing CP2K library, so this is not evidence of a
 complete no-SPGLIB build. The integer kernel itself has no SPGLIB calls.
-`make_pretty.sh` and `git diff --check` pass. No physical reference values changed.
 
 ## Retained logs
 
@@ -77,7 +76,6 @@ complete no-SPGLIB build. The integer kernel itself has no SPGLIB calls.
 - `integer-signature-mpi-regtests.log.gz`
 - `integer-signature-debug.log`
 - `integer-atomic-no-database.log`
-- `integer-signature-pretty.log`
 
 The first release sweeps precede the added printed integer-check totals; their
 source already contains all integer checks. The debug sweep prints the totals,

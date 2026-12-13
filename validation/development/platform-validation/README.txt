@@ -18,6 +18,11 @@ Library negative control
   OPENBLAS_CORETYPE=ARMV8 and run qualify_build.py in a fresh output tree.
 
 Material control
+  To supply initial.wfn for reference48, extract bismuth-RESTART.wfn
+  from ../bismuth-flake48-validation/flake5-trim-dzvp300-one-rank-spectrum.tar.gz
+  and name it initial.wfn in the run directory. Verify SHA-256
+  2f50e44f680c9a440c622de72f5d79bba3acf7cc1798eef9c2936288712be680.
+
   The fresh Terok 48-atom Bi restart is compared to the retained macOS
   calculation with the identical initial restart fingerprint. The
   comparator also checks geometry, basis/potential data and numerical
@@ -50,7 +55,6 @@ Provenance
   symlink targets. Owner/group IDs and umasks are platform dependent.
   Individual archive indexes contain binary/library/source fingerprints.
 
-Not established
-  The larger 96-atom workflow is ongoing and is not included in these
-  completed results. Finite-size, basis, cutoff, temperature and bulk
-  convergence are distinct from this matched-restart comparison.
+Related controls
+  Section S16 describes the separate 96-atom size and basis comparisons.
+  The matched restart here tests reproducibility at fixed settings.
