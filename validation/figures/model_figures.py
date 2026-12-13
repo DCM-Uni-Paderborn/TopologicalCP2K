@@ -9,7 +9,7 @@ import numpy as np
 
 PROJECT = Path(__file__).resolve().parents[2]
 OUT = PROJECT / "figures"
-SI = (PROJECT / "supporting_information.tex").read_text()
+DATA = Path(__file__).resolve().parent
 BLUE, RED, GREY = "#086989", "#ac2145", "#535c68"
 mpl.rcParams.update(
     {
@@ -135,33 +135,17 @@ def chern():
     plt.close(fig)
 
 
-def table(name):
-    block = SI.split(r"\label{tab:" + name + "}")[0].rsplit(r"\midrule", 1)[1]
-    return [
-        [v.strip().replace("$", "").replace(r"^{\dagger}", "") for v in row.split("&")]
-        for row in block.split(r"\bottomrule")[0].split(r"\\")
-        if "&" in row
-    ]
-
-
 def localizers():
-    bands = []
-    for label, n, scale, nu, gap in table("si-stanene-flattening"):
-        if label == "DZVP/200 Ry" and float(scale) in (1, 1.25):
-            bands.append((int(n), float(scale), int(nu), float(gap)))
-    for label, _, g1, g2, _ in table("si-stanene-large-torus"):
-        if label.startswith("DZVP"):
-            n = int(label.split("=")[1])
-            bands.extend([(n, 1, 1, float(g1)), (n, 1.25, 1, float(g2))])
-    bi = np.array(table("bi96-bases"), float)
-    assert len(bands) == 16 and bi.shape == (9, 5)
+    bands = np.loadtxt(DATA / "stanene-localizer.csv", delimiter=",", skiprows=1)
+    bi = np.loadtxt(DATA / "bismuth-localizer.csv", delimiter=",", skiprows=1)
+    assert bands.shape == (16, 4) and bi.shape == (9, 5)
     print("Stanene:", bands)
     print("Bi disagreement:", bi[bi[:, 2] != bi[:, 4]])
     fig, (a, b) = plt.subplots(
         1, 2, figsize=(7.2, 3.2), layout="constrained", gridspec_kw={"wspace": 0.025}
     )
     for i, (scale, color, shape) in enumerate([(1, BLUE, "o"), (1.25, RED, "s")]):
-        sample = np.array([r for r in bands if r[1] == scale])
+        sample = bands[bands[:, 1] == scale]
         for ax, x, y, indices, label in [
             (a, sample[:, 0], sample[:, 3], sample[:, 2], rf"$\eta/\Delta={scale}$"),
             (

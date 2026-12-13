@@ -1,17 +1,15 @@
-# Topological Systems with CP2K
+# Electronic topology and transport in CP2K: From Wilson loops to spectral localizers
 
-Manuscript, supplementary material and reproducibility data for
-*Topological Systems with CP2K*, prepared for **APL Computational Physics**.
+Inputs, numerical results and analysis programs for the article and its
+supplementary material. The [section index](#data-by-section) maps each
+calculation to its records. The [figure guide](#figures-and-numerical-examples)
+explains how to reproduce all seven plots.
 
 Thomas D. Kühne, Alexander Cerjan, Vladislav Efremkin,
 Hermann Schulz-Baldes and Emil Prodan.
 Correspondence to Thomas D. Kühne, <tkuehne@cp2k.org>.
 
-## Article
-
-- [Main article](main.pdf)
-- [Supplementary material](supporting_information.pdf)
-- [Alternative text for the article figures and table](alt-text.txt)
+## Scope
 
 The article develops a common nonorthogonal Gaussian-orbital representation
 for Kubo transport, Wilson-loop analysis, finite and periodic Chern
@@ -32,10 +30,8 @@ operators, solver agreement, symmetry reconstruction or finite-size effects.
 
 The section numbers refer to the supplementary material. Each link leads
 to the relevant data, analysis or instructions for reproducing the result.
-The article sources are in [main.tex](main.tex), [sections](sections) and
-[references.tex](references.tex). The [supplementary material](supporting_information.tex)
-contains the numerical settings. Individual records identify the exact
-software used for each calculation.
+Individual records identify the exact software and numerical settings
+used for each calculation.
 
 | Section | Subject | Data and methods |
 | --- | --- | --- |
@@ -57,7 +53,7 @@ software used for each calculation.
 | S14 | Independent verification | [Rebuilds and matrix comparisons](validation/development/source-freeze) · [Cross-platform checks and OpenBLAS configuration](validation/development/platform-validation) |
 | S15 | Three-dimensional localizers | [Finite systems](validation/development/localizer-3d-evidence.tar.gz) · [Periodic systems](validation/development/torus-closure-validation) |
 | S16 | 96-atom bismuth flake | [Size comparison](validation/development/bismuth-size96-validation) · [DZVP and TZVP](validation/development/bismuth-basis96-validation) |
-| S17 | Summary | [Synthesis of S2–S16, no additional dataset](supporting_information.tex) |
+| S17 | Summary | Synthesis of S2–S16, no additional dataset |
 
 ### Crystalline representations
 
@@ -74,14 +70,16 @@ Section S5 combines several independent comparisons.
 
 ### Figures and numerical examples
 
-The [Wilson plots](validation/topology/plot_wilson.py) reproduce Fig. 1.
-To regenerate the other figures, run these scripts from the repository
-root with Python 3.12, NumPy and Matplotlib. The scripts check the
-numerical results before writing the plots to `figures/`.
+Run the scripts from the repository root with Python 3.12 or later,
+NumPy and Matplotlib. They write the plots to [figures/](figures/).
+Figure 3 uses the DZVP stanene results at two scales from Tables S17
+and S20 and the two basis sets for the Bi flake from Table S31.
+The CSV files include the units in their column names.
 
 | Figures | Calculation or data | Command |
 | --- | --- | --- |
-| 2, 3 and S3 | Open lattice, stanene and Bi data from the supplementary tables, Hall response | `python3 validation/figures/model_figures.py` |
+| 1 | [Neon and stanene Wilson spectra](validation/topology/README.md) | `python3 validation/topology/plot_wilson.py` |
+| 2, 3 and S3 | [Open lattice and Hall response](validation/development/real-space-chern/serial.out), [stanene](validation/figures/stanene-localizer.csv) and [Bi](validation/figures/bismuth-localizer.csv) localizer data | `python3 validation/figures/model_figures.py` |
 | 4 | Bi [gap map](validation/figures/bismuth-map.json) and [Pfaffian cut](validation/figures/bismuth-line.json) | `python3 validation/figures/plot_bismuth.py` |
 | S1 | Bound state and quadratic gap of a chain with one defect | `python3 validation/figures/defect_state.py` |
 | S2 | Momentum weights from the retained Si translation matrices | `python3 validation/figures/silicon_unfolding.py` |
@@ -109,21 +107,6 @@ standalone complex dot-product test. On the tested ARM64 system with
 OpenBLAS 0.3.26, automatic kernel selection produced an incorrect conjugated
 dot product. Setting `OPENBLAS_CORETYPE=ARMV8` for those test processes
 restored the analytic result. This setting is specific to that configuration.
-
-## Build the documents
-
-Use a TeX Live installation with `latexmk`, `pdflatex`, `revtex4-2` and
-the standard mathematics, graphics, table and hyperlink packages.
-From the repository root, run
-
-```sh
-make check
-```
-
-This builds both PDFs and checks the LaTeX logs for errors, undefined or
-multiply defined references and overfull boxes. Auxiliary files stay in
-the ignored `.build/` directory. On Overleaf, select `main.tex` for the
-article or `supporting_information.tex` for the supplementary material.
 
 ## Reproduce the numerical comparisons
 

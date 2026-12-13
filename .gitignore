@@ -1,4 +1,10 @@
 /.build/
+# Manuscript and supplementary material are maintained on Overleaf.
+*.tex
+/main.pdf
+/supporting_information.pdf
+/sections/
+/alt-text.txt
 /*.aux
 /*.fdb_latexmk
 /*.fls

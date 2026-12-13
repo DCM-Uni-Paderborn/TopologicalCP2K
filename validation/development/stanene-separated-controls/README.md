@@ -70,8 +70,9 @@ With NumPy and SciPy installed, append
 three complete-band gap/Pfaffian calculations through a native Tacho-enabled
 library. The replay verifies every archive member, fresh-versus-prior controls,
 constant buckling, gap/residual acceptance and the converged Wilson output.
-It also regenerates `table.tex` and `comparisons.json` byte for byte from
-`summary.json`. The table is included directly by the Supporting Information.
+It also regenerates the supplementary table and `comparisons.json` from
+`summary.json`. The replay checks the table against its SHA-256 digest
+in `index.json` and compares the numerical results byte for byte.
 
 The existing small-volume counterexamples remain in the preceding archives.
 These numerical controls do not establish a complete-basis limit, asymptotic

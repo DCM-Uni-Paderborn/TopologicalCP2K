@@ -124,8 +124,8 @@ def main():
         script = target / "summarize.py"
         script.write_text(member(methods, "scripts/summarize_stanene_controls.py", False))
         subprocess.run([sys.executable, str(script), str(target)], check=True, stdout=subprocess.DEVNULL)
-        for name in ("table.tex", "comparisons.json"):
-            assert digest(target / name) == digest(bundle / name), name
+        assert digest(target / "table.tex") == index["generated_table_sha256"], "table.tex"
+        assert digest(target / "comparisons.json") == digest(bundle / "comparisons.json"), "comparisons.json"
     result["generated_table_and_comparisons_verified"] = True
     with args.output.open("x") as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
