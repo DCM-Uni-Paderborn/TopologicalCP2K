@@ -1,10 +1,12 @@
 # Tacho Sparse Pfaffians
 
-`CP2K_USE_TACHO=ON` adds optional native sparse real skew-LDL Pfaffian signs for
-`FORCE_EVAL/PROPERTIES/SPECTRAL_LOCALIZER/SOLVER TACHO` with `INVARIANT Z2`. It also requires
-`CP2K_USE_MUMPS=ON`: MUMPS independently checks the positive AO metric and brackets the generalized
-localizer gap. Neither a determinant nor ordinary inertia can replace the orientation-sensitive
-Pfaffian sign.
+`CP2K_USE_TACHO=ON` enables sparse real skew-LDL Pfaffian signs for
+`FORCE_EVAL/PROPERTIES/SPECTRAL_LOCALIZER/SOLVER TACHO` with `INVARIANT Z2`.
+The original comparison below used MUMPS to check the AO metric and bracket
+the generalized localizer gap. In the [independent solver comparison](z2-solvers/README.md),
+`GAP_SOLVER DBCSR` needs no MUMPS library. Only `GAP_SOLVER MUMPS` requires
+`CP2K_USE_MUMPS=ON` for this calculation. Neither a determinant nor ordinary
+inertia can replace the orientation-sensitive Pfaffian sign.
 
 The required library is the **skew-LDL extension**, not the standard Trilinos release:
 [iyamazaki/Trilinos, branch tacho-sk](https://github.com/iyamazaki/Trilinos/tree/tacho-sk). The
