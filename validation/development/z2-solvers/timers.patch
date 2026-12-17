@@ -30,11 +30,12 @@
           CALL localizer_pfaffian_sign(skew, pf, info)
 +         CALL SYSTEM_CLOCK(stamp(8))
           status = -4
-@@ -533,3 +542,7 @@
+@@ -533,3 +542,8 @@
           IF (REAL(2*n, dp)*residual >= metric_min) RETURN
 +         CALL SYSTEM_CLOCK(stamp(9))
           CALL localizer_pfaffian_sign(skew, pf_reference, info)
 +         CALL SYSTEM_CLOCK(stamp(10))
++         WRITE (*, '(A,2(1X,I3))') 'DENSE_SIGNS', pf, pf_reference
 +         WRITE (*, '(A,5(1X,F14.6))') 'DENSE_SECONDS', &
 +            REAL(stamp(2:10:2) - stamp(1:9:2), dp)/REAL(ticks_per_sec, dp)
           IF (info /= 0) RETURN

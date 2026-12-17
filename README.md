@@ -143,9 +143,9 @@ Pfaffian routine. Run
 `python3 validation/development/z2-solvers/summarize.py` to check the
 input hashes, indices and gap brackets and print both tables. Model
 timings exclude assembly. The stanene measurements include assembly
-but exclude the SCF cycle. The paired 8 × 8 and 9 × 9 timings use
-exchanged core sets. Two additional 8 × 8 runs test the effect of
-changing the stride of the dense Pfaffian workspace. The complete-band
+but exclude the SCF cycle. Paired dense runs at all four sizes use
+exchanged core sets and check both Pfaffian signs separately. Only
+the 8 × 8 case uses padding in the dense workspace. The complete-band
 replays in S9 and the earlier operator checks in S8 and S10 retain
 their original software records. They are not timing measurements
 of the native solver.

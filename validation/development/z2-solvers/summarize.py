@@ -68,9 +68,9 @@ def model_table():
 def stanene_table():
     runs = {}
     placement = {
-        "dense": {7: "C", 8: "AB", 9: "BA", 10: "D"},
-        "native": {7: "CD", 8: "AB", 9: "BA", 10: "DC"},
-        "padded": {8: "CC"},
+        "reference": {7: "EF", 8: "AB", 9: "CD", 10: "GH"},
+        "current": {7: "FE", 8: "BA", 9: "DC", 10: "HG"},
+        "native": {7: "EF", 8: "FE", 9: "EF", 10: "FE"},
     }
     expected = {
         (n, mode, trial): lane
@@ -84,7 +84,7 @@ def stanene_table():
         n = int(mesh)
         key = n, mode, int(trial)
         require(key not in runs and expected.get(key) == lane, "Unexpected run")
-        source = "dense" if mode == "padded" else mode
+        source = "native" if mode == "native" else "dense"
         inp = HERE / "inputs" / f"sn{n}-{source}.inp"
         require(sha256(inp.read_bytes()).hexdigest() == digest, inp)
         tag, start, span, load, hz, *ticks = cpu.split()
@@ -101,6 +101,8 @@ def stanene_table():
                 )
                 values["linear"] = sum(times[:3])
                 values["pf"] = sum(times[3:])
+            elif line.startswith("DENSE_SIGNS "):
+                values["signs"] = tuple(map(int, line.split()[1:]))
             elif "|" in line:
                 item = line.split("|", 1)[1].strip()
                 field, value = item.split(":", 1) if ":" in item else item.rsplit(None, 1)
@@ -116,23 +118,31 @@ def stanene_table():
         if mode == "native":
             values["linear"] = values["localizer_gap_and_metric"]
             values["pf"] = values["localizer_skew_pfaffian"]
+        else:
+            sign, orientation = values["signs"]
+            require(abs(sign) == abs(orientation) == 1, "Invalid Pfaffian sign")
+            require(
+                1 - sign * orientation == 2 * int(values["Z2 index"]),
+                "Inconsistent Pfaffian orientation",
+            )
         for component in ("linear", "pf"):
             require(0 < values[component] < total and isfinite(total), "Timing error")
         runs[key] = values
     require(runs.keys() == expected.keys(), "Incomplete stanene series")
     energies = [float(v["Total FORCE_EVAL ( QS ) energy [hartree]"]) for v in runs.values()]
     require(max(energies) - min(energies) < 1e-10, "Different scalar SCF results")
-    for mode in ("dense", "native"):
+    for n in range(7, 11):
         for t in (1, 2):
-            dt = runs[8, mode, t]["start"] - runs[9, mode, t]["start"]
-            require(abs(dt) < 1, "Unpaired timing")
+            before, after = runs[n, "reference", t], runs[n, "current", t]
+            require(abs(before["start"] - after["start"]) < 1, "Unpaired timing")
+            require(before["signs"] == after["signs"], "Changed Pfaffian sign")
 
     def average(group, name):
         return sum(v[name] for v in group) / len(group)
 
     print("N order index gap(1e-4 Ha) dense(s) native(s) metric+gap(s) Pfaffian(s)")
     for n in range(7, 11):
-        dense = [v for (k, m, _), v in runs.items() if k == n and m == "dense"]
+        dense = [runs[n, "current", t] for t in (1, 2)]
         native = [runs[n, "native", t] for t in (1, 2)]
         gap = float(dense[0]["Gap [hartree]"])
         for v in native:
@@ -158,15 +168,20 @@ def stanene_table():
         )
     print("N variant trial set load minCPU(%) total(s) dense linear algebra(s) Pfaffians(s)")
     for (n, mode, trial), v in runs.items():
-        if mode != "native" and n in (8, 9):
+        if mode != "native":
             print(
                 f"{n} {mode} {trial} {expected[n, mode, trial]} {v['load']:.1f} "
                 f"{100 * v['duty']:.1f} {v['qs_scf_post_localizer']:.1f} "
                 f"{v['linear']:.1f} {v['pf']:.1f}"
             )
-    for mode in ("dense", "padded"):
-        group = [runs[8, mode, t] for t in (1, 2)]
-        print(f"8 {mode} mean Pfaffians (s): {average(group, 'pf'):.1f}")
+    print("N variant mean total(s) mean Pfaffians(s)")
+    for n in range(7, 11):
+        for mode in ("reference", "current"):
+            group = [runs[n, mode, t] for t in (1, 2)]
+            print(
+                f"{n} {mode} {average(group, 'qs_scf_post_localizer'):.1f} "
+                f"{average(group, 'pf'):.1f}"
+            )
 
 
 if __name__ == "__main__":
