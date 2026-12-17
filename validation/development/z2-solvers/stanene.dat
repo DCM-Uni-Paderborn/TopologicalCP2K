@@ -1,11 +1,15 @@
-RUN 7 dense c3674ce88bd35ff88bc499de1945fa0e544047ac07aa5b799a99f0eb8eae36b6
+RUN 7 dense 1 C c3674ce88bd35ff88bc499de1945fa0e544047ac07aa5b799a99f0eb8eae36b6
+CPU 585.56 560.66 137.08 100 56089 56050 56080 56078 56083 56087 56084 56088
 GLOBAL| Total number of message passing processes                             8
 GLOBAL| Number of threads for this process                                    1
 SPECTRAL_LOCALIZER| Localizer dimension: 5096
+DENSE_SECONDS      50.617654     278.150059      14.036677     131.009587      71.933750
 SPECTRAL_LOCALIZER| Gap [hartree]:    4.14911851066547E-04
 SPECTRAL_LOCALIZER| Z2 index: 1
-qs_scf_post_localizer                1  6.0   70.472  554.948  566.618  566.628
-RUN 7 native 5a65fe60ae76cc7e9ae18d3c903be8aa047b1bfb1520784d1997a8f1c3d572f1
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0   70.038  554.514  564.294  564.299
+RUN 7 native 1 C 91d7612747d9ad75b4de0e92725766ce7feb5d047ba75a531c353d86d8a04b0a
+CPU 0.00 31.34 79.78 100 3134 3128 3137 3137 3133 3134 3127 3127
 GLOBAL| Total number of message passing processes                             8
 GLOBAL| Number of threads for this process                                    1
 SPECTRAL_LOCALIZER| Localizer dimension: 5096
@@ -13,17 +17,45 @@ SPECTRAL_LOCALIZER| Gap bracket [hartree]:    4.14911806066874E-04   4.149118960
 SPECTRAL_LOCALIZER| Pfaffian solve residual:    1.38499168020288E-13
 SPECTRAL_LOCALIZER| Gap [hartree]:    4.14911806066874E-04
 SPECTRAL_LOCALIZER| Z2 index: 1
-qs_scf_post_localizer                1  6.0    0.670    3.240   63.930   63.973
-localizer_gap_and_metric             1  7.0   16.937   26.294   49.345   49.680
-localizer_skew_pfaffian              1  7.0    4.060    6.347    8.541    8.548
-RUN 8 dense 5d0966f56423818088207d3b656d8e99931d704aca13e7fda48ed6ec02decf17
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0    0.268    1.123   34.651   34.651
+localizer_gap_and_metric             1  7.0   12.273   16.243   26.414   26.551
+localizer_skew_pfaffian              1  7.0    2.938    4.672    6.252    6.259
+RUN 7 native 2 D 91d7612747d9ad75b4de0e92725766ce7feb5d047ba75a531c353d86d8a04b0a
+CPU 262.68 31.04 60.54 100 3104 3105 3104 3106 3107 3106 3102 3104
+GLOBAL| Total number of message passing processes                             8
+GLOBAL| Number of threads for this process                                    1
+SPECTRAL_LOCALIZER| Localizer dimension: 5096
+SPECTRAL_LOCALIZER| Gap bracket [hartree]:    4.14911806066874E-04   4.14911896066874E-04
+SPECTRAL_LOCALIZER| Pfaffian solve residual:    1.38499168020288E-13
+SPECTRAL_LOCALIZER| Gap [hartree]:    4.14911806066874E-04
+SPECTRAL_LOCALIZER| Z2 index: 1
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0    0.304    1.259   36.897   36.905
+localizer_gap_and_metric             1  7.0   11.292   15.069   25.784   25.945
+localizer_skew_pfaffian              1  7.0    4.258    6.393    9.116    9.118
+RUN 8 dense 1 A 5d0966f56423818088207d3b656d8e99931d704aca13e7fda48ed6ec02decf17
+CPU 585.56 965.48 126.50 100 96562 96549 96550 96504 96537 96558 96558 96554
 GLOBAL| Total number of message passing processes                             8
 GLOBAL| Number of threads for this process                                    1
 SPECTRAL_LOCALIZER| Localizer dimension: 6656
+DENSE_SECONDS      23.536540     303.158260      15.647853     314.546547     291.173120
 SPECTRAL_LOCALIZER| Gap [hartree]:    2.79545704918315E-04
 SPECTRAL_LOCALIZER| Z2 index: 1
-qs_scf_post_localizer                1  6.0  284.961 2271.553 2283.490 2283.493
-RUN 8 native fab2bf055792c4b2c4a2c9be964d68b29dac4191dbb8bcf44ff55b487edfe308
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0  120.728  957.788  971.656  971.658
+RUN 8 dense 2 B 5d0966f56423818088207d3b656d8e99931d704aca13e7fda48ed6ec02decf17
+CPU 1987.73 738.95 93.06 100 73895 73858 73887 73895 73895 73896 73894 73895
+GLOBAL| Total number of message passing processes                             8
+GLOBAL| Number of threads for this process                                    1
+SPECTRAL_LOCALIZER| Localizer dimension: 6656
+DENSE_SECONDS      19.804420     175.313105      11.087325     265.890581     256.852925
+SPECTRAL_LOCALIZER| Gap [hartree]:    2.79545704918315E-04
+SPECTRAL_LOCALIZER| Z2 index: 1
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0   92.576  735.584  741.038  741.045
+RUN 8 native 1 A 10ff26b263680c3853c42e475c50f293802e06f05feb7b25fd38167d1be0049e
+CPU 0.00 116.77 93.25 100 11648 11653 11625 11652 11674 11666 11654 11661
 GLOBAL| Total number of message passing processes                             8
 GLOBAL| Number of threads for this process                                    1
 SPECTRAL_LOCALIZER| Localizer dimension: 6656
@@ -31,17 +63,65 @@ SPECTRAL_LOCALIZER| Gap bracket [hartree]:    2.79545659918372E-04   2.795457499
 SPECTRAL_LOCALIZER| Pfaffian solve residual:    1.76626090444310E-13
 SPECTRAL_LOCALIZER| Gap [hartree]:    2.79545659918372E-04
 SPECTRAL_LOCALIZER| Z2 index: 1
-qs_scf_post_localizer                1  6.0    1.718   10.423  137.171  137.196
-localizer_gap_and_metric             1  7.0   36.635   64.585  102.741  103.699
-localizer_skew_pfaffian              1  7.0    9.587   15.371   21.959   22.030
-RUN 9 dense 6e141edbabff03273b718d6fe6ed5cea68440741d83b5bf70d7a3843f1853f6c
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0    0.554    2.617  121.503  121.515
+localizer_gap_and_metric             1  7.0   30.395   46.169   79.273   79.531
+localizer_skew_pfaffian              1  7.0   15.612   22.737   36.936   36.962
+RUN 8 native 2 B 10ff26b263680c3853c42e475c50f293802e06f05feb7b25fd38167d1be0049e
+CPU 262.68 106.78 95.28 100 10668 10602 10653 10662 10664 10660 10658 10654
+GLOBAL| Total number of message passing processes                             8
+GLOBAL| Number of threads for this process                                    1
+SPECTRAL_LOCALIZER| Localizer dimension: 6656
+SPECTRAL_LOCALIZER| Gap bracket [hartree]:    2.79545659918372E-04   2.79545749918372E-04
+SPECTRAL_LOCALIZER| Pfaffian solve residual:    1.76626090444310E-13
+SPECTRAL_LOCALIZER| Gap [hartree]:    2.79545659918372E-04
+SPECTRAL_LOCALIZER| Z2 index: 1
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0    0.477    1.916  111.258  111.260
+localizer_gap_and_metric             1  7.0   31.140   38.487   79.645   79.877
+localizer_skew_pfaffian              1  7.0   12.853   18.885   27.926   27.944
+RUN 8 padded 1 C 5d0966f56423818088207d3b656d8e99931d704aca13e7fda48ed6ec02decf17
+CPU 1164.89 637.16 104.56 100 63712 63685 63709 63696 63716 63715 63713 63709
+GLOBAL| Total number of message passing processes                             8
+GLOBAL| Number of threads for this process                                    1
+SPECTRAL_LOCALIZER| Localizer dimension: 6656
+DENSE_SECONDS      45.755898     255.638661      11.209202     161.874819     149.412947
+SPECTRAL_LOCALIZER| Gap [hartree]:    2.79545704918315E-04
+SPECTRAL_LOCALIZER| Z2 index: 1
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0   79.550  632.178  636.645  636.647
+RUN 8 padded 2 C 5d0966f56423818088207d3b656d8e99931d704aca13e7fda48ed6ec02decf17
+CPU 1993.81 571.48 94.39 100 57145 57099 57143 57134 57147 57147 57148 57140
+GLOBAL| Total number of message passing processes                             8
+GLOBAL| Number of threads for this process                                    1
+SPECTRAL_LOCALIZER| Localizer dimension: 6656
+DENSE_SECONDS      19.236500     200.976742      11.307489     165.937068     159.998324
+SPECTRAL_LOCALIZER| Gap [hartree]:    2.79545704918315E-04
+SPECTRAL_LOCALIZER| Z2 index: 1
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0   71.192  564.567  569.928  569.938
+RUN 9 dense 1 B 6e141edbabff03273b718d6fe6ed5cea68440741d83b5bf70d7a3843f1853f6c
+CPU 585.56 1386.25 112.80 100 138639 137091 138550 138638 138639 138639 138643 138640
 GLOBAL| Total number of message passing processes                             8
 GLOBAL| Number of threads for this process                                    1
 SPECTRAL_LOCALIZER| Localizer dimension: 8424
+DENSE_SECONDS     102.623255     568.817913      32.359215     344.311065     307.348385
 SPECTRAL_LOCALIZER| Gap [hartree]:    8.71120861869586E-05
 SPECTRAL_LOCALIZER| Z2 index: 1
-qs_scf_post_localizer                1  6.0  170.210 1355.609 1363.479 1363.481
-RUN 9 native 19458b2d1035750d97d1806542facf5eeb1793cc42e1c310f55722b6e2d6e032
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0  173.515 1374.165 1392.442 1392.449
+RUN 9 dense 2 A 6e141edbabff03273b718d6fe6ed5cea68440741d83b5bf70d7a3843f1853f6c
+CPU 1987.73 1096.24 96.15 100 109621 109624 109628 109607 109625 109615 109600 109601
+GLOBAL| Total number of message passing processes                             8
+GLOBAL| Number of threads for this process                                    1
+SPECTRAL_LOCALIZER| Localizer dimension: 8424
+DENSE_SECONDS      37.368027     353.404608      21.000299     285.327819     383.397122
+SPECTRAL_LOCALIZER| Gap [hartree]:    8.71120861869586E-05
+SPECTRAL_LOCALIZER| Z2 index: 1
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0  137.063 1090.124 1097.812 1097.821
+RUN 9 native 1 B 01cacdfd443a467b6af418460fdabb0073cd1e0219dbd8042fce5d3bbfc86cae
+CPU 0.00 178.90 95.53 100 17865 17874 17818 17841 17813 17834 17815 17829
 GLOBAL| Total number of message passing processes                             8
 GLOBAL| Number of threads for this process                                    1
 SPECTRAL_LOCALIZER| Localizer dimension: 8424
@@ -49,17 +129,35 @@ SPECTRAL_LOCALIZER| Gap bracket [hartree]:    8.71120411871264E-05   8.711213118
 SPECTRAL_LOCALIZER| Pfaffian solve residual:    6.53380634135808E-13
 SPECTRAL_LOCALIZER| Gap [hartree]:    8.71120411871264E-05
 SPECTRAL_LOCALIZER| Z2 index: 1
-qs_scf_post_localizer                1  6.0    1.185    5.067  211.541  211.563
-localizer_gap_and_metric             1  7.0   67.758   84.745  167.035  167.475
-localizer_skew_pfaffian              1  7.0   16.774   24.645   34.404   34.437
-RUN 10 dense c99b29d79715dd149dd538ecc588fcd1ac93954b98fee5c0870b092bdcda2437
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0    0.943    4.402  182.606  182.608
+localizer_gap_and_metric             1  7.0   61.375   76.605  152.145  152.636
+localizer_skew_pfaffian              1  7.0   12.315   14.865   22.285   22.291
+RUN 9 native 2 A 01cacdfd443a467b6af418460fdabb0073cd1e0219dbd8042fce5d3bbfc86cae
+CPU 262.68 208.76 109.51 100 20851 20836 20823 20798 20854 20857 20845 20824
+GLOBAL| Total number of message passing processes                             8
+GLOBAL| Number of threads for this process                                    1
+SPECTRAL_LOCALIZER| Localizer dimension: 8424
+SPECTRAL_LOCALIZER| Gap bracket [hartree]:    8.71120411871264E-05   8.71121311871264E-05
+SPECTRAL_LOCALIZER| Pfaffian solve residual:    6.53380634135808E-13
+SPECTRAL_LOCALIZER| Gap [hartree]:    8.71120411871264E-05
+SPECTRAL_LOCALIZER| Z2 index: 1
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0    0.804    3.373  213.313  213.315
+localizer_gap_and_metric             1  7.0   69.308   92.998  179.257  179.647
+localizer_skew_pfaffian              1  7.0   14.072   19.046   27.279   27.289
+RUN 10 dense 1 D c99b29d79715dd149dd538ecc588fcd1ac93954b98fee5c0870b092bdcda2437
+CPU 585.56 2521.24 104.73 100 252116 252041 252009 252114 252067 252113 251715 252050
 GLOBAL| Total number of message passing processes                             8
 GLOBAL| Number of threads for this process                                    1
 SPECTRAL_LOCALIZER| Localizer dimension: 10400
+DENSE_SECONDS     100.813147     917.434619      39.951528     687.471213     733.308533
 SPECTRAL_LOCALIZER| Gap [hartree]:    5.01826494313462E-04
 SPECTRAL_LOCALIZER| Z2 index: 0
-qs_scf_post_localizer                1  6.0  647.872 4994.758 5096.894 5096.914
-RUN 10 native e89da5a125d11e90c1cf561b7584055aacac3d6d5fc075961240edca8b01b3de
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0  314.062 2494.315 2527.608 2527.618
+RUN 10 native 1 D c9cff3eb3b0e8650aa1676ad08a84b028ae4c880d66df80b723581c2c54399ae
+CPU 0.00 249.79 86.98 100 24931 24936 24920 24930 24945 24946 24946 24916
 GLOBAL| Total number of message passing processes                             8
 GLOBAL| Number of threads for this process                                    1
 SPECTRAL_LOCALIZER| Localizer dimension: 10400
@@ -67,6 +165,20 @@ SPECTRAL_LOCALIZER| Gap bracket [hartree]:    5.01826449313560E-04   5.018265393
 SPECTRAL_LOCALIZER| Pfaffian solve residual:    7.01032066829237E-14
 SPECTRAL_LOCALIZER| Gap [hartree]:    5.01826449313560E-04
 SPECTRAL_LOCALIZER| Z2 index: 0
-qs_scf_post_localizer                1  6.0    3.313   16.018  324.904  324.936
-localizer_gap_and_metric             1  7.0  107.390  177.857  262.762  265.078
-localizer_skew_pfaffian              1  7.0   23.198   36.467   46.488   46.570
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0    2.259   10.343  252.730  252.733
+localizer_gap_and_metric             1  7.0   97.274  140.924  215.904  217.340
+localizer_skew_pfaffian              1  7.0   15.866   17.964   21.818   21.821
+RUN 10 native 2 C c9cff3eb3b0e8650aa1676ad08a84b028ae4c880d66df80b723581c2c54399ae
+CPU 262.68 309.35 111.72 100 30900 30878 30896 30856 30870 30873 30868 30876
+GLOBAL| Total number of message passing processes                             8
+GLOBAL| Number of threads for this process                                    1
+SPECTRAL_LOCALIZER| Localizer dimension: 10400
+SPECTRAL_LOCALIZER| Gap bracket [hartree]:    5.01826449313560E-04   5.01826539313560E-04
+SPECTRAL_LOCALIZER| Pfaffian solve residual:    7.01032066829237E-14
+SPECTRAL_LOCALIZER| Gap [hartree]:    5.01826449313560E-04
+SPECTRAL_LOCALIZER| Z2 index: 0
+ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -6.963374588814960
+qs_scf_post_localizer                1  6.0    1.253    5.309  315.213  315.218
+localizer_gap_and_metric             1  7.0  115.115  163.795  246.296  246.861
+localizer_skew_pfaffian              1  7.0   32.429   43.157   56.545   56.549

@@ -1,0 +1,40 @@
+--- a/src/wf_topology/spectral_localizer.F
++++ b/src/wf_topology/spectral_localizer.F
+@@ -438,3 +438,4 @@
+ #endif
++      INTEGER(KIND=SELECTED_INT_KIND(18))                 :: stamp(10), ticks_per_sec
+       REAL(KIND=dp)                                      :: metric_min, residual, threshold
+       REAL(KIND=dp), ALLOCATABLE                         :: eigenvalues(:), rwork(:), skew(:, :)
+@@ -465,3 +466,5 @@
+ #endif
++      CALL SYSTEM_CLOCK(stamp(1), ticks_per_sec)
+       CALL zheevd('N', 'U', n, a, n, eigenvalues, work, SIZE(work), rwork, SIZE(rwork), iwork, SIZE(iwork), info)
++      CALL SYSTEM_CLOCK(stamp(2))
+ #if defined(__HAS_IEEE_EXCEPTIONS)
+@@ -492,4 +495,6 @@
+ #endif
++      CALL SYSTEM_CLOCK(stamp(3))
+       CALL zhegvd(1, 'N', 'U', 2*n, a, 2*n, b, 2*n, eigenvalues, work, SIZE(work), rwork, SIZE(rwork), &
+                   iwork, SIZE(iwork), info)
++      CALL SYSTEM_CLOCK(stamp(4))
+ #if defined(__HAS_IEEE_EXCEPTIONS)
+@@ -509,3 +514,5 @@
+       negative = COUNT(eigenvalues < -threshold)
++      CALL SYSTEM_CLOCK(stamp(5))
+       CALL localizer_inertia(localizer, ldl_positive, ldl_negative, info)
++      CALL SYSTEM_CLOCK(stamp(6))
+       status = -4
+@@ -523,3 +530,5 @@
+          IF (gap <= threshold + REAL(2*n, dp)*residual/metric_min) RETURN
++         CALL SYSTEM_CLOCK(stamp(7))
+          CALL localizer_pfaffian_sign(skew, pf, info)
++         CALL SYSTEM_CLOCK(stamp(8))
+          status = -4
+@@ -533,3 +542,7 @@
+          IF (REAL(2*n, dp)*residual >= metric_min) RETURN
++         CALL SYSTEM_CLOCK(stamp(9))
+          CALL localizer_pfaffian_sign(skew, pf_reference, info)
++         CALL SYSTEM_CLOCK(stamp(10))
++         WRITE (*, '(A,5(1X,F14.6))') 'DENSE_SECONDS', &
++            REAL(stamp(2:10:2) - stamp(1:9:2), dp)/REAL(ticks_per_sec, dp)
+          IF (info /= 0) RETURN

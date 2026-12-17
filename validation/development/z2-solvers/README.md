@@ -1,11 +1,11 @@
 # Native localizer benchmarks
 
-Section S7 compares LAPACK on the source rank with native DBCSR on eight
-MPI ranks. From this directory run `python3 summarize.py` (standard
+Section S7 compares the dense solver on the source rank with native
+DBCSR on eight MPI ranks. From this directory run `python3 summarize.py` (standard
 library only). It checks the input hashes, both indices, the dense gap
 against each native interval, the solve residuals and the nonorthogonal
-change of basis before printing Tables S8 and S9. Each time is a single
-observation on a shared AMD EPYC node. Do not mix the two timing scopes.
+change of basis before printing Tables S8 and S9. The two tables cover different parts
+of the calculation. The model timings are single observations.
 
 ## Spin-mixed model
 
@@ -39,34 +39,66 @@ and upper columns distinguish an unresolved interval from an exact zero.
 
 ## Stanene
 
-[stanene.dat](stanene.dat) contains the relevant original output lines
-for each [input](inputs). A RUN header gives the mesh size, solver and
-SHA-256 of the input. Take the last (maximum total) column of the CP2K
-timer `qs_scf_post_localizer`. It includes assembly but not the SCF
-cycle. The metric and Pfaffian timers are components, not extra time.
-The 2 × 2 × 1 SCF mesh, energy, position and scale are fixed. Only
-the property mesh and corresponding AO limit change with size.
-Flattening is off. These are not the flattened systems of Section S9.
+[Inputs](inputs) use the same scalar 2 × 2 × 1 SCF calculation and
+probe energy, position and scale. The property mesh and AO limit vary with size.
+Flattening is off, unlike the tests in Section S9. Both solvers use the
+same source as the model, including the native symbolic analysis. The
+dense reference combines LAPACK and CP2K's own dense Pfaffian routine.
 
-For new calculations with the native source above, remove the redundant
-`GAP_SOLVER DBCSR` line from a working copy of each native input.
-`SOLVER DBCSR` selects both native steps. Keep the archived inputs
-unchanged. Set `CP2K_DATA_DIR` to the CP2K data directory, use the
-same thread limits as above and run `mpiexec -n 8 cp2k.psmp -i input.inp`
-in a distinct directory for each case.
+1. In a separate checkout apply [timers.patch](timers.patch) with
+   `git apply` before configuring CP2K. The patch measures three dense
+   linear algebra steps and the two skew factorizations with
+   `SYSTEM_CLOCK`. It changes no matrix operation. Build the MPI
+   executable. The measurements used OpenBLAS 0.3.33 and the compiler,
+   MPI and thread settings above, with `OMP_STACKSIZE=128M`.
+2. Set `CP2K_DATA_DIR` to the source data directory. Use a fresh working
+   directory for each run. On Linux, select four disjoint sets A to D of
+   eight idle cores each. Use one set per virtual socket. With Open MPI,
+   run `mpiexec -n 8 --map-by pe-list=<cores>:ordered --bind-to core cp2k.psmp -i <input>`
+   with a comma-separated list of core numbers. The shared virtual machine
+   exposed 240 AMD EPYC CPUs, one thread per core.
+3. Launch each row below concurrently across core sets. For native runs,
+   finish the first row before the second. Start the dense series after
+   both native rows. Swap A and B once both dense runs on them finish.
+   Leave the first run on D undisturbed. Start the first control on C
+   when the dense run there finishes, then the second control once the
+   second A/B pair has started.
 
-For the measured configurations the original inputs apply as supplied.
-The dense references use the localizer sources for
-[7, 9 and 10](https://github.com/DCM-Uni-Paderborn/cp2k/tree/4cdc9ef5ca700730659cb7d39c77f98ff22b11a6)
-and [8](https://github.com/DCM-Uni-Paderborn/cp2k/tree/3e56c09ea885af8ac0de7fbe63a4e9d4a6a071a6).
-The complete native series used the
-[blocked factorization](https://github.com/DCM-Uni-Paderborn/cp2k/tree/bd787c7bf2f8e1df9fe3c673b9a36c02cf9794c7)
-with [the recorded metric routine](stanene-metric.patch). Apply the
-patch with `git apply` at that source root. The resulting
-`src/wf_topology/localizer_sparse_inertia.F` has SHA-256
-`30e35d15346a200f8e3219ec4cecf5176a4adf5c2196abc69f9bfc8261c3b3e2`.
-The four native measurements precede the later reuse of symbolic fill.
-They are not reruns of the final model build.
+| Solver and trial | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| Native 1 | 8 | 9 | 7 | 10 |
+| Native 2 | 9 | 8 | 10 | 7 |
+| Dense 1 | 8 | 9 | 7 | 10 |
+| Dense 2 | 9 | 8 | | |
+| Padded 1, 2 | | | 8 | |
+
+For the two controls only, apply [padding.patch](padding.patch) on top
+of the timing patch and build separately. Reuse the exact
+[8 × 8 dense input](inputs/sn8-dense.inp). The extra eight rows of the
+private work array in `localizer_pfaffian_sign` change the stride from
+53,248 to 53,312 bytes. At the original stride, corresponding elements of
+successive columns have the same offset within a 4096-byte page. The
+padding is excluded from all arithmetic, pivoting and checks. The localizer
+and skew matrices still have order 6656. Both controls used a separate
+core set, so the elapsed time ratio is specific to these measurements.
+
+[stanene.dat](stanene.dat) contains the original output lines plus two
+metadata lines per calculation. `RUN` gives mesh size, solver variant,
+trial, core set and input SHA-256. `CPU` gives the start offset in seconds,
+sampled duration in seconds, mean one-minute system load, clock ticks per
+second and the eight process CPU tick increments. Samples span the first
+to last observations with all eight ranks present, excluding startup and
+shutdown. CPU fractions include MPI busy waits and cannot measure memory
+contention. The host was shared.
+
+Table S9 uses the maximum total wall time over ranks (last column of
+`qs_scf_post_localizer`), including assembly but excluding SCF. Average
+over trials for each mesh and solver, excluding the padding controls.
+The native component timers are included in this total.
+`DENSE_SECONDS` gives seconds for the metric spectrum, generalized
+spectrum, inertia, physical Pfaffian and orientation reference, in order.
+The first three measurements include the LAPACK calls. The last two
+time CP2K's skew elimination. Neither sum includes assembly.
 
 | CP2K data file | SHA-256 |
 | --- | --- |

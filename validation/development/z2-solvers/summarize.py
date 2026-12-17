@@ -67,62 +67,106 @@ def model_table():
 
 def stanene_table():
     runs = {}
+    placement = {
+        "dense": {7: "C", 8: "AB", 9: "BA", 10: "D"},
+        "native": {7: "CD", 8: "AB", 9: "BA", 10: "DC"},
+        "padded": {8: "CC"},
+    }
+    expected = {
+        (n, mode, trial): lane
+        for mode, sizes in placement.items()
+        for n, lanes in sizes.items()
+        for trial, lane in enumerate(lanes, 1)
+    }
     for block in (HERE / "stanene.dat").read_text().split("RUN ")[1:]:
-        header, *lines = block.splitlines()
-        mesh, mode, digest = header.split()
+        header, cpu, *lines = block.splitlines()
+        mesh, mode, trial, lane, digest = header.split()
         n = int(mesh)
-        input_file = HERE / "inputs" / f"sn{n}-{mode}.inp"
-        require(sha256(input_file.read_bytes()).hexdigest() == digest, input_file)
-        require((n, mode) not in runs, "Duplicate run")
-        values = {}
+        key = n, mode, int(trial)
+        require(key not in runs and expected.get(key) == lane, "Unexpected run")
+        source = "dense" if mode == "padded" else mode
+        inp = HERE / "inputs" / f"sn{n}-{source}.inp"
+        require(sha256(inp.read_bytes()).hexdigest() == digest, inp)
+        tag, start, span, load, hz, *ticks = cpu.split()
+        require(tag == "CPU" and len(ticks) == 8 and float(span) > 0, "Bad CPU data")
+        duty = [int(x) / (int(hz) * float(span)) for x in ticks]
+        require(0 < min(duty) <= max(duty) < 1.02, "Bad CPU fraction")
+        values = {"start": float(start), "duty": min(duty), "load": float(load)}
         for line in lines:
-            if "|" in line:
+            if line.startswith("DENSE_SECONDS "):
+                times = list(map(float, line.split()[1:]))
+                require(
+                    len(times) == 5 and all(0 < t and isfinite(t) for t in times),
+                    "Bad dense timings",
+                )
+                values["linear"] = sum(times[:3])
+                values["pf"] = sum(times[3:])
+            elif "|" in line:
                 item = line.split("|", 1)[1].strip()
-                key, value = item.split(":", 1) if ":" in item else item.rsplit(None, 1)
-                values[key] = value.strip()
+                field, value = item.split(":", 1) if ":" in item else item.rsplit(None, 1)
+                values[field] = value.strip()
             else:
                 # Maximum wall time over ranks, including callees.
                 values[line.split()[0]] = float(line.split()[-1])
-        require(
-            int(values["Total number of message passing processes"]) == 8,
-            "Wrong MPI size",
-        )
+        require(int(values["Total number of message passing processes"]) == 8, "MPI size")
         require(int(values["Number of threads for this process"]) == 1, "Thread count")
         require(int(values["Localizer dimension"]) == 104 * n * n, "Unexpected order")
-        runs[n, mode] = values
-    require(
-        set(runs) == {(n, m) for n in range(7, 11) for m in ("dense", "native")},
-        "Incomplete stanene series",
-    )
+        require(int(values["Z2 index"]) == int(n < 10), "Unexpected stanene index")
+        total = values["qs_scf_post_localizer"]
+        if mode == "native":
+            values["linear"] = values["localizer_gap_and_metric"]
+            values["pf"] = values["localizer_skew_pfaffian"]
+        for component in ("linear", "pf"):
+            require(0 < values[component] < total and isfinite(total), "Timing error")
+        runs[key] = values
+    require(runs.keys() == expected.keys(), "Incomplete stanene series")
+    energies = [float(v["Total FORCE_EVAL ( QS ) energy [hartree]"]) for v in runs.values()]
+    require(max(energies) - min(energies) < 1e-10, "Different scalar SCF results")
+    for mode in ("dense", "native"):
+        for t in (1, 2):
+            dt = runs[8, mode, t]["start"] - runs[9, mode, t]["start"]
+            require(abs(dt) < 1, "Unpaired timing")
+
+    def average(group, name):
+        return sum(v[name] for v in group) / len(group)
+
     print("N order index gap(1e-4 Ha) dense(s) native(s) metric+gap(s) Pfaffian(s)")
     for n in range(7, 11):
-        dense, native = runs[n, "dense"], runs[n, "native"]
-        idx = int(native["Z2 index"])
-        require(
-            idx == int(dense["Z2 index"]) == int(n < 10), "Unexpected stanene index"
-        )
-        gap = float(dense["Gap [hartree]"])
-        lo, hi = map(float, native["Gap bracket [hartree]"].split())
-        check_gap(
-            gap, lo, hi, float(native["Pfaffian solve residual"]), 9.01e-11, 6.54e-13
-        )
-        require(lo == float(native["Gap [hartree]"]), "Reported gap is not lower bound")
-        ref = dense["qs_scf_post_localizer"]
-        total = native["qs_scf_post_localizer"]
-        metric = native["localizer_gap_and_metric"]
-        pf = native["localizer_skew_pfaffian"]
-        require(
-            0 < ref
-            and isfinite(ref)
-            and 0 < max(metric, pf) <= total
-            and min(metric, pf) > 0
-            and isfinite(total),
-            "Invalid wall time",
-        )
+        dense = [v for (k, m, _), v in runs.items() if k == n and m == "dense"]
+        native = [runs[n, "native", t] for t in (1, 2)]
+        gap = float(dense[0]["Gap [hartree]"])
+        for v in native:
+            lo, hi = map(float, v["Gap bracket [hartree]"].split())
+            require(lo == float(v["Gap [hartree]"]), "Reported gap is not lower bound")
+            for (k, mode, _), ref in runs.items():
+                if k == n and mode != "native":
+                    reference = float(ref["Gap [hartree]"])
+                    require(abs(reference - gap) < 1e-14, "Inconsistent dense gap")
+                    check_gap(
+                        reference,
+                        lo,
+                        hi,
+                        float(v["Pfaffian solve residual"]),
+                        9.01e-11,
+                        6.54e-13,
+                    )
         print(
-            f"{n} {104 * n * n} {idx} {gap * 1e4:.5f} {ref:.1f} "
-            f"{total:.1f} {metric:.1f} {pf:.1f}"
+            f"{n} {104 * n * n} {dense[0]['Z2 index']} {gap * 1e4:.5f} "
+            f"{average(dense, 'qs_scf_post_localizer'):.1f} "
+            f"{average(native, 'qs_scf_post_localizer'):.1f} "
+            f"{average(native, 'linear'):.1f} {average(native, 'pf'):.1f}"
         )
+    print("N variant trial set load minCPU(%) total(s) dense linear algebra(s) Pfaffians(s)")
+    for (n, mode, trial), v in runs.items():
+        if mode != "native" and n in (8, 9):
+            print(
+                f"{n} {mode} {trial} {expected[n, mode, trial]} {v['load']:.1f} "
+                f"{100 * v['duty']:.1f} {v['qs_scf_post_localizer']:.1f} "
+                f"{v['linear']:.1f} {v['pf']:.1f}"
+            )
+    for mode in ("dense", "padded"):
+        group = [runs[8, mode, t] for t in (1, 2)]
+        print(f"8 {mode} mean Pfaffians (s): {average(group, 'pf'):.1f}")
 
 
 if __name__ == "__main__":

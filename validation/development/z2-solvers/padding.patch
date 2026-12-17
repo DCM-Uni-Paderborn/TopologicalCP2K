@@ -1,0 +1,36 @@
+--- a/src/wf_topology/spectral_localizer.F
++++ b/src/wf_topology/spectral_localizer.F
+@@ -819,26 +819,26 @@
+       IF (scale <= TINY(1.0_dp)) RETURN
+-      ALLOCATE (a(n, n), row(n))
++      ALLOCATE (a(n + 8, n), row(n))
+-      a(:, :) = matrix/scale
++      a(:n, :) = matrix/scale
+       sign_accum = 1
+       DO k = 1, n - 1, 2
+          p = k + MAXLOC(ABS(a(k, k + 1:)), DIM=1)
+          IF (p /= k + 1) THEN
+             row(:) = a(k + 1, :)
+             a(k + 1, :) = a(p, :)
+             a(p, :) = row
+-            row(:) = a(:, k + 1)
++            row(:) = a(:n, k + 1)
+-            a(:, k + 1) = a(:, p)
++            a(:n, k + 1) = a(:n, p)
+-            a(:, p) = row
++            a(:n, p) = row
+             sign_accum = -sign_accum
+          END IF
+          pivot = a(k, k + 1)
+-         IF (ABS(pivot) <= 100.0_dp*EPSILON(1.0_dp)*MAXVAL(ABS(a(k:, k:)))) RETURN
++         IF (ABS(pivot) <= 100.0_dp*EPSILON(1.0_dp)*MAXVAL(ABS(a(k:n, k:)))) RETURN
+          IF (pivot < 0.0_dp) sign_accum = -sign_accum
+          DO j = k + 2, n
+             DO i = k + 2, j - 1
+                a(i, j) = a(i, j) + (a(k + 1, i)*a(k, j) - a(k, i)*a(k + 1, j))/pivot
+                a(j, i) = -a(i, j)
+             END DO
+          END DO
+-         IF (.NOT. ALL(ieee_is_finite(a(k:, k:)))) RETURN
++         IF (.NOT. ALL(ieee_is_finite(a(k:n, k:)))) RETURN
+       END DO

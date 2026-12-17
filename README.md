@@ -41,7 +41,7 @@ used for each calculation.
 | S4 | Inversion and orbital signatures | [Parity and inversion tests](validation/topology/inversion-tqc) |
 | S5 | Crystalline representations | [Little groups](validation/development/little-group-validation.md) · [Spin lifts](validation/development/gaussian-spin-lift-validation.md) · [Wyckoff families](validation/development/wyckoff-validation.md) · [See the detailed index below](#crystalline-representations) |
 | S6 | Bloch conductivity | [2000 Ry Ne inputs](validation/development/bloch-kubo) · [Full and symmetry-reduced response](validation/development/bloch-response-summary.md) |
-| S7 | Localizer factorizations | [Native DBCSR and LAPACK measurements, code and inputs](validation/development/z2-solvers/README.md) · [Native operator checks](validation/development/native-dbcsr) · [Mesh and molecular controls](validation/development/solver-test-validation.md) |
+| S7 | Localizer factorizations | [Native DBCSR and dense measurements, code and inputs](validation/development/z2-solvers/README.md) · [Native operator checks](validation/development/native-dbcsr) · [Mesh and molecular controls](validation/development/solver-test-validation.md) |
 | S8 | Quadratic states and translations | [Molecular states](validation/development/quadratic_pseudospectrum.md) · [Periodic cells](validation/development/periodic-quadratic-validation.md) · [Model translations](validation/development/translation-quadratic-validation.md) · [Finite Gaussian basis](validation/development/gaussian-translation-validation.md) · [Periodic Gaussian basis](validation/development/torus-translation-validation.md) · [Silicon](validation/development/silicon-translation-validation.md) · [Frozen density](validation/development/defect-density-validation.md) |
 | S9 | Stanene and periodic localizers | [Electronic reference](validation/development/stanene-localizer-validation.md) · [Spin–orbit comparison](validation/development/stanene-soc-validation.md) · [Flattening](validation/development/stanene-flattening-validation.md) · [Native solver](validation/development/native-flattening-validation.md) · [Size](validation/development/stanene-convergence) · [Basis and mesh](validation/development/stanene-separated-controls) |
 | S9 | Independent complete-band references | [Stanene skew-factor checks on exported operators](validation/development/pfaffian-delayed) · [Independent replay](validation/development/pfaffian-native) |
@@ -138,13 +138,17 @@ require the corresponding source snapshot, dependencies and input files.
 Historical snapshots are retained separately from the consolidated source.
 
 The [localizer tables](validation/development/z2-solvers/README.md)
-compare native DBCSR with dense LAPACK. Run
+compare native DBCSR with a dense solver combining LAPACK and CP2K's
+Pfaffian routine. Run
 `python3 validation/development/z2-solvers/summarize.py` to check the
 input hashes, indices and gap brackets and print both tables. Model
 timings exclude assembly. The stanene measurements include assembly
-but exclude the SCF cycle. The complete-band replays in S9 and the
-earlier operator checks in S8 and S10 retain their original software
-records. They are not timing measurements of the native solver.
+but exclude the SCF cycle. The paired 8 × 8 and 9 × 9 timings use
+exchanged core sets. Two additional 8 × 8 runs test the effect of
+changing the stride of the dense Pfaffian workspace. The complete-band
+replays in S9 and the earlier operator checks in S8 and S10 retain
+their original software records. They are not timing measurements
+of the native solver.
 
 ## Software and provenance
 
