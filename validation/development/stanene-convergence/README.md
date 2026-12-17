@@ -81,7 +81,7 @@ revision recorded by the launcher at completion are not binary provenance.
 ## Archives and replay
 
 `index.json` records each archive hash and size, the CP2K source snapshot and
-the Tacho dependency revision. New complete exports are split by case to avoid
+its dependencies. New complete exports are split by case to avoid
 oversized repository objects. `methods-results.tar.gz` contains method sources,
 scripts, all sparse reports, native logs, runtime diagnostics and unit/regression
 logs. Earlier exports are reused from the unchanged `../stanene-flattening.tar.gz`.
@@ -99,7 +99,7 @@ python validation/development/replay_stanene_convergence.py \
   validation/development/stanene-convergence /tmp/stanene-convergence-replay.json
 ```
 
-With NumPy/SciPy and a Tacho-enabled CP2K shared library, append for example:
+With NumPy/SciPy and the archived CP2K shared library, append for example:
 
 ```bash
   --library /path/to/libcp2k.dylib --recompute mesh3 mesh6

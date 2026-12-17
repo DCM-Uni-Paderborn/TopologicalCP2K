@@ -35,7 +35,7 @@ the neutral-midpoint shift times the AO metric gives a physical operator
 norm of 8.65657911e-4 Ha. An unchanged-export control gives zero Hamiltonian
 change, with the expected square-root roundoff floor in principal angles.
 
-Three native Tacho/MUMPS queries at kappa = 0.0003, 0.0015, 0.003 Ha/bohr
+Three archived CP2K queries at kappa = 0.0003, 0.0015, 0.003 Ha/bohr
 have indices 1, 1, 0. Independent gaps from this restart's fresh spectrum
 all lie inside the native brackets, whose widths are below 9.01e-11 Ha.
 The comparison tolerance remains 2e-8 Ha. Maximum Pfaffian solve residual

@@ -118,19 +118,18 @@ ordering within each physical-spin block. Scalar GPW/GAPW and restricted post-SC
 same torus operators as the periodic spectral localizer. This is a position/energy localization
 diagnostic, **not translation-operator band unfolding** or a topological invariant.
 
-## Dense and iterative paths
+## Dense and iterative solvers
 
 - `SOLVER DENSE` is the default small-system reference. It gathers AO matrices and uses a full
   S-orthonormal trial space, reusable Cholesky metric factors and LAPACK diagonalization. Memory is
-  quadratic, runtime cubic. It requires neither MUMPS nor Tacho.
+  quadratic, runtime cubic.
 - `SOLVER ITERATIVE` uses DBCSR block products to apply $A_jS^{-1}A_j$ without forming $Q$, $S^{-1}$
-  or $S^{-1/2}$. An MPI build with [MUMPS](mumps.md) is required. Sparse positive
-  metric factors are validated once and reused across all products and queries. No PARDISO is
-  needed. A complex restarted block Rayleigh-Ritz iteration expands preconditioned residuals and
+  or $S^{-1/2}$. Native metric factors are validated once and reused across products
+  and queries. A complex restarted block Rayleigh-Ritz iteration expands preconditioned residuals and
   performs double S-metric reorthogonalization. Thick restarts retain additional low Ritz vectors to
   improve convergence of clustered spectra. `MAX_SUBSPACE` bounds the replicated vector space;
-  sparse AO matrices and their products remain distributed. MUMPS currently accepts centralized
-  multiple RHS and broadcasts the solutions. This is not a fully distributed eigensolver.
+  sparse AO matrices and products remain distributed. Communication for the right-hand sides
+  is not fully distributed.
 
 `MAX_AO` defaults to 512 scalar functions across the entire finite system or periodic torus; SOC
 doubles the physical dimension. Raise it deliberately. Set `MAX_SUBSPACE` to at least twice
@@ -148,13 +147,11 @@ cases. Neither mode silently truncates basis directions.
 
 The unit test covers an analytic complex Pauli example, nonsingular complex basis changes,
 coordinate/energy-origin invariance, a localized 40-site defect, degenerate subspaces, dense versus
-restarted iteration, nonconvergence, and invalid overlap metrics. MUMPS tests verify repeated
+restarted iteration, nonconvergence, and invalid overlap metrics. Metric tests verify repeated
 multi-RHS solutions without refactorization. Molecular regression directories compare identical
 dense/iterative references for GPW, GAPW, all-electron H2 and GTH-SOC Ne using MOLOPT UZH bases.
 
-Local validation on 2026-09-24 passed 37 MPI and 19 serial assertions across the quadratic and
-existing localizer directories, using GNU Fortran 16.1, OpenMPI 5.0.9, OpenBLAS and MUMPS 5.9.1. An
-independent Cholesky-based calculation from the printed H2 AO matrices reproduced all scanned gaps
+An independent Cholesky-based calculation from the printed H2 AO matrices reproduced all scanned gaps
 within 3.2e-11 hartree and checked S-normalization and dense/iterative state-subspace overlap.
 Additional Bi2 GPW/GAPW runs used TZVP-MOLOPT-GGA-GTH-q5, GTH SOC, 68 spinor coefficients, four
 states and a 32-dimensional trial space. On four MPI ranks, dense and iterative gaps agreed within

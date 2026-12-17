@@ -98,9 +98,7 @@ python validation/development/replay_bismuth_neutral_window.py \
 The output path must not already exist. The retained replay verifies 191
 archive members, then reproduces all 45 gaps, indices and frontier weights
 without numerical change. It does not rerun native CP2K. The earlier 300 K
-replay verifies 184 members and likewise has zero discrepancy. The separate
-300 K call through the native Tacho C adapter matches 45 indices, with
-maximum solve residual 5.40e-12; it tests factorization, not native AO assembly.
+replay verifies 184 members and likewise has zero discrepancy.
 
 For a fresh native calculation the research CP2K build is required. The
 retained runner, its CLI arguments, source revision, basis/potential hashes,

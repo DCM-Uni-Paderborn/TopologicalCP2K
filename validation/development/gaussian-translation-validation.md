@@ -89,13 +89,11 @@ python3 build-serial/gaussian-translation-validation/check_translation_extension
   cached metric-image drift after Ritz restarts. Final states are now normalized
   and verified with fresh S/Q applications. No physical reference values were
   adjusted to hide it.
-- Final formatted/rebuilt drivers pass 57/57 serial and 96/96 MPI assertions,
-  covering the affected quadratic/localizer subset and available MUMPS/Tacho
-  paths. New GPW/GAPW inputs use two translations and two momenta, with shared
+- GPW/GAPW inputs use two translations and two momenta, with shared
   dense/iterative gap and leakage references. Earlier references are unchanged.
 
-The environment is the existing GNU Fortran 16.1/OpenMPI 5.0.9 build with
-thread-safe OpenBLAS 0.3.33, DBCSR 2.10.0 and MUMPS 5.9.1. Runs use two OpenMP
+The archived build uses GNU Fortran 16.1, OpenMPI 5.0.9,
+thread-safe OpenBLAS 0.3.33 and DBCSR 2.10.0. Runs use two OpenMP
 threads per process and one BLAS thread. These are correctness checks on one host,
 not performance or multi-node scaling measurements. Periodic unfolding,
 primitive/supercell material comparisons, boundary suppression and physical

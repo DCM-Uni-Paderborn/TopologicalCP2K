@@ -257,7 +257,7 @@ def main():
     parser.add_argument("--cutoff", type=int, default=400)
     parser.add_argument("--scf-mesh", type=int, default=8)
     parser.add_argument("--temperature", type=float, default=300.)
-    parser.add_argument("--solver", choices=["DENSE", "TACHO"], default="TACHO")
+    parser.add_argument("--solver", choices=["DENSE", "DBCSR"], default="DBCSR")
     parser.add_argument("--energy", type=float, nargs="+")
     parser.add_argument("--kappa", type=float, nargs="+", default=[.001, .003, .01])
     parser.add_argument("--offset", type=float, nargs="+", default=[0.])

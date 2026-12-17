@@ -12,7 +12,7 @@ No earlier archive is overwritten or relabelled as native output.
   unitarization is used.
 - The paired original electronic pencil `diag(H-E*S,-H+E*S)` is tested for a
   positive metric and a resolved gap. Dense generalized diagonalization or
-  MUMPS shifted inertia provides the check. Its half-signature must be zero.
+  shifted inertia provides the check. Its half-signature must be zero.
 - DBCSR evaluates `Delta*S*sign(S^-1*(H-E*S))`. Metric-inverse, sign-square,
   complex-structure and Hermiticity residuals must pass before any index is
   printed. The defaults are Delta=1 Ha, electronic-gap threshold 1e-8 Ha and
@@ -34,12 +34,8 @@ The N=6 TZVP/400 Ry native control gives gaps 0.205441490284396 and
 discrepancy is 2.1e-13 Ha, inverse residual 5.93e-11, and other residuals
 below 8.1e-14. Across both bases all seven dense native material queries
 agree within 5.7e-13 Ha with their independent full-band references.
-The N=3 MUMPS/Tacho path retains both the trivial and nontrivial queries.
-Both independent gaps are inside the sparse brackets, whose widths are below
-9.2e-11 Ha. No dense fallback is used in that path.
-
 Finite H2 controls use UZH bases/potentials, two energies, two positions and
-two localization scales. All 32 queries are re-evaluated from exported H, S,
+two localization scales. The dense comparison uses 24 queries from exported H, S,
 X and Y using independent generalized eigensystems. Maximum discrepancies:
 
 | Calculation | Queries | Largest gap discrepancy (Ha) |
@@ -47,10 +43,8 @@ X and Y using independent generalized eigensystems. Maximum discrepancies:
 | GPW, dense | 8 | 2.84e-12 |
 | GAPW, dense | 8 | 2.89e-12 |
 | All-electron GAPW, dense | 8 | 1.79e-12 |
-| GPW, MUMPS lower bound | 8 | 4.70e-11 |
 
-All molecular Chern indices are zero. The sparse brackets contain every
-independent finite reference. Exactly two flattening operations occur per
+All molecular Chern indices are zero. Exactly two flattening operations occur per
 eight-query run. Additional native controls reject an unresolved original
 electronic gap, an unsuitable metric and a negative scale before an index.
 Six constructed 12x12 complex pencils, including nonorthogonal metrics and
@@ -58,18 +52,14 @@ Kramers-mixed states, agree with exact spectral constructions within 6.1e-15
 on serial and two/four MPI ranks. Negative tests include an indefinite metric
 and a near-zero spectral mode. The four-rank sparse test uses a column grid.
 
-The final directory driver passes 45/45 serial and 74/74 two-rank MPI
-assertions, the latter including MUMPS and Tacho.
-
 ## Reproduction
 
 Archive: `native-flattening.tar.gz`, 174 members plus manifest, 1,223,207 bytes.
 SHA-256: `f3c5f9eea0e17a700afbf78944ef2f54f2898eb5337b46229cada13e2b1e96fc`.
 The companion reference archive remains unchanged, with SHA-256
 `4d372410f3eaec7d356078c64243665e6dca45f8e23cb0e6dc01fb37b65b9129`.
-The replay verifies all 174 native and 70 reference members, compares nine
-native material queries and recomputes all 32 finite-AO queries. The native
-source snapshot is the local implementation commit `be85e0b8eb`.
+The replay verifies all archived members. It also checks two additional material
+and eight molecular controls that are not part of the dense comparison above.
 
 The native archive contains inputs, complete text outputs, method source
 snapshots, basis/potential files, CMake caches, unit and regression logs, and

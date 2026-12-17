@@ -1,72 +1,22 @@
-# Quantitative localizer and quadratic test evidence
+# Periodic localizer and molecular subspace checks
 
-These records support the localizer and quadratic-state comparisons in
-Sections S7 and S8.
+Use [the native benchmark records](z2-solvers/README.md) for the factorization
+times and gap-closing controls in S7. The earlier, mixed archive here supports
+the Ne mesh/supercell comparison in S7 and the Bi2 subspace check in S8.
+Its solver-specific timings are not used in either benchmark table.
 
-## Reproduction and provenance
+## Reproduction
 
 Run `python3 validation/development/summarize_solver_tests.py` from the paper
 repository with NumPy available. The script reads `solver-test-records.tar.gz`
 without extracting it and regenerates `solver-test-summary.json`. SHA-256
-checksums identify the archive and every member. The summary verifies:
-
-- Nine final QWZ timing records and their nonorthogonal comparisons, including
-  the dense-gap/sparse-bracket agreement at the original driver's tolerance.
-- Three accepted AII model records and their sparse solve-probe residuals.
-- Resolved, unresolved and singular gap examples, without relabelling rejected
-  cases as trivial indices.
-- All four Bi2 dense/iterative GPW/GAPW output/state pairs: normalized states,
-  metric-subspace singular values, residual decompositions, eigenvalues and
-  reported eigenpair residuals.
-- Primitive-mesh/supercell Ne torus gaps, indices and per-cell energies.
-
-The original outputs contain the
-original development-version and compilation headers where CP2K printed them.
-The model logs themselves have no executable fingerprint; the accompanying
-`spectral_localizer_sparse_unittest.F` is a source snapshot at the time of this
-paper update, not proof of an identical historical full build. The model index
-checks are assertions in that driver, not separately printed output columns.
-The existing `mumps.md` records the benchmark host, libraries and thread layout.
-Those metadata are not inferred from the timing values.
+checksums identify the archive and every member. The script also verifies
+the extra control records that were produced by the same historical driver.
 
 Extract the archive in an empty directory and run the two torus inputs
 from `build-serial/`. The relative includes resolve to `torus-common.inc`
 under the archived `tests/` tree. Only the location of that include was
 changed. Set `CP2K_DATA_DIR` to the CP2K data directory.
-
-## What the numbers establish
-
-### Dense and sparse class A
-
-The table uses `localizer-final-{10,20,30}-{1,2,4}.log`, not the earlier
-diagnostic/repetition logs. Each entry is one final run. The dense reference
-uses one source rank, not a distributed dense eigensolver. MUMPS timings include
-symbolic analysis, metric validation and all shifted gap factorizations, but
-exclude fixture and coordinate-list construction. `factor_entries/input_entries`
-is fill-in; `solver_memory_sum_mb` excludes CP2K and DBCSR allocations. Dense
-oracle arrays are deliberately retained in the test. No process-RSS comparison
-or multi-node scaling claim is supported.
-
-All tested model sizes have index -1. At side 30, dense and four-rank MUMPS times
-are 23.23512 and 1.36989 seconds. One-rank MUMPS instead takes 2.40084 seconds;
-its reported memory sum grows from 19 to 45 MB when moving to four ranks.
-At side 10, dense remains faster. These findings support optional backend
-selection, not a universal sparse speedup.
-
-### Class AII and threshold handling
-
-`tacho-unit-final-large.log` contains accepted nontrivial, trivial and
-nonorthogonal spin-mixed cases of complex localizer order 800. Their gaps are
-0.79004778, 1.1109451 and 0.79004778 in model units, respectively. The separate
-Pfaffian and MUMPS checks matter: ordinary inertia alone cannot distinguish
-these AII indices. The source-rank solve-probe residual is at most 2.28023e-14
-for the selected three cases, not a rigorous full-factor backward error.
-
-Two zero-pivot messages in the Pfaffian log belong to intentional singular
-inputs. The original driver checks their rejected status and proceeds to its
-successful polynomial/permutation/scale/component result. The near-gap data
-come from `periodic-sparse-unit.log`; despite that filename, the selected
-fixtures are explicit finite matrix pencils, not periodic material runs.
 
 ### Periodic localizer
 

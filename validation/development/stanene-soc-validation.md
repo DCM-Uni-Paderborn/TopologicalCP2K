@@ -41,19 +41,9 @@ The TZVP/400 Ry N=4 control is zero at E=-0.16050731 Ha, ETA=0.03 Ha.
 These results remain incompatible with a converged material localizer
 plateau, despite the stable occupied-band Wilson index of one.
 
-For corrected N=3, the dense gap lies inside the independent MUMPS
-bracket [6.264872243636e-4, 6.264873096930e-4] Ha. Tacho gives the same
-zero index, with solve residual 2.11e-14; the serial/MPI dense gap
-difference is 1.40e-13 Ha. The run uses 66 shifted factorizations and
-97 MB process-summed solver memory, not whole-process memory.
-
-The small 2x2-SCF/2x2-torus fixture has independent and native gaps
-differing by 2.19e-12 Ha. Two new ordinary inputs cover dense and Tacho
-execution. The localizer driver passes 37/37 serial
-and 62/62 two-rank MPI assertions (including MUMPS/Tacho). The earlier
-two-rank localizer/quadratic run passes all 62 assertions, with no
-changes to the old references. These counts overlap and must not be
-summed as independent tests.
+For corrected N=3 the serial and MPI dense gaps differ by 1.40e-13 Ha.
+The small 2x2-SCF/2x2-torus fixture has independent and CP2K gaps
+differing by 2.19e-12 Ha.
 
 ## Archive and Replay
 

@@ -1,0 +1,13 @@
+--- a/src/wf_topology/localizer_sparse_inertia.F
++++ b/src/wf_topology/localizer_sparse_inertia.F
+@@ -331,5 +331,3 @@
+       IF (.NOT. ieee_is_finite(upper) .OR. upper <= TINY(1.0_dp)) RETURN
+-      ! Only the final unshifted metric is reused for linear solves.
+-      state%retain = .FALSE.
+-      CALL sparse_inertia_count(state, values, para_env, negative, info, positive_only=.TRUE.)
++      CALL sparse_inertia_count(state, values, para_env, negative, info)
+       IF (info < 0) status = info
+@@ -353,3 +351,2 @@
+       IF (ratio <= tolerance) RETURN
+-      state%retain = .TRUE.
+       CALL sparse_inertia_count(state, values, para_env, negative, status)

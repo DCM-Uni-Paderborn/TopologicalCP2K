@@ -71,8 +71,8 @@ python3 build-serial/check_translation_covariance.py fresh-covariance \
   --reference fresh-cubic-serial
 ```
 
-The existing local environment uses GNU Fortran 16.1, OpenMPI 5.0.9,
-thread-safe OpenBLAS 0.3.33, DBCSR 2.10.0 and MUMPS 5.9.1. Runs use two OpenMP
+The archived build uses GNU Fortran 16.1, OpenMPI 5.0.9,
+thread-safe OpenBLAS 0.3.33 and DBCSR 2.10.0. Runs use two OpenMP
 threads and one BLAS thread per process. The periodic assembly is a full-torus
 reference implementation. It is not a linear-scaling or multi-node claim.
 

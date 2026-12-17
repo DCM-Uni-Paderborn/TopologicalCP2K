@@ -66,16 +66,10 @@ numerically resolved, not a factorization failure. Every bound uses the
 physical orthonormalized position norm and a 1e-10 hartree margin; it is not
 an interval-arithmetic proof or a bulk material conclusion.
 
-The native Tacho C interface independently matches all 20 finer-scan
-Pfaffian indices, with maximum solve residual 2.10807e-12. This is a
-factorization check of reconstructed matrices, **not native AO assembly**.
-The initial invocation's missing-library-path error is retained separately;
-the corrected invocation uses the same libcp2k hash as the native runs.
-
 ## Native TZVP comparison
 
 A four-step restart evaluates all 45 queries and exports a fresh spectrum.
-Native assembly, sparse Pfaffians and MUMPS gap brackets agree with the
+CP2K assembly, Pfaffians and gap brackets agree with the
 independently reintegrated dense reference for every query. The largest
 gap distance outside the native bracket is 5.20085e-10 hartree at the unchanged
 2e-8 tolerance; the largest Pfaffian solve residual is 1.07709e-13.

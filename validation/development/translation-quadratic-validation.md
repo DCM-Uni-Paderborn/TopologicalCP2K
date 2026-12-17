@@ -37,7 +37,7 @@ incorrect matrix-free adjoint is rejected. The archived Fortran fixtures fully
 specify each Hamiltonian, translation, metric, query and solver setting.
 
 One-, two- and four-rank MPI runs exercise row- and column-oriented DBCSR process
-grids. Both reusable dense factors and MUMPS metric factors are checked. The
+grids. Both dense and sparse metric factors are checked. The
 focused MPI runs use one OpenMP and one OpenBLAS thread. Official drivers use
 two OpenMP threads per process and one OpenBLAS thread. Repeated native-unit
 output on two MPI processes is not counted as independent physical sampling.
@@ -62,7 +62,7 @@ python3 summarize_translation_quadratic.py translation-quadratic-records.tar.gz
 ```
 
 The printed JSON should match `translation-quadratic-summary.json`.
-The summary contains individual logs and distinguishes the MUMPS and dense
+The summary contains individual logs and distinguishes the sparse and dense
 metric modes; its repeated records must not be summed into new sample counts.
 
 With the recorded source and matching serial and MPI builds, run the
@@ -75,8 +75,7 @@ env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_STACKSIZE=64M mpiexec -n 4 buil
 env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OMP_STACKSIZE=64M mpiexec -n 4 build-mpi/bin/quadratic_dbcsr_unittest.psmp --column-grid
 ```
 
-Repeat the latter two commands with one and two ranks. The MUMPS-enabled build
-runs both metric modes; without MUMPS the dense-metric mode still runs.
+Repeat the latter two commands with one and two ranks using the archived build.
 The exact restricted regression directory lists and settings are retained
 in both final driver logs. The existing finite and periodic Gaussian
 references were not changed by this extension.

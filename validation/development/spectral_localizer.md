@@ -3,9 +3,8 @@
 `FORCE_EVAL/PROPERTIES/SPECTRAL_LOCALIZER` evaluates a two-dimensional localizer from the converged
 **full AO Hamiltonian**, overlap and analytic Cartesian position integrals. Assembly uses
 distributed DBCSR matrices, represented by real/imaginary components in CP2K's matrix interface.
-`SOLVER DENSE` provides the LAPACK reference; optional `SOLVER MUMPS` supplies sparse class A
-inertia and metric-aware gap brackets without dense AO matrices. Optional `SOLVER TACHO` adds sparse
-class AII/Z2 Pfaffians with independent MUMPS gap validation. It supports isolated GPW and GAPW
+`SOLVER DENSE` provides the LAPACK reference. `SOLVER DBCSR` uses native distributed
+factorizations for the metric, gap and index. The analysis supports isolated GPW and GAPW
 calculations, with either a scalar collinear Hamiltonian or a restricted Hamiltonian augmented by
 GTH spin-orbit coupling (SOC). With the default `FORMULATION FINITE`, both `SUBSYS/CELL/PERIODIC`
 and `DFT/POISSON/PERIODIC` must be `NONE`. The optional `FORMULATION PERIODIC` supports
@@ -118,9 +117,9 @@ rank. Three mathematically distinct operations are used:
 
 | Quantity             | Dense operation                                                                   | Sparse operation                                                             |
 | -------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Chern half-signature | Pivoted `ZHETRF` ($LDL^\dagger$), or `DSYTRF` ($LDL^T$) for exactly real matrices | MUMPS symmetric-indefinite inertia after realification                       |
+| Chern half-signature | Pivoted `ZHETRF` ($LDL^\dagger$), or `DSYTRF` ($LDL^T$) for exactly real matrices | Native symmetric-indefinite inertia after realification |
 | Protection gap       | Generalized Hermitian eigenvalues of $(L,B)$                                      | Inertia counts for shifted pencils $L\pm\sigma B$                            |
-| AII/Z2 index         | Pivoted real skew elimination and reference-calibrated Pfaffian sign              | Tacho skew-LDL with permutation signs, plus independent MUMPS gap validation |
+| AII/Z2 index | Pivoted real skew elimination and reference-calibrated Pfaffian sign | Distributed skew elimination with permutation signs and independent gap checks |
 
 The dense Chern index comes from the LDL inertia, cross-checked against the generalized spectrum.
 Both [LAPACK factorizations](https://www.netlib.org/lapack/complex16/zhetrf.f) have 1-by-1 and
@@ -134,35 +133,14 @@ additional keyword is needed for these distinctions.
 Dense memory is quadratic and time cubic; this path is the small-system oracle, not a scalable
 solver.
 
-`MUMPS` requires an MPI build with [MUMPS](mumps.md). It checks Hermiticity
-before converting the distributed blocks to lower-triangular coordinates. Realification of complex
-Hermitian matrices doubles their dimension and duplicates their inertia; the index compensates for
-this duplication. There is no dense gather and no $S^{-1/2}$.
+The native solver computes inertia on the realified pencil, correcting for the duplicated
+spectrum. It checks the metric independently, reuses the symbolic fill analysis where
+applicable and counts both eigenvalues of coupled pivots. A trial shift that cannot be
+resolved does not establish a spectral crossing.
 
-The metric is checked separately with the non-pivoting positive-definite MUMPS mode. Internally
-MUMPS uses $LDL^T$ here, so a successful factorization is accepted only when there are also **no
-negative pivots**. Positive shifted metrics provide a lower bound on their smallest eigenvalue; a
-row-sum norm bounds the largest eigenvalue. This deliberately conservative test can reject a metric
-that the exact dense condition ratio would admit.
-
-The indefinite localizer uses numerical pivoting, with static pivot perturbation and compression
-disabled. Inertia counts of $L\pm\sigma B$ bracket the nearest generalized eigenvalue. The printed
-`Gap` is the lower end, and `Gap bracket` gives both ends. These are finite-precision numerical
-bounds, not interval-arithmetic certificates. Symbolic analysis is reused within the metric stage
-and within the indefinite stage. A too-small or unresolved gap never produces an index.
-
-Output reports factorization counts, input entries (including additive coordinate duplicates),
-factor entries, factor workspace, and MUMPS's process-summed solver memory. The latter excludes
-CP2K/DBCSR and application buffers and is not whole-process RSS. Sparse fill-in and a sequential
-root front can limit MPI scaling; sparse is not automatically faster for small systems.
-
-The `MUMPS` backend covers class A, including complex SOC matrices. For `INVARIANT Z2`, use
-`SOLVER DENSE` or optional [`SOLVER TACHO`](tacho.md). Ordinary symmetric inertia
-does not determine a Pfaffian sign. Tacho applies the AII basis transformation and skew-LDL
-factorization sparsely, with explicit permutation signs and atomic-reference orientation. Pfaffian
-factors reside on the source rank, not across MPI ranks. Factorization solve-probe residuals and
-symbolic 2x2-block counts are reported separately from MUMPS diagnostics. Unresolved factors yield
-no index; there is no automatic dense fallback.
+The class AII sign comes from a separate real skew factorization with oriented pivot
+pairs and permutation parity. Solve probes test the retained factors. For the input
+files, matrix orders and timing scope see the [native comparisons](z2-solvers/README.md).
 
 ## Export and validation
 
@@ -245,7 +223,7 @@ rejected in this mode, and explicit `ETA` is rejected in `FINITE` mode. Both lis
 along with `ENERGY` and `POSITION`. The overlap, Hamiltonian and all trigonometric operators use the
 same periodic AO basis and boundary-crossing matrix elements.
 
-The dense, MUMPS and Tacho paths share the DBCSR assembly. Post-SCF GTH SOC and class AII are
+The dense and native sparse solvers share the DBCSR assembly. Post-SCF GTH SOC and class AII are
 available under the same restricted-SCF and time-reversal conditions as for the finite localizer.
 The periodic mass term retains the required skew structure. Pfaffian orientation is calibrated to
 the trivial atomic limit in the same basis, and is tested against spin-mixed pairs of periodic Chern
@@ -280,7 +258,7 @@ sectors. Independent localizers at irreducible k points with SCF weights are not
 real-cell basis also retains the standard physical time-reversal representation for the Pfaffian
 path; no unaccounted k-to-minus-k permutation is hidden in that calculation.
 
-The construction is distributed over AO blocks in DBCSR and works with the dense, MUMPS and Tacho
+The construction is distributed over AO blocks and works with the dense and native DBCSR
 solvers. The current reference Fourier assembly takes $O(N_k^2)$ primitive-block operations.
 `MAX_AO` limits the **whole torus**: scalar AOs per primitive cell times the product of `MP_GRID`.
 This is not yet a performance claim for dense k meshes. A symmetry-reduced SCF is accepted, but the

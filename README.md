@@ -41,10 +41,10 @@ used for each calculation.
 | S4 | Inversion and orbital signatures | [Parity and inversion tests](validation/topology/inversion-tqc) |
 | S5 | Crystalline representations | [Little groups](validation/development/little-group-validation.md) · [Spin lifts](validation/development/gaussian-spin-lift-validation.md) · [Wyckoff families](validation/development/wyckoff-validation.md) · [See the detailed index below](#crystalline-representations) |
 | S6 | Bloch conductivity | [2000 Ry Ne inputs](validation/development/bloch-kubo) · [Full and symmetry-reduced response](validation/development/bloch-response-summary.md) |
-| S7 | Localizer factorizations | [Dense and sparse comparisons](validation/development/solver-test-validation.md) · [Native DBCSR](validation/development/native-dbcsr) · [MUMPS](validation/development/mumps.md) · [Tacho](validation/development/tacho.md) · [Data](validation/development/solver-test-records.tar.gz) · [Gap and Pfaffian timings](validation/development/z2-solvers/README.md) |
+| S7 | Localizer factorizations | [Native DBCSR and LAPACK measurements, code and inputs](validation/development/z2-solvers/README.md) · [Native operator checks](validation/development/native-dbcsr) · [Mesh and molecular controls](validation/development/solver-test-validation.md) |
 | S8 | Quadratic states and translations | [Molecular states](validation/development/quadratic_pseudospectrum.md) · [Periodic cells](validation/development/periodic-quadratic-validation.md) · [Model translations](validation/development/translation-quadratic-validation.md) · [Finite Gaussian basis](validation/development/gaussian-translation-validation.md) · [Periodic Gaussian basis](validation/development/torus-translation-validation.md) · [Silicon](validation/development/silicon-translation-validation.md) · [Frozen density](validation/development/defect-density-validation.md) |
 | S9 | Stanene and periodic localizers | [Electronic reference](validation/development/stanene-localizer-validation.md) · [Spin–orbit comparison](validation/development/stanene-soc-validation.md) · [Flattening](validation/development/stanene-flattening-validation.md) · [Native solver](validation/development/native-flattening-validation.md) · [Size](validation/development/stanene-convergence) · [Basis and mesh](validation/development/stanene-separated-controls) |
-| S9 | Pfaffian stability | [Pivoting](validation/development/pfaffian-pivot) · [Probes](validation/development/pfaffian-probes) · [Delayed pivots](validation/development/pfaffian-delayed) · [Numerical bounds](validation/development/pfaffian-native) |
+| S9 | Independent complete-band references | [Stanene skew-factor checks on exported operators](validation/development/pfaffian-delayed) · [Independent replay](validation/development/pfaffian-native) |
 | S10 | Bismuth flakes | [Finite systems](validation/development/bismuth-finite-validation) · [Neutral gap](validation/development/bismuth-neutral-validation) · [Termination](validation/development/bismuth-termination-validation) · [Size and basis](validation/development/bismuth-size-basis-validation) · [48 atoms](validation/development/bismuth-flake48-validation) · [Temperature](validation/development/bismuth-temperature48-validation) |
 | S10 | Stability regions | [Bounds](validation/development/bismuth-region-validation) · [Counterexample](validation/development/bismuth-region-counterexample) · [48 atoms](validation/development/bismuth-region48-validation) · [Temperature dependence](validation/development/bismuth-temperature-region-validation) |
 | S11 | Symmetry reconstruction | [Eigenframes](validation/development/property-symmetry) · [Links](validation/development/property-links) · [Scalar groups](validation/development/property-groups) · [Spinor groups](validation/development/property-soc-groups) · [Target groups](validation/development/property-target-groups) · [Compatibility](validation/development/tqc-transport) |
@@ -72,8 +72,8 @@ Section S5 combines several independent comparisons.
 
 Run the scripts from the repository root with Python 3.12 or later,
 NumPy and Matplotlib. They write the plots to [figures/](figures/).
-Figure 3 uses the DZVP stanene results at two scales from Tables S18
-and S21 and the two basis sets for the Bi flake from Table S32.
+Figure 3 uses the DZVP stanene results at two scales from Section S9
+and the two basis sets for the Bi flake from Section S10.
 The CSV files include the units in their column names.
 
 | Figures | Calculation or data | Command |
@@ -137,11 +137,14 @@ it does not repeat the electronic-structure calculation. Fresh calculations
 require the corresponding source snapshot, dependencies and input files.
 Historical snapshots are retained separately from the consolidated source.
 
-The native DBCSR inertia, metric-solution and Pfaffian algorithms do not
-require MUMPS or Tacho. Selected independent comparisons use those optional
-libraries and retain their own build and dependency records. Kernel timings
-and numerical-buffer measurements are not whole-application or multi-node
-scaling benchmarks.
+The [localizer tables](validation/development/z2-solvers/README.md)
+compare native DBCSR with dense LAPACK. Run
+`python3 validation/development/z2-solvers/summarize.py` to check the
+input hashes, indices and gap brackets and print both tables. Model
+timings exclude assembly. The stanene measurements include assembly
+but exclude the SCF cycle. The complete-band replays in S9 and the
+earlier operator checks in S8 and S10 retain their original software
+records. They are not timing measurements of the native solver.
 
 ## Software and provenance
 

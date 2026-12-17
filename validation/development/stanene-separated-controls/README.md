@@ -67,7 +67,7 @@ python validation/development/replay_stanene_controls.py \
 
 With NumPy and SciPy installed, append
 `--library /path/to/libcp2k --recompute dzvp-400-scf8` to repeat
-three complete-band gap/Pfaffian calculations through a native Tacho-enabled
+three complete-band gap/Pfaffian calculations with the archived shared
 library. The replay verifies every archive member, fresh-versus-prior controls,
 constant buckling, gap/residual acceptance and the converged Wilson output.
 It also regenerates the supplementary table and `comparisons.json` from

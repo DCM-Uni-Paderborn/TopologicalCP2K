@@ -1,70 +1,72 @@
-# Independent gap and Pfaffian solvers
+# Native localizer benchmarks
 
-Section X.E of the article and Section S7.5, Table S10 of the supplement
-use the measurements here. Run `python3 summarize.py` in this directory
-to check the indices, interval containment and repeat counts and reproduce
-the table. Only the Python standard library is needed.
+Section S7 compares LAPACK on the source rank with native DBCSR on eight
+MPI ranks. From this directory run `python3 summarize.py` (standard
+library only). It checks the input hashes, both indices, the dense gap
+against each native interval, the solve residuals and the nonorthogonal
+change of basis before printing Tables S8 and S9. Each time is a single
+observation on a shared AMD EPYC node. Do not mix the two timing scopes.
 
-- [models.csv](models.csv) contains the spin-mixed pair records in model
-  energy units. The complex order is half the real order printed by the
-  driver. Exclude trial 1 (warm-up) separately for each configuration.
-  Take the median of the **sum** of the two per-trial wall times.
-  The separate Pfaffian times in S7.5 use the same trials.
-- [stanene.csv](stanene.csv) contains the finite-torus calculations in
-  hartree. The reference gap in each row is from the matching dense run.
-  No warm-up is excluded. Use the maximum total wall time across ranks
-  for `qs_scf_post_localizer`, not the complete SCF job. The dense and
-  native-gap entries are single runs. The MUMPS entries use three runs.
-- [inputs.tar.gz](inputs.tar.gz) holds both original Fortran drivers and
-  the ten distinct CP2K inputs. Repeated inputs are byte-identical.
-  The archive SHA-256 is
-  `fade84afff37b11869fb450e83d26383406ec82df982bf650229edf78a4e9bc5`.
+## Spin-mixed model
 
-## Repeating the calculations
+[model.F90](model.F90) constructs two coupled time-reversed layers.
+[models.dat](models.dat) contains the six original `PAIR` lines. They
+list trial, mode, real order, two status codes, two indices, dense gap,
+lower and upper endpoints, relative solve residual, seconds for the
+metric and gap, seconds for the Pfaffian, factorization count, skew
+panel entries and buffer bytes, input and factor entries, dense
+seconds, metric ratio and basis label. The stored percentage counts
+the union of the lower triangles of the two matrices including the
+diagonal. The times exclude matrix construction and input conversion.
 
-Use [this CP2K source revision](https://github.com/DCM-Uni-Paderborn/cp2k/tree/a416179f23fdf470af4ffec9d7caad0b69261717)
-and its `data` directory. The measurements used a shared AMD EPYC node,
-GNU Fortran 15.2, Open MPI 5.0.10, OpenBLAS, DBCSR 2.9.1,
-[MUMPS 5.9.1](../mumps.md) with PORD and the
-[Tacho skew extension](https://github.com/iyamazaki/Trilinos/tree/02ef047cb4e1e16959714ce50462bb09511d0e9a)
-with serial Kokkos. See the [Tacho build settings](../tacho.md).
-Enable `CP2K_USE_MPI`, `CP2K_USE_MUMPS` and `CP2K_USE_TACHO` for the
-complete comparison. Neither external solver is needed for DBCSR alone.
-
-```sh
-tar -xzf inputs.tar.gz
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_STACKSIZE=128M
-```
-
-Compile each driver separately against the CP2K build with the same
-Fortran modules and libraries as `spectral_localizer_sparse_unittest`.
-For example, in a disposable build of the source above, place the
-drivers in `src` and append these targets to `src/CMakeLists.txt`:
+Use the [native CP2K source](https://github.com/DCM-Uni-Paderborn/cp2k/tree/c3af75c465252ba832421f822be238a4e3ad953a)
+and its data directory. In a separate build, place the driver in
+`src` and add the following target to `src/CMakeLists.txt`:
 
 ```cmake
-foreach(driver compare_z2 compare_pf)
-  add_executable(${driver} ${driver}.F90)
-  target_link_libraries(${driver} PRIVATE cp2k stdc++)
-  target_compile_options(${driver} PRIVATE -ffree-line-length-none)
-endforeach()
+add_executable(localizer_pair model.F90)
+target_link_libraries(localizer_pair PRIVATE cp2k)
+target_compile_options(localizer_pair PRIVATE -ffree-line-length-none)
 ```
 
-Run `mpiexec -n R ./compare_z2 N` with (N,R) = (6,1), (6,8), (8,8).
-Use `compare_pf` for N = 10 and 12 on 1 and 8 ranks. Retain the
-`PAIR` lines ending in `AII spin-mixed`. Fields after `PAIR` give the
-trial, mode, real order, sparse and dense status, sparse and dense index,
-dense gap, lower and upper bounds, probe residual, gap and Pfaffian
-times in seconds, then factor and storage statistics. Modes 1–4 are the
-four sparse columns of Table S10, from left to right. Both statuses
-must be zero.
+Build with MPI, DBCSR and GNU Fortran. The runs used GNU Fortran 15.2,
+Open MPI 5.0.10 and OpenBLAS with `OMP_NUM_THREADS=1` and
+`OPENBLAS_NUM_THREADS=1`. Run `mpiexec -n 8 ./localizer_pair N` for
+N = 8, 12 and 16. The [crossing control](crossing.dat) is the sequence
+of five `two-sided gap crossing` lines from the same build's
+`spectral_localizer_sparse_unittest` on eight ranks. Its gap, lower
+and upper columns distinguish an unresolved interval from an exact zero.
 
-For stanene set `CP2K_DATA_DIR` to the source data directory. From each
-extracted `runs/sn*` directory run `mpiexec -n 8 cp2k.psmp -i input.inp`
-in a clean working directory per trial. The directory name gives the
-analysis mesh, Pfaffian solver and gap solver. The input explicitly
-disables flattening and uses an atomic initial guess for every run.
-Keep the full 2 × 2 × 1 SCF mesh separate from the analysis mesh.
-These timings do not use the denser SCF mesh of Section S9.1.
+## Stanene
+
+[stanene.dat](stanene.dat) contains the relevant original output lines
+for each [input](inputs). A RUN header gives the mesh size, solver and
+SHA-256 of the input. Take the last (maximum total) column of the CP2K
+timer `qs_scf_post_localizer`. It includes assembly but not the SCF
+cycle. The metric and Pfaffian timers are components, not extra time.
+The 2 × 2 × 1 SCF mesh, energy, position and scale are fixed. Only
+the property mesh and corresponding AO limit change with size.
+Flattening is off. These are not the flattened systems of Section S9.
+
+For new calculations with the native source above, remove the redundant
+`GAP_SOLVER DBCSR` line from a working copy of each native input.
+`SOLVER DBCSR` selects both native steps. Keep the archived inputs
+unchanged. Set `CP2K_DATA_DIR` to the CP2K data directory, use the
+same thread limits as above and run `mpiexec -n 8 cp2k.psmp -i input.inp`
+in a distinct directory for each case.
+
+For the measured configurations the original inputs apply as supplied.
+The dense references use the localizer sources for
+[7, 9 and 10](https://github.com/DCM-Uni-Paderborn/cp2k/tree/4cdc9ef5ca700730659cb7d39c77f98ff22b11a6)
+and [8](https://github.com/DCM-Uni-Paderborn/cp2k/tree/3e56c09ea885af8ac0de7fbe63a4e9d4a6a071a6).
+The complete native series used the
+[blocked factorization](https://github.com/DCM-Uni-Paderborn/cp2k/tree/bd787c7bf2f8e1df9fe3c673b9a36c02cf9794c7)
+with [the recorded metric routine](stanene-metric.patch). Apply the
+patch with `git apply` at that source root. The resulting
+`src/wf_topology/localizer_sparse_inertia.F` has SHA-256
+`30e35d15346a200f8e3219ec4cecf5176a4adf5c2196abc69f9bfc8261c3b3e2`.
+The four native measurements precede the later reuse of symbolic fill.
+They are not reruns of the final model build.
 
 | CP2K data file | SHA-256 |
 | --- | --- |

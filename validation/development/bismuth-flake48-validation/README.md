@@ -20,7 +20,7 @@ grids, 20 angstrom vacuum padding, 300 K smearing and EPS_SCF 1e-9.
 - A separate native restart checks exactly three centroid queries at
   kappa = 0.0003, 0.0015 and 0.003 hartree/bohr. All indices (1, 1, 0)
   agree with independent full-AO reconstructions from its own fresh SOC
-  export. Every independent gap lies inside the native MUMPS bracket;
+  export. Every independent gap lies inside the archived interval.
   the comparison tolerance remains 2e-8 hartree. This is not a 45-query
   native test.
 - Full energy/position/scale boxes, including failed transfers from the

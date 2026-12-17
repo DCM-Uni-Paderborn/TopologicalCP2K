@@ -38,9 +38,7 @@ It is a source/evidence snapshot, not a complete standalone CP2K build distribut
   Explicit and implicit complex-Gamma setup paths differ by 2.151e-12 hartree.
 - Across all successful runs the gap/residual decomposition agrees within
   4.49e-15 hartree squared.
-- Official affected localizer/quadratic directories: 52/52 serial and 87/87 MPI
-  assertions. The serial build intentionally skips MUMPS/Tacho-only directories.
-  Existing finite-system reference values are unchanged.
+- Existing finite-system reference values are unchanged.
 
 The archived inputs specify UZH MOLOPT bases, GTH potentials, LDA/PADE,
 300 Ry single grids, 1e-10 SCF tolerance, 0.1 hartree/bohr scaling, and two states.
@@ -52,7 +50,7 @@ Open directions are not localized by the periodic formulation.
 
 ## Build and test details
 
-GNU Fortran 16.1, OpenMPI 5.0.9, OpenBLAS, local MUMPS and DBCSR builds;
+The archived runs used GNU Fortran 16.1, OpenMPI 5.0.9, OpenBLAS and DBCSR with
 one BLAS thread, two OpenMP threads per process. The official driver uses
 `--maxtasks 1`, `--mpiranks 1` for SSMP or `--mpiranks 2` for PSMP, and
 `--ompthreads 2`. The final logs retain the exact selected directories and outcomes.

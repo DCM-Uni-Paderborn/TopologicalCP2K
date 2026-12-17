@@ -252,9 +252,9 @@ SPECTRAL_LOCALIZER| Z2 index: 1
         self.assertNotIn("&KPOINTS", files["input.inp"])
         self.assertIn("1 1 0 0 0", files["gamma.nnkp"])
         case.update(mode="localizer", export_spectrum=True, ao_matrices=True, energy=[-.1], kappa=[.003],
-                    offset=[0.], solver="TACHO", checkpoint=True, restart=Path("start.wfn"))
+                    offset=[0.], solver="DBCSR", checkpoint=True, restart=Path("start.wfn"))
         files = inputs(SimpleNamespace(**case))
-        for expected in ("&SPECTRAL_LOCALIZER", "&WANNIER90", "SCF_GUESS RESTART", "QS_SCF 5"):
+        for expected in ("&SPECTRAL_LOCALIZER", "SOLVER DBCSR", "&WANNIER90", "SCF_GUESS RESTART", "QS_SCF 5"):
             self.assertIn(expected, files["input.inp"])
         self.assertIn("gamma.nnkp", files)
         self.assertIn("        SOC T\n        NDIGITS 16", files["input.inp"])
