@@ -42,22 +42,26 @@ and upper columns distinguish an unresolved interval from an exact zero.
 
 The [inputs](inputs) share the same scalar 2 × 2 × 1 SCF calculation,
 probe energy, position and scale. The property mesh and AO limit vary with
-size. There is no spectral flattening. Use the source and build settings
-above with OpenBLAS 0.3.33 (pthreads), Libxc 7.1.2 and a release build.
-Run `git apply timers.patch` from the CP2K source root using the
-[measurement patch](timers.patch). It adds wall and process CPU timers
-and prints both signs in the dense routine. Both methods use the same
-executable. Set `CP2K_DATA_DIR` to its data directory, `OMP_NUM_THREADS=1`,
-`OMP_DYNAMIC=FALSE` and `OMP_STACKSIZE=128M`.
+size. There is no spectral flattening. Use the
+[CP2K source for Table S9](https://github.com/DCM-Uni-Paderborn/cp2k/tree/ef730b07ae038098820307ec3ba8f5ecc89b1bcb)
+and its data directory. Apply the [measurement patch](timers.patch)
+with `git apply /absolute/path/to/timers.patch` in the CP2K source root.
+Build in release mode with GNU Fortran 15.2, Open MPI 5.0.10, OpenMP,
+DBCSR, OpenBLAS 0.3.33 (pthreads) and Libxc 7.1.2.
+
+Both methods use the same executable. Set `CP2K_DATA_DIR` to the CP2K
+data directory, `OMP_NUM_THREADS=1`, `OMP_DYNAMIC=FALSE` and
+`OMP_STACKSIZE=128M`. The patch records wall and process CPU times and
+the two dense signs. It requests eight OpenMP threads only for each
+dense Pfaffian and restores the initial setting after each call.
+LAPACK uses eight OpenBLAS threads in separate calls. The unpatched
+routine respects the caller's OpenMP setting.
 
 Choose disjoint sets A and B of eight idle cores on two different sockets.
 Replace A and B below by comma-separated core numbers and N by the mesh
 size. Use absolute input paths and separate working directories. Launch
 the commands together, wait for both to finish and exchange A and B for
-the repeat. Run one size at a time. We completed the comparisons in
-the order 9, 8, 7, 10. For N = 10, one core became unavailable before
-the swap. We excluded that initial pair and repeated both trials on
-new sets.
+the repeat. Run one size at a time. We ran N = 7, 8, 9 and 10 in sequence.
 
 ```sh
 OPENBLAS_NUM_THREADS=8 mpiexec -n 1 --map-by pe-list=A --bind-to core cp2k.psmp -i inputs/snN-dense.inp
@@ -70,7 +74,8 @@ from the first eight counters in `/proc/stat`. Over the 15 s before each
 pair, every selected core had to be at most 10% busy and the other 224
 cores at most 20% busy on average. We sampled the latter mean every 5 s
 until both runs ended. A mean above 25% over the pair or above 30% over
-any 12 consecutive samples disqualified the pair. We required at least
+any 12 consecutive samples disqualified the pair. For shorter runs the
+window covers all samples. We required at least
 95 GiB available before the launch and 35 GiB throughout. These checks do
 not exclude contention for memory bandwidth.
 
@@ -79,6 +84,7 @@ the following metadata. The [analysis](summarize.py) checks the placement,
 starts, occupancy and numerical results before printing the means.
 
 - `RUN`: mesh size, solver, trial and input SHA-256.
+- `DENSE_OMP_THREADS`: OpenMP thread limit for the dense Pfaffians.
 - `CPU`: launch time in Unix seconds, OpenBLAS threads per rank, peak
   number of active threads and the eight core numbers. A thread was
   counted as active if it used more than 30% of one core in a 3 s sample.
@@ -92,11 +98,16 @@ components use the same column of `localizer_gap_and_metric` and
 wall and CPU seconds for the metric spectrum, generalized spectrum,
 inertia, physical Pfaffian and orientation reference, in order. The
 first three wall times form the dense linear algebra column. The last
-two time the serial CP2K Pfaffians. Divide the summed CPU time by the
+two time the OpenMP Pfaffians. Divide the summed CPU time by the
 summed wall time for each group to estimate average CPU use, including
 any busy waiting. `DENSE_SIGNS` gives the two signs in the same order.
 Component times exclude assembly. All times in Table S9 are means of
-the two accepted runs per method and mesh.
+the two runs per method and mesh.
+
+[stanene-quiet7.dat](stanene-quiet7.dat) records two more pairs at N = 7
+with the same core swap and a tighter limit on mean background load
+(11.5% before launch and 12% over each pair). The script reports this
+control separately. It does not enter Table S9.
 
 ## Separate column-stride control (Section S7)
 
@@ -105,7 +116,9 @@ by 4096 bytes. Adding eight double precision values changes the stride
 from 53,248 to 53,312 bytes at fixed order 6656. For this control, use
 eight MPI ranks with one OpenBLAS thread each, so the dense calculation
 runs on a single rank. Compare the [original routine](https://github.com/DCM-Uni-Paderborn/cp2k/tree/c3af75c465252ba832421f822be238a4e3ad953a)
-with the source above. Apply the same [wall-clock patch](https://github.com/DCM-Uni-Paderborn/TopologicalCP2K/blob/cce792bfede21adc12bedd9564706bdd5070e60b/validation/development/z2-solvers/timers.patch)
+with the [padded serial version](#spin-mixed-model). These are the
+`reference` and `current` versions in the stride test, respectively.
+Both predate the OpenMP Pfaffian routine. Apply the same [wall-clock patch](https://github.com/DCM-Uni-Paderborn/TopologicalCP2K/blob/cce792bfede21adc12bedd9564706bdd5070e60b/validation/development/z2-solvers/timers.patch)
 to both versions and use the same dense input for each pair.
 Launch each pair together on two disjoint eight-core sets on the
 same socket and exchange sets on repetition. The first pairs for all

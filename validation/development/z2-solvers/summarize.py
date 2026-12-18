@@ -71,7 +71,7 @@ def verify_input(n, mode, digest):
     require(sha256(inp.read_bytes()).hexdigest() == digest, inp)
 
 
-def read_run(block):
+def read_run(block, quiet=False):
     header, cpu, *lines = block.splitlines()
     mesh, mode, trial, digest = header.split()
     n = int(mesh)
@@ -85,13 +85,18 @@ def read_run(block):
     data = {"start": float(start), "cores": cpus}
     if dense:
         tag, baseline, peak, *fractions = lines.pop(0).split()
-        require(tag == "HOST" and 0 <= float(baseline) <= 0.20, "Host not idle")
+        limit = 0.115 if quiet else 0.20
+        require(tag == "HOST" and 0 <= float(baseline) <= limit, "Host not idle")
         require(0 <= float(peak) <= 0.10, "Busy selected core")
         loads = list(map(float, fractions))
-        require(len(loads) >= 12 and all(0 <= x <= 1 for x in loads), "CPU samples")
+        require(loads and all(0 <= x <= 1 for x in loads), "CPU samples")
         data["mean"] = mean(loads)
-        data["peak"] = max(mean(loads[k : k + 12]) for k in range(len(loads) - 11))
-        require(data["mean"] <= 0.25 and data["peak"] <= 0.30, "High background load")
+        width = min(len(loads), 12)
+        data["peak"] = max(
+            mean(loads[k : k + width]) for k in range(len(loads) - width + 1)
+        )
+        limit = 0.12 if quiet else 0.25
+        require(data["mean"] <= limit and data["peak"] <= 0.30, "High background load")
     for line in lines:
         if line.startswith("DENSE_SIGNS "):
             data["signs"] = tuple(map(int, line.split()[1:]))
@@ -109,7 +114,7 @@ def read_run(block):
             data[line.split()[0]] = float(line.split()[-1])
     ranks = int(data["Total number of message passing processes"])
     require(ranks == (1 if dense else 8), "MPI size")
-    require(int(data["Number of threads for this process"]) == 1, "OpenMP threads")
+    require(int(data["Number of threads for this process"]) == 1, "Initial OpenMP threads")
     require(int(data["Localizer dimension"]) == 104 * n * n, "Unexpected order")
     require(int(data["Z2 index"]) == int(n < 10), "Unexpected stanene index")
     total = data["qs_scf_post_localizer"]
@@ -121,8 +126,11 @@ def read_run(block):
         data["pf"] = sum(times[3:])
         require(sum(times) <= total, "Dense timers exceed wall time")
         data["active"] = sum(cpu[:3]) / data["linear"]
-        data["serial"] = sum(cpu[3:]) / data["pf"]
-        require(1 < data["active"] < 8.1 and 0 < data["serial"] < 1.1, "CPU/wall time")
+        require(data.get("DENSE_OMP_THREADS") == 8, "Pfaffian thread setting")
+        data["pf_cores"] = sum(cpu[3:]) / data["pf"]
+        require(1 < data["active"] <= 8.1, "LAPACK CPU/wall time")
+        for used, wall in zip(cpu[3:], times[3:]):
+            require(1 < used / wall <= 8.1, "Pfaffian CPU/wall time")
         require(len(loads) * 5 + 2 >= total, "Truncated host observations")
     else:
         data["linear"] = data["localizer_gap_and_metric"]
@@ -136,15 +144,17 @@ def check_signs(n, signs):
     require(signs == ((-1, 1) if n < 10 else (1, 1)), "Changed Pfaffian sign")
 
 
-def stanene_table():
+def stanene_table(quiet=False):
+    sizes = (7,) if quiet else range(7, 11)
+    filename = "stanene-quiet7.dat" if quiet else "stanene.dat"
     runs = {}
-    for block in (HERE / "stanene.dat").read_text().split("RUN ")[1:]:
-        key, data = read_run(block)
+    for block in (HERE / filename).read_text().split("RUN ")[1:]:
+        key, data = read_run(block, quiet)
         require(key not in runs, "Duplicate run")
         runs[key] = data
     expected = {
         (n, mode, t)
-        for n in range(7, 11)
+        for n in sizes
         for mode in ("dense", "native")
         for t in (1, 2)
     }
@@ -154,7 +164,7 @@ def stanene_table():
     require(max(energies) - min(energies) < 1e-10, "Different scalar SCF results")
     print("N order index gap(1e-4 Ha) dense(s) LAPACK(s) Pf(s) "
           "native(s) metric+gap(s) Pf(s)")
-    for n in range(7, 11):
+    for n in sizes:
         dense = [runs[n, "dense", t] for t in (1, 2)]
         native = [runs[n, "native", t] for t in (1, 2)]
         gap = float(dense[0]["Gap [hartree]"])
@@ -175,12 +185,12 @@ def stanene_table():
             for k in ("qs_scf_post_localizer", "linear", "pf")
         ]
         print(f"{n} {104*n*n} {dense[0]['Z2 index']} {gap*1e4:.5f}", *times)
-    print("N trial background(%) max60s(%) LAPACK(CPUs) Pf(CPUs) dense(s) native(s)")
-    for n in range(7, 11):
+    print("N trial background(%) peak_window(%) LAPACK(CPUs) Pf(CPUs) dense(s) native(s)")
+    for n in sizes:
         for t in (1, 2):
             d, v = runs[n, "dense", t], runs[n, "native", t]
             print(f"{n} {t} {100*d['mean']:.2f} {100*d['peak']:.2f} "
-                  f"{d['active']:.2f} {d['serial']:.2f} "
+                  f"{d['active']:.2f} {d['pf_cores']:.2f} "
                   f"{d['qs_scf_post_localizer']:.3f} {v['qs_scf_post_localizer']:.3f}")
 
 
@@ -215,4 +225,6 @@ if __name__ == "__main__":
     check_crossing()
     model_table()
     stanene_table()
+    print("Separate low-load 7 x 7 control (excluded from Table S9)")
+    stanene_table(quiet=True)
     stride_control()

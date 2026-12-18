@@ -143,9 +143,10 @@ Run `python3 validation/development/z2-solvers/summarize.py` to verify
 the inputs, signs, indices, gap intervals and timing records and
 reproduce Tables S8 and S9. The spin model excludes assembly. The
 stanene comparison includes assembly after SCF and uses eight cores
-per solver, with one multithreaded rank for dense linear algebra and
-eight single-threaded ranks for DBCSR. The separate column-stride
-control in S7 uses a single thread for the dense Pfaffian calculation.
+per solver. One rank uses eight OpenBLAS threads for LAPACK and eight
+OpenMP threads for each dense Pfaffian. DBCSR uses eight single-threaded
+MPI ranks. The low-load repeat at 7 × 7 and an earlier test of column
+padding in the serial Pfaffian routine are separate controls in S7.
 The complete-band replays in S9 and the earlier operator checks in S8
 and S10 retain their original software records. They are not timing
 measurements of the native solver.
