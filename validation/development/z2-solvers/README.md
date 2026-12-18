@@ -1,11 +1,12 @@
 # Native localizer benchmarks
 
-Section S7 compares the dense solver on the source rank with native
-DBCSR on eight MPI ranks. From this directory run `python3 summarize.py` (standard
-library only). It checks the input hashes, both indices, both Pfaffian signs, the
-dense gaps against each native interval, the solve residuals and the nonorthogonal
-change of basis before printing Tables S8 and S9. The two tables cover different parts
-of the calculation. The model timings are single observations.
+Section S7 compares the dense solver with native DBCSR. Run
+`python3 summarize.py` here to reproduce Tables S8 and S9 using only
+the Python standard library. The script checks the inputs, the indices,
+the dense Pfaffian signs, the gap intervals, the solve residuals and
+the nonorthogonal change of basis. The model uses a single thread on
+one rank for each dense solve and eight MPI ranks for DBCSR. The
+stanene comparison allocates eight cores to each solver.
 
 ## Spin-mixed model
 
@@ -37,72 +38,85 @@ of five `two-sided gap crossing` lines from the same build's
 `spectral_localizer_sparse_unittest` on eight ranks. Its gap, lower
 and upper columns distinguish an unresolved interval from an exact zero.
 
-## Stanene
+## Stanene on eight cores per solver (Table S9)
 
-[Inputs](inputs) use the same scalar 2 × 2 × 1 SCF calculation and
-probe energy, position and scale. The property mesh and AO limit vary with size.
-Flattening is off, unlike the tests in Section S9. Both solvers use the
-same source as the model, including the native symbolic analysis. The
-dense reference combines LAPACK and CP2K's own dense Pfaffian routine.
+The [inputs](inputs) share the same scalar 2 × 2 × 1 SCF calculation,
+probe energy, position and scale. The property mesh and AO limit vary with
+size. There is no spectral flattening. Use the source and build settings
+above with OpenBLAS 0.3.33 (pthreads), Libxc 7.1.2 and a release build.
+Run `git apply timers.patch` from the CP2K source root using the
+[measurement patch](timers.patch). It adds wall and process CPU timers
+and prints both signs in the dense routine. Both methods use the same
+executable. Set `CP2K_DATA_DIR` to its data directory, `OMP_NUM_THREADS=1`,
+`OMP_DYNAMIC=FALSE` and `OMP_STACKSIZE=128M`.
 
-1. Use the source above for `current` and `native`. For the dense
-   comparison only, use the [unmodified reference](https://github.com/DCM-Uni-Paderborn/cp2k/tree/c3af75c465252ba832421f822be238a4e3ad953a)
-   for `reference`. Apply [timers.patch](timers.patch) with `git apply`
-   to both dense builds. It adds `SYSTEM_CLOCK` calls and prints the
-   signs without changing the arithmetic. The native runs and the model
-   use the production build without this patch. Build with OpenBLAS
-   0.3.33 and the compiler, MPI and thread settings above. Set
-   `OMP_STACKSIZE=128M`.
-2. Set `CP2K_DATA_DIR` to the source data directory. Use a fresh working
-   directory for each run. The shared virtual machine exposed 240 AMD
-   EPYC CPUs, one thread per core. Select eight disjoint sets of eight
-   idle cores, two sets on each of four virtual sockets. With Open MPI use
-   `mpiexec -n 8 --map-by pe-list=<cores>:ordered --bind-to core cp2k.psmp -i <input>`.
-   Substitute a comma-separated list of core numbers and the input file.
-3. For each size, launch the two dense executables together on their
-   assigned sets with the same input. Exchange core sets on the repeat.
-   The first dense trials started together across sizes. The native
-   calculations used E and F between the two dense trials at size 7.
-   Pair sizes 7 and 8, then 9 and 10, swapping sets on each repeat.
+Choose disjoint sets A and B of eight idle cores on two different sockets.
+Replace A and B below by comma-separated core numbers and N by the mesh
+size. Use absolute input paths and separate working directories. Launch
+the commands together, wait for both to finish and exchange A and B for
+the repeat. Run one size at a time. We completed the comparisons in
+the order 9, 8, 7, 10. For N = 10, one core became unavailable before
+the swap. We excluded that initial pair and repeated both trials on
+new sets.
 
-| Mesh size | Dense reference | Dense current | Native |
-| --- | --- | --- | --- |
-| 7 | E, F | F, E | E, F |
-| 8 | A, B | B, A | F, E |
-| 9 | C, D | D, C | E, F |
-| 10 | G, H | H, G | F, E |
+```sh
+OPENBLAS_NUM_THREADS=8 mpiexec -n 1 --map-by pe-list=A --bind-to core cp2k.psmp -i inputs/snN-dense.inp
+OPENBLAS_NUM_THREADS=1 mpiexec -n 8 --map-by pe-list=B:ordered --bind-to core cp2k.psmp -i inputs/snN-native.inp
+```
 
-Only the [8 × 8 dense case](inputs/sn8-dense.inp) has a working column
-stride divisible by 4096 bytes. The current routine adds eight double
-precision values between columns, changing the stride from 53,248 to
-53,312 bytes without changing the matrix order of 6656. The other
-three sizes serve as unpadded controls. The reported timings are
-specific to this node and workload.
+The shared AMD EPYC virtual machine exposed 240 logical CPUs, one per core.
+We measured the busy fraction of each CPU as one minus its idle fraction
+from the first eight counters in `/proc/stat`. Over the 15 s before each
+pair, every selected core had to be at most 10% busy and the other 224
+cores at most 20% busy on average. We sampled the latter mean every 5 s
+until both runs ended. A mean above 25% over the pair or above 30% over
+any 12 consecutive samples disqualified the pair. We required at least
+95 GiB available before the launch and 35 GiB throughout. These checks do
+not exclude contention for memory bandwidth.
 
-[stanene.dat](stanene.dat) contains the original output lines plus two
-metadata lines per calculation. `RUN` gives mesh size, solver variant,
-trial, core set and input SHA-256. `CPU` gives the start offset in seconds,
-sampled duration in seconds, mean one-minute system load, clock ticks per
-second and the eight process CPU tick increments. Samples span the first
-to last observations with all eight ranks present, excluding startup and
-shutdown. CPU fractions include MPI busy waits and cannot measure memory
-contention. The host was shared.
+[stanene.dat](stanene.dat) contains the selected CP2K output lines with
+the following metadata. The [analysis](summarize.py) checks the placement,
+starts, occupancy and numerical results before printing the means.
 
-Table S9 uses the maximum total wall time over ranks (last column of
-`qs_scf_post_localizer`), including assembly but excluding SCF. Average
-over the two trials for each mesh in `current` and `native`. The two
-native components are included in the total. The `reference` runs
-are timing controls and do not enter the table. `DENSE_SIGNS`
-records the physical and orientation Pfaffian signs separately.
-`DENSE_SECONDS` gives seconds for the metric spectrum, generalized
-spectrum, inertia, physical Pfaffian and orientation reference, in order.
-The first three measurements include the LAPACK calls. The last two
-time CP2K's skew elimination. Neither sum includes assembly.
-For the comparison in S7 we add the two Pfaffian times per trial,
-average those sums separately for each version, and report the change
-relative to the reference mean. The timing differences on the three
-unpadded meshes show that the full reduction at size 8 cannot be
-ascribed to the change in stride alone.
+- `RUN`: mesh size, solver, trial and input SHA-256.
+- `CPU`: launch time in Unix seconds, OpenBLAS threads per rank, peak
+  number of active threads and the eight core numbers. A thread was
+  counted as active if it used more than 30% of one core in a 3 s sample.
+- `HOST` (once per pair): pre-run mean over the 224 other cores, maximum
+  use among the 16 selected cores, then background fractions at 5 s intervals.
+
+Use the maximum inclusive wall time over ranks (last column of
+`qs_scf_post_localizer`), including assembly but excluding SCF. The native
+components use the same column of `localizer_gap_and_metric` and
+`localizer_skew_pfaffian`. `DENSE_SECONDS` and `DENSE_CPU_SECONDS` give
+wall and CPU seconds for the metric spectrum, generalized spectrum,
+inertia, physical Pfaffian and orientation reference, in order. The
+first three wall times form the dense linear algebra column. The last
+two time the serial CP2K Pfaffians. Divide the summed CPU time by the
+summed wall time for each group to estimate average CPU use, including
+any busy waiting. `DENSE_SIGNS` gives the two signs in the same order.
+Component times exclude assembly. All times in Table S9 are means of
+the two accepted runs per method and mesh.
+
+## Separate column-stride control (Section S7)
+
+Only [8 × 8](inputs/sn8-dense.inp) has a working column stride divisible
+by 4096 bytes. Adding eight double precision values changes the stride
+from 53,248 to 53,312 bytes at fixed order 6656. For this control, use
+eight MPI ranks with one OpenBLAS thread each, so the dense calculation
+runs on a single rank. Compare the [original routine](https://github.com/DCM-Uni-Paderborn/cp2k/tree/c3af75c465252ba832421f822be238a4e3ad953a)
+with the source above. Apply the same [wall-clock patch](https://github.com/DCM-Uni-Paderborn/TopologicalCP2K/blob/cce792bfede21adc12bedd9564706bdd5070e60b/validation/development/z2-solvers/timers.patch)
+to both versions and use the same dense input for each pair.
+Launch each pair together on two disjoint eight-core sets on the
+same socket and exchange sets on repetition. The first pairs for all
+four sizes started together, one pair per socket.
+
+[stride.dat](stride.dat) lists N, version, trial, core-set label, input
+SHA-256, relative start time in seconds, two signs and the two Pfaffian
+wall times in seconds. Sum those times within a run, then compare the
+two-run means. The three unpadded sizes also show timing changes, so
+the entire difference at size 8 cannot be attributed to padding.
+These controls do not enter Table S9.
 
 | CP2K data file | SHA-256 |
 | --- | --- |

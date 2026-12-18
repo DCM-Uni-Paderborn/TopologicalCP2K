@@ -137,18 +137,18 @@ it does not repeat the electronic-structure calculation. Fresh calculations
 require the corresponding source snapshot, dependencies and input files.
 Historical snapshots are retained separately from the consolidated source.
 
-The [localizer tables](validation/development/z2-solvers/README.md)
-compare native DBCSR with a dense solver combining LAPACK and CP2K's
-Pfaffian routine. Run
-`python3 validation/development/z2-solvers/summarize.py` to check the
-input hashes, indices and gap brackets and print both tables. Model
-timings exclude assembly. The stanene measurements include assembly
-but exclude the SCF cycle. Paired dense runs at all four sizes use
-exchanged core sets and check both Pfaffian signs separately. Only
-the 8 × 8 case uses padding in the dense workspace. The complete-band
-replays in S9 and the earlier operator checks in S8 and S10 retain
-their original software records. They are not timing measurements
-of the native solver.
+The [localizer benchmarks](validation/development/z2-solvers/README.md)
+compare native DBCSR with LAPACK and CP2K's dense Pfaffian routine.
+Run `python3 validation/development/z2-solvers/summarize.py` to verify
+the inputs, signs, indices, gap intervals and timing records and
+reproduce Tables S8 and S9. The spin model excludes assembly. The
+stanene comparison includes assembly after SCF and uses eight cores
+per solver, with one multithreaded rank for dense linear algebra and
+eight single-threaded ranks for DBCSR. The separate column-stride
+control in S7 uses a single thread for the dense Pfaffian calculation.
+The complete-band replays in S9 and the earlier operator checks in S8
+and S10 retain their original software records. They are not timing
+measurements of the native solver.
 
 ## Software and provenance
 
