@@ -76,20 +76,20 @@ Section S5 combines several independent comparisons.
 
 Run the scripts from the repository root with Python 3.12 or later,
 NumPy and Matplotlib. They write the plots to [figures/](figures/).
-Figure 3a uses the DZVP stanene results at two scales from Section S9.
-Figure 3b compares the two basis sets for the 96-atom Bi flake in
-Table S30 of Section S16. Figure 4 uses the same flake.
+Figure 1 maps the localizer gap in the 96-atom Bi flake from Section S16.
+Figure 4a compares two scales in DZVP stanene (Section S9). Figure 4b
+compares two basis sets for the same Bi flake (Table S30 in Section S16).
 The CSV files include the units in their column names.
 
 | Figures | Calculation or data | Command |
 | --- | --- | --- |
-| 1 | [Neon and stanene Wilson spectra](validation/topology/README.md) | `python3 validation/topology/plot_wilson.py` |
-| 2, 3 and S3 | [Open lattice and Hall response](validation/development/real-space-chern/serial.out), [stanene](validation/figures/stanene-localizer.csv) and [Bi](validation/figures/bismuth-localizer.csv) localizer data | `python3 validation/figures/model_figures.py` |
-| 4 | Bi [gap map](validation/figures/bismuth-map.json) and [Pfaffian cut](validation/figures/bismuth-line.json) | `python3 validation/figures/plot_bismuth.py` |
+| 1 | Bi [gap map](validation/figures/bismuth-map.json) and [Pfaffian cut](validation/figures/bismuth-line.json) | `python3 validation/figures/plot_bismuth.py` |
+| 2 | [Neon and stanene Wilson spectra](validation/topology/README.md) | `python3 validation/topology/plot_wilson.py` |
+| 3, 4 and S3 | [Open lattice and Hall response](validation/development/real-space-chern/serial.out), [stanene](validation/figures/stanene-localizer.csv) and [Bi](validation/figures/bismuth-localizer.csv) localizer data | `python3 validation/figures/model_figures.py` |
 | S1 | Bound state and quadratic gap of a chain with one defect | `python3 validation/figures/defect_state.py` |
 | S2 | Momentum weights from the retained Si translation matrices | `python3 validation/figures/silicon_unfolding.py` |
 
-To recompute Fig. 4 from the electronic structure, follow the
+To recompute Fig. 1 from the electronic structure, follow the
 [96-atom replay instructions](validation/development/bismuth-size96-validation/README.txt).
 Set `BI` to the resulting directory containing `flake96-spectrum/` and
 the analysis scripts. On Linux with SciPy, the following commands

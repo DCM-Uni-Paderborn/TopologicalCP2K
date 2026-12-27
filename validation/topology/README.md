@@ -1,4 +1,4 @@
-# Wilson loops for Fig. 1 and Section S2
+# Wilson loops for Fig. 2 and Section S2
 
 The `neon/` and `stanene/` directories contain CP2K inputs, outputs,
 Wilson spectra and plot data. Independent Z2Pack, geometry and operator
