@@ -89,6 +89,13 @@ bounds and floating-point checks, against a locally installed BLAS/LAPACK:
 python3 replay.py --compiler gfortran --blas-library /absolute/path/to/libopenblas.a
 ```
 
+For an OpenMP-enabled Homebrew build of OpenBLAS on macOS, use the
+shared library so the linker also resolves the OpenMP runtime:
+
+```bash
+python3 replay.py --compiler gfortran --blas-library "$(brew --prefix openblas)/lib/libopenblas.dylib"
+```
+
 The replay verifies recorded native results; it does not rebuild all of
 CP2K. Re-executing the native fixtures requires the recorded local source
 checkpoint, CP2K data files and corresponding build dependencies. Full
